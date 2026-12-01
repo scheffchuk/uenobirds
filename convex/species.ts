@@ -13,7 +13,6 @@ import { planCopyUpsert } from "./lib/copyPlan";
 import {
   loadAtlasListSpecies,
   loadPrevalenceForSpecies,
-  loadSpeciesForCollage,
   resolveAudio,
 } from "./lib/loadSpecies";
 import {
@@ -21,7 +20,6 @@ import {
   speciesEbirdValidator,
   speciesWikipediaValidator,
 } from "./lib/audio";
-import { maskValidator } from "./lib/maskValidator";
 
 const prevalenceValidator = v.object({
   winter: v.number(),
@@ -81,18 +79,6 @@ const atlasListRecordValidator = v.object({
   wikipedia: v.optional(speciesWikipediaValidator),
 });
 
-const collageSpeciesValidator = v.object({
-  slug: v.string(),
-  sciName: v.string(),
-  comNameEn: v.string(),
-  comNameJa: v.string(),
-  comNameZhTw: v.string(),
-  prevalence: prevalenceValidator,
-  url: v.string(),
-  aspect: v.number(),
-  mask: v.optional(maskValidator),
-});
-
 const speciesCopyValidator = v.object({
   slug: v.string(),
   descriptionEn: v.string(),
@@ -101,15 +87,6 @@ const speciesCopyValidator = v.object({
   spottingTipsEn: v.string(),
   spottingTipsJa: v.string(),
   spottingTipsZhTw: v.string(),
-});
-
-/** Listed Guide species with approved cutouts, sized for the collage. */
-export const listForCollage = query({
-  args: {},
-  returns: v.array(collageSpeciesValidator),
-  handler: async (ctx) => {
-    return await loadSpeciesForCollage(ctx);
-  },
 });
 
 /**

@@ -1,22 +1,15 @@
 {
   "Meta": {
     "title": "上野の鳥たち",
-    "description": "上野公園と不忍池で出会える野鳥のガイド。季節ごとに見かけやすい鳥ほど大きく並びます。"
+    "description": "上野公園と不忍池で出会える野鳥の季節ガイド。"
   },
   "Nav": {
     "atlas": "図鑑",
     "about": "このサイトについて",
-    "collage": "コラージュ",
-    "menu": "メニュー",
-    "viewSwitcher": "表示切替",
-    "backToAtlas": "図鑑に戻る",
-    "backToCollage": "コラージュに戻る"
-  },
-  "Home": {
-    "title": "上野で出会う鳥たち"
+    "backToAtlas": "図鑑に戻る"
   },
   "Atlas": {
-    "title": "図鑑",
+    "title": "上野で出会う鳥たち",
     "subtitle": {
       "winter": "冬に出会える鳥たち",
       "spring": "春に出会える鳥たち",
@@ -34,12 +27,7 @@
     "wikipedia": "Wikipedia",
     "ebird": "eBird",
     "opensNewTab": "新しいタブで開きます",
-    "searchLabel": "各言語の名前で鳥を検索",
-    "searchPlaceholder": "鳥の名前で検索…",
     "results": "{count} 種",
-    "noResultsTitle": "該当する鳥が見つかりません",
-    "noResultsDescription": "日本語・英語・中国語の名前、または学名で検索してみてください。",
-    "clearSearch": "検索をクリア",
     "sortLabel": "並び替え",
     "sortPrevalence": "見かけやすさ順",
     "sortAlpha": "名前順",
@@ -64,13 +52,6 @@
     "dragToClose": "下にスワイプまたはタップして閉じる",
     "quickViewLabel": "鳥のポストカード",
     "notFound": "お探しの鳥が見つかりません"
-  },
-  "Collage": {
-    "ariaLabel": "上野の鳥たちのコラージュ",
-    "emptyTitle": "この季節のイラストはまだ準備中です",
-    "emptyDescription": "公開までしばらくお待ちいただくか、図鑑からご覧ください。",
-    "browseAtlas": "図鑑を見る",
-    "hint": "鳥を選ぶと詳しく見られます。よく出会う鳥ほど大きく表示しています。"
   },
   "Season": {
     "winter": "冬",
@@ -108,7 +89,7 @@
       },
       "data": {
         "title": "観察データについて",
-        "body": "載せている鳥の種類や季節ごとの見かけやすさは、eBird に寄せられた観察記録をもとにまとめています。その季節によく出会える鳥ほど大きく表示される仕組みで、図鑑の各ページからは eBird の公式ページにも移動できます。"
+        "body": "載せている鳥の種類や季節ごとの見かけやすさは、eBird に寄せられた観察記録をもとにまとめています。図鑑の各ページからは eBird の公式ページにも移動できます。"
       },
       "art": {
         "title": "イラストについて",

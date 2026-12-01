@@ -172,38 +172,3 @@ test("filters by Season and resets audio when a card leaves the list", async ({
   ).toBeVisible();
   await expect(restoredWinter.locator("audio")).not.toHaveAttribute("src");
 });
-
-test("searches across languages and scientific names, clears no results, and stops hidden audio", async ({
-  page,
-}) => {
-  const search = page.getByRole("searchbox");
-  const winter = card(page, "Winter Demo Bird");
-  await winter.getByRole("button", { name: "Play audio" }).click();
-  await expect(
-    winter.getByRole("button", { name: "Pause audio" }),
-  ).toBeVisible();
-
-  await search.fill("夏季測試鳥");
-  await expect(card(page, "Summer Demo Bird")).toBeVisible();
-  await expect(winter).toHaveCount(0);
-  await expect(page.getByRole("status")).toHaveText("1 bird");
-
-  await search.fill("DEMO avis AESTIVA");
-  await expect(card(page, "Summer Demo Bird")).toBeVisible();
-  await search.fill("冬のテスト鳥");
-  await expect(
-    winter.getByRole("button", { name: "Play audio" }),
-  ).toBeVisible();
-  await expect(winter.locator("audio")).not.toHaveAttribute("src");
-
-  await search.fill("no-such-bird");
-  await expect(page.getByText("No matching birds")).toBeVisible();
-  await page.getByRole("button", { name: "Clear search" }).click();
-  await expect(search).toHaveValue("");
-  await expect(page.locator("audio")).toHaveCount(3);
-
-  await search.fill("Winter");
-  await page.getByRole("link", { name: "Summer", exact: true }).click();
-  await expect(search).toHaveValue("");
-  await expect(card(page, "Summer Demo Bird")).toBeVisible();
-});

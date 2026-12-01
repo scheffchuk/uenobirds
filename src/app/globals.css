@@ -116,70 +116,6 @@
   }
 }
 
-/*
- * Stage keeps the aspect its tiles were packed against, so percentages hold.
- * Container query units constrain it to both axes of the available frame:
- * sizing from height alone can make the landscape canvas overflow horizontally.
- * CSS custom properties pick portrait vs landscape boxes at the 768px breakpoint.
- */
-.collage-frame {
-  position: absolute;
-  inset: 6px 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  container-type: size;
-}
-
-.collage-stage {
-  position: relative;
-  width: min(100cqw, 60cqh);
-  height: auto;
-  aspect-ratio: 600 / 1000;
-}
-
-.collage-tile {
-  position: absolute;
-  left: var(--tile-x);
-  top: var(--tile-y);
-  width: var(--tile-w);
-  height: var(--tile-h);
-  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
-  will-change: transform;
-}
-
-.collage-tile.is-hover,
-.collage-tile:focus-visible {
-  z-index: 10;
-  transform: scale(1.04);
-}
-
-.collage-tile-img {
-  filter: drop-shadow(0 2px 6px rgba(26, 22, 18, 0.1));
-  transition: filter 150ms ease;
-}
-
-.collage-tile.is-hover .collage-tile-img,
-.collage-tile:focus-visible .collage-tile-img {
-  filter: drop-shadow(0 4px 12px rgba(26, 22, 18, 0.24)) saturate(1.08);
-}
-
-@media (min-width: 768px) {
-  .collage-stage {
-    width: min(100cqw, 229.63cqh);
-    height: auto;
-    aspect-ratio: 1240 / 540;
-  }
-
-  .collage-tile {
-    left: var(--tile-x-lg);
-    top: var(--tile-y-lg);
-    width: var(--tile-w-lg);
-    height: var(--tile-h-lg);
-  }
-}
-
 @keyframes atlas-card-in {
   from {
     opacity: 0;
@@ -328,125 +264,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .postcard-modal-frame,
-  .corner-menu-shell,
-  .corner-menu-surface,
-  .corner-menu-panel,
-  .corner-menu-sheet,
-  .corner-menu-word,
-  .corner-menu-x,
   .compact-scroll-header,
   .compact-scroll-header * {
     animation: none !important;
     transition: none !important;
   }
-}
-
-/* Morphing top-right corner pill-to-sheet menu */
-.corner-menu-shell {
-  --m-dur: 280ms;
-  --m-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  display: flex;
-  justify-content: flex-end;
-}
-
-.corner-menu-surface {
-  position: relative;
-  width: 68px;
-  min-height: 34px;
-  border-radius: 999px;
-  background: var(--paper-2);
-  box-shadow: var(--recess);
-  overflow: hidden;
-  transition:
-    width var(--m-dur) var(--m-ease),
-    border-radius var(--m-dur) var(--m-ease),
-    background-color 200ms ease,
-    box-shadow 220ms ease;
-}
-
-.corner-menu-shell[data-open="true"] .corner-menu-surface {
-  width: min(268px, calc(100vw - 32px));
-  border-radius: 14px;
-  background: var(--background);
-  box-shadow: var(--edge-lg);
-}
-
-.corner-menu-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows var(--m-dur) var(--m-ease);
-}
-
-.corner-menu-shell[data-open="true"] .corner-menu-panel {
-  grid-template-rows: 1fr;
-}
-
-.corner-menu-sheet {
-  overflow: hidden;
-  padding: 0 12px;
-  opacity: 0;
-  transition:
-    opacity 180ms ease,
-    padding var(--m-dur) var(--m-ease);
-}
-
-.corner-menu-shell[data-open="true"] .corner-menu-sheet {
-  padding: 42px 12px 12px;
-  opacity: 1;
-}
-
-.corner-menu-btn {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 68px;
-  height: 34px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink-soft);
-  font-family: var(--font-mono, ui-monospace, Menlo, monospace);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: color 160ms ease;
-}
-
-.corner-menu-btn:hover,
-.corner-menu-shell[data-open="true"] .corner-menu-btn {
-  color: var(--ink);
-}
-
-.corner-menu-word,
-.corner-menu-x {
-  position: absolute;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition:
-    opacity 180ms ease,
-    transform 240ms var(--m-ease);
-}
-
-.corner-menu-x {
-  opacity: 0;
-  transform: rotate(-70deg) scale(0.7);
-}
-
-.corner-menu-shell[data-open="true"] .corner-menu-word {
-  opacity: 0;
-  transform: translateY(-4px) scale(0.85);
-}
-
-.corner-menu-shell[data-open="true"] .corner-menu-x {
-  opacity: 1;
-  transform: rotate(0deg) scale(1);
 }
 
 /* Edo collector-plate Atlas card styling */
@@ -484,16 +306,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .collage-tile,
-  .collage-tile-img {
-    transition: none;
-  }
-
-  .collage-tile.is-hover,
-  .collage-tile:focus-visible {
-    transform: none;
-  }
-
   .atlas-card-enter {
     animation: none !important;
   }

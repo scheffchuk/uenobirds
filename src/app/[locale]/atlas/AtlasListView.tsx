@@ -3,7 +3,7 @@ import { SeasonFilterControl } from "@/components/season/SeasonFilterControl";
 import type { SeasonPickerPath } from "@/lib/season/url";
 import { AtlasSpeciesCard } from "./AtlasSpeciesCard";
 import { AtlasPlaybackProvider } from "@/components/atlas/AtlasPlaybackProvider";
-import { AtlasSearch } from "./AtlasSearch";
+import { AtlasGrid } from "./AtlasGrid";
 import {
   Empty,
   EmptyDescription,
@@ -16,11 +16,11 @@ import { commonNameForLocale } from "@/lib/locale/species";
 import type { SeasonFilter } from "@/lib/season/types";
 import type { AppLocale } from "@/i18n/routing";
 
-/** Season filtering and cards render on the server; search and audio are client islands. */
+/** Season filtering and cards render on the server; sort and audio are client islands. */
 export async function AtlasListView({
   species,
   season,
-  pickerPath = "/atlas",
+  pickerPath = "/",
 }: {
   species: AtlasListSource[];
   season: SeasonFilter;
@@ -64,8 +64,7 @@ export async function AtlasListView({
         </Empty>
       ) : (
         <AtlasPlaybackProvider>
-          <AtlasSearch
-            key={season}
+          <AtlasGrid
             items={rows.map((row, index) => {
               const displayName = commonNameForLocale(row, locale);
               return {
@@ -73,12 +72,6 @@ export async function AtlasListView({
                 displayName,
                 prevalence: row.prevalence,
                 peakPrevalence: peakBySlug.get(row.slug) ?? row.prevalence,
-                names: [
-                  row.comNameEn,
-                  row.comNameJa,
-                  row.comNameZhTw,
-                  row.sciName,
-                ].join(" "),
                 content: (
                   <AtlasSpeciesCard
                     slug={row.slug}

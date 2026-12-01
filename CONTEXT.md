@@ -1,11 +1,11 @@
 # Birds in Ueno
 
-A curated, trilingual (EN / JA / ZH-TW) bird guide for Ueno Park, Tokyo. A collage view sizes bird illustrations by how often each species is encountered, filtered by season. Visually forked from AvianVisitors, reimplemented on Next.js + Convex.
+A curated, trilingual (EN / JA / ZH-TW) bird guide for Ueno Park, Tokyo. The Atlas lists and filters bird illustrations by seasonal Prevalence. Visually inspired by AvianVisitors, reimplemented on Next.js + Convex.
 
 ## Language
 
 **Prevalence**:
-How frequently a species is encountered in Ueno Park during a given season, as a number from 0 (absent) to 100. One value per species per season; drives both whether a bird appears on the collage and how large it renders.
+How frequently a species is encountered in Ueno Park during a given season, as a number from 0 (absent) to 100. One value per species per season; drives whether and in what order a bird appears in the seasonal Atlas.
 _Avoid_: commonness, commonness score, likelihood, abundance
 
 **Season**:
@@ -13,7 +13,7 @@ One of the four meteorological windows used for Prevalence: Winter (Dec–Feb), 
 _Avoid_: time window, period, all-year
 
 **Season filter**:
-The collage/atlas filter: a Season or All-year. All-year sizes and includes species by seasonal-max Prevalence. Collage home and the Atlas list always carry an explicit `?season=` query. Missing or invalid `?season=` on those routes **redirects** (307) to the current Season in Asia/Tokyo — never All-year. All-year is only active when the URL says `all`. A shared `/en` opened in January becomes January’s Season; a pinned Season is one whose query is present.
+The Atlas filter: a Season or All-year. All-year includes and orders species by seasonal-max Prevalence. The Atlas home route always carries an explicit `?season=` query. Missing or invalid `?season=` on that route **redirects** (307) to the current Season in Asia/Tokyo — never All-year. All-year is only active when the URL says `all`. A shared `/en` opened in January becomes January’s Season; a pinned Season is one whose query is present.
 _Avoid_: season param, default season, current season tab
 
 **Slug**:
@@ -25,7 +25,7 @@ A species field whose value was hand-edited in the admin UI. Re-seeding never ov
 _Avoid_: manual override, locked field
 
 **Illustration status**:
-Where a species' artwork sits in the generation lifecycle: queued, generating, pending review, approved, or failed. Only approved illustrations appear on the collage; the atlas lists every seeded species regardless of status.
+Where a species' artwork sits in the generation lifecycle: queued, generating, pending review, approved, or failed. The Atlas lists every seeded species regardless of status.
 _Avoid_: image state, art status
 
 **Anatomy reference**:
@@ -41,11 +41,11 @@ A wild, regularly-occurring bird at Ueno Park / Shinobazu Pond that belongs in t
 _Avoid_: checklist species, eBird species, recorded species
 
 **Atlas**:
-The species catalog — list and detail pages for every Guide species. Complements the collage; not gated by Illustration status.
+The species catalog — homepage list and detail pages for every Guide species, not gated by Illustration status.
 _Avoid_: gallery, directory, species index
 
 **Listed**:
-Whether a Guide species appears on the public collage and atlas. Unlisted species stay in the database (restorable) but are omitted from visitor queries. Soft-hide replaces hard delete. Owner-controlled — re-seed never changes it.
+Whether a Guide species appears in the public Atlas. Unlisted species stay in the database (restorable) but are omitted from visitor queries. Soft-hide replaces hard delete. Owner-controlled — re-seed never changes it.
 _Avoid_: deleted, archived, active, published
 
 **Locale**:

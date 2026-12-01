@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, type RefObject } from "react";
+import { useLayoutEffect, useRef, type RefObject } from "react";
 
 /**
  * Syncs a sliding pill indicator's width and X translation to the currently
@@ -13,20 +13,33 @@ export function useSlidingPill(
   watchKey: string,
   childSelector?: string,
 ) {
+  const initializedRef = useRef(false);
+
   useLayoutEffect(() => {
     const track = trackRef.current;
     const pill = pillRef.current;
     if (!track || !pill) return;
 
-    const sync = () => {
+    const sync = (instant = false) => {
       const current = track.querySelector<HTMLElement>(activeSelector);
       if (!current) return;
+      if (instant) {
+        pill.style.transition = "none";
+      }
       pill.style.width = `${current.offsetWidth}px`;
       pill.style.transform = `translateX(${current.offsetLeft}px)`;
+      if (instant) {
+        void pill.offsetWidth;
+        pill.style.transition = "";
+      }
     };
 
-    sync();
-    const ro = new ResizeObserver(sync);
+    const isFirst = !initializedRef.current;
+    initializedRef.current = true;
+    sync(isFirst);
+
+    const onResize = () => sync(true);
+    const ro = new ResizeObserver(onResize);
     ro.observe(track);
     if (childSelector) {
       for (const el of track.querySelectorAll(childSelector)) {

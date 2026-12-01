@@ -1,6 +1,6 @@
 import { ViewTransition, type ReactNode } from "react";
 
-/** Shared-element name for collage tile / atlas card / detail perch art. */
+/** Shared-element name for atlas card / detail perch art. */
 export function SpeciesArtTransition({
   slug,
   children,

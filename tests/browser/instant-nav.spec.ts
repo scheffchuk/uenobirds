@@ -1,7 +1,7 @@
 import { instant } from "@next/playwright";
 import { expect, test } from "@playwright/test";
 
-test("collage canonicalize lands on an explicit Season", async ({ page }) => {
+test("home Atlas canonicalizes to an explicit Season", async ({ page }) => {
   await page.goto("/en");
   await expect(page).toHaveURL(/\/en\?season=(winter|spring|summer|autumn)$/);
 });
@@ -15,9 +15,14 @@ test("invalid season canonicalizes to Tokyo Season, never all-year", async ({
   expect(new URL(page.url()).searchParams.get("season")).not.toBe("fall");
 });
 
-test("atlas list canonicalize pins missing season", async ({ page }) => {
+test("legacy /atlas list redirects to home and preserves valid season", async ({
+  page,
+}) => {
   await page.goto("/en/atlas");
-  await expect(page).toHaveURL(/\/en\/atlas\?season=(winter|spring|summer|autumn)$/);
+  await expect(page).toHaveURL(/\/en\?season=(winter|spring|summer|autumn)$/);
+
+  await page.goto("/en/atlas?season=all");
+  await expect(page).toHaveURL(/\/en\?season=all$/);
 });
 
 test("about is not season-canonicalized", async ({ page }) => {

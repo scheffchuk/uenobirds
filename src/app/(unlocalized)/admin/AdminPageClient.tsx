@@ -35,12 +35,6 @@ export function AdminPageClient() {
         </div>
         <nav className="flex items-center gap-3 text-sm">
           <Link href={"/" as Route} className="underline-offset-4 hover:underline">
-            Collage
-          </Link>
-          <Link
-            href={"/atlas" as Route}
-            className="underline-offset-4 hover:underline"
-          >
             Atlas
           </Link>
           {isAuthenticated ? (

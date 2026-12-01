@@ -1,6 +1,6 @@
 # Birds in Ueno
 
-Curated bird guide for Ueno Park / Shinobazu Pond. Collage sized by seasonal **Prevalence**.
+Curated bird guide for Ueno Park / Shinobazu Pond, organized by seasonal **Prevalence**.
 
 ## Getting Started
 
@@ -85,5 +85,5 @@ On Vercel / `.env.local` (Next):
 ### About + polish (#9)
 
 - `/about` — Prevalence methodology, eBird source, illustration + AvianVisitors credits (EN + JA)
-- Site footer on collage, atlas, and about
-- Visitor chrome: paper theme, recessed season pill, collage hover tip
+- Site footer on atlas and about
+- Visitor chrome: paper theme, recessed season pill
