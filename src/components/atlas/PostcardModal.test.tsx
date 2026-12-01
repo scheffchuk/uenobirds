@@ -121,4 +121,38 @@ describe("PostcardModal", () => {
     });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it("dismisses on a fast downward flick and ignores secondary touch pointers", () => {
+    let now = 1000;
+    const nowSpy = vi.spyOn(performance, "now").mockImplementation(() => now);
+    const onClose = vi.fn();
+    const container = renderModal(onClose);
+    const handle = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Drag down or press to close postcard"]',
+    )!;
+    const frame = container.querySelector<HTMLElement>(".postcard-modal-frame")!;
+
+    const pointerEvent = (type: string, clientY: number, pointerId: number) => {
+      const evt = new MouseEvent(type, { clientY, bubbles: true });
+      Object.defineProperty(evt, "pointerId", { value: pointerId });
+      return evt;
+    };
+
+    // Secondary touch during an active drag must not hijack or jump transform
+    act(() => {
+      handle.dispatchEvent(pointerEvent("pointerdown", 100, 1));
+      handle.dispatchEvent(pointerEvent("pointerdown", 300, 2));
+      handle.dispatchEvent(pointerEvent("pointermove", 450, 2));
+      handle.dispatchEvent(pointerEvent("pointermove", 165, 1));
+    });
+    expect(frame.style.transform).toBe("translateY(65px)");
+
+    // Fast flick: 65px over 80ms = 0.8125 px/ms > 0.11 -> dismisses
+    now += 80;
+    act(() => {
+      handle.dispatchEvent(pointerEvent("pointerup", 165, 1));
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    nowSpy.mockRestore();
+  });
 });

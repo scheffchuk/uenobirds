@@ -40,25 +40,35 @@ export function CompactScrollHeader({ title }: { title: string }) {
   return (
     <header
       data-compact={compact ? "true" : "false"}
-      className={cn(
-        "compact-scroll-header sticky top-0 z-20 flex w-full flex-col items-center justify-center px-16 text-center transition-[padding,background-color,box-shadow] duration-300 sm:px-24",
-        compact
-          ? "min-h-[66px] bg-background/88 py-3 shadow-[0_1px_0_rgba(26,22,18,0.09)] backdrop-blur-md md:min-h-[74px]"
-          : "bg-transparent pt-10 pb-2 md:pt-8",
-      )}
+      className="compact-scroll-header relative w-full"
     >
-      <h1
+      {/* In-flow editorial title — never changes height on scroll */}
+      <div className="flex w-full flex-col items-center justify-center px-16 pt-10 pb-2 text-center sm:px-24 md:pt-8">
+        <h1 className="font-heading text-[clamp(24px,3vw,36px)] leading-none tracking-tight text-ink">
+          <FastLink href="/about" className="transition-colors hover:text-ink-2">
+            {title}
+          </FastLink>
+        </h1>
+      </div>
+
+      {/* Fixed-height compact bar revealed via GPU transform + opacity */}
+      <div
+        aria-hidden={!compact}
         className={cn(
-          "font-heading text-ink transition-[font-size,letter-spacing] duration-300",
+          "fixed inset-x-0 top-0 z-20 flex min-h-[66px] w-full items-center justify-center bg-background/88 px-16 py-3 text-center shadow-[0_1px_0_rgba(26,22,18,0.09)] backdrop-blur-md transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:translate-y-0 motion-reduce:transition-opacity sm:px-24 md:min-h-[74px]",
           compact
-            ? "text-base leading-tight tracking-[0.14em] uppercase md:text-lg"
-            : "text-[clamp(24px,3vw,36px)] leading-none tracking-tight",
+            ? "pointer-events-auto translate-y-0 opacity-100"
+            : "pointer-events-none -translate-y-1.5 opacity-0",
         )}
       >
-        <FastLink href="/about" className="transition-colors hover:text-ink-2">
+        <FastLink
+          href="/about"
+          tabIndex={compact ? 0 : -1}
+          className="font-heading text-base leading-tight tracking-[0.14em] text-ink uppercase transition-colors hover:text-ink-2 md:text-lg"
+        >
           {title}
         </FastLink>
-      </h1>
+      </div>
     </header>
   );
 }

@@ -5,19 +5,26 @@ import {
   useCallback,
   useEffect,
   useRef,
-  useState,
   type PointerEvent,
   type ReactNode,
 } from "react";
 import { useTranslations } from "next-intl";
 import { stripLocalePrefix } from "@/lib/season/canonicalize";
-import { cn } from "@/lib/utils";
 
 const DISMISS_THRESHOLD_PX = 110;
+const DISMISS_MIN_FLICK_PX = 48;
+const DISMISS_VELOCITY_PX_PER_MS = 0.11;
+const MIN_FLICK_ELAPSED_MS = 16;
 const DRAG_MOVE_THRESHOLD_PX = 8;
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function applyBoundaryDamping(rawDelta: number): number {
+  if (rawDelta >= 0) return rawDelta;
+  // Rising resistance when pulling slightly past the top boundary.
+  return -Math.min(20, Math.round(Math.log1p(-rawDelta) * 3.5));
+}
 
 export function PostcardModal({
   children,
@@ -31,10 +38,10 @@ export function PostcardModal({
   const pathname = usePathname();
   const t = useTranslations("AtlasDetail");
   const dialogRef = useRef<HTMLDivElement>(null);
-  const dragStartY = useRef<number | null>(null);
+  const activePointerIdRef = useRef<number | null>(null);
+  const dragStartYRef = useRef<number | null>(null);
+  const dragStartTimeRef = useRef<number>(0);
   const draggedRef = useRef(false);
-  const [dragY, setDragY] = useState(0);
-  const [dragging, setDragging] = useState(false);
 
   // If the visitor soft-navigates to another top-level route (e.g. /about) while
   // the parallel @modal slot stays mounted, hide the modal cleanly.
@@ -100,35 +107,72 @@ export function PostcardModal({
   }, [dismiss, isSpeciesDetailPath]);
 
   const handleDragStart = (event: PointerEvent<HTMLButtonElement>) => {
-    dragStartY.current = event.clientY;
+    // Ignore secondary touch points while a drag is already active.
+    if (activePointerIdRef.current !== null) return;
+    const pointerId = event.pointerId ?? 0;
+    activePointerIdRef.current = pointerId;
+    dragStartYRef.current = event.clientY;
+    dragStartTimeRef.current = performance.now();
     draggedRef.current = false;
-    setDragging(true);
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    if (dialogRef.current) {
+      dialogRef.current.style.transition = "none";
+    }
+    event.currentTarget.setPointerCapture?.(pointerId);
   };
 
   const handleDragMove = (event: PointerEvent<HTMLButtonElement>) => {
-    if (dragStartY.current === null) return;
-    const delta = Math.max(0, event.clientY - dragStartY.current);
-    if (delta > DRAG_MOVE_THRESHOLD_PX) {
+    const pointerId = event.pointerId ?? 0;
+    if (
+      dragStartYRef.current === null ||
+      activePointerIdRef.current !== pointerId
+    ) {
+      return;
+    }
+    const rawDelta = event.clientY - dragStartYRef.current;
+    if (Math.abs(rawDelta) > DRAG_MOVE_THRESHOLD_PX) {
       draggedRef.current = true;
     }
-    setDragY(delta);
+    const offset = applyBoundaryDamping(rawDelta);
+    if (dialogRef.current) {
+      dialogRef.current.style.transform = `translateY(${offset}px)`;
+    }
   };
 
   const handleDragEnd = (event: PointerEvent<HTMLButtonElement>) => {
-    if (dragStartY.current === null) return;
-    const delta = Math.max(0, event.clientY - dragStartY.current);
-    dragStartY.current = null;
-    setDragging(false);
+    const pointerId = event.pointerId ?? 0;
+    if (
+      dragStartYRef.current === null ||
+      activePointerIdRef.current !== pointerId
+    ) {
+      return;
+    }
+    const rawDelta = event.clientY - dragStartYRef.current;
+    const elapsedMs = performance.now() - dragStartTimeRef.current;
+    activePointerIdRef.current = null;
+    dragStartYRef.current = null;
+
+    if (dialogRef.current) {
+      dialogRef.current.style.transition = "";
+    }
     try {
-      event.currentTarget.releasePointerCapture?.(event.pointerId);
+      event.currentTarget.releasePointerCapture?.(pointerId);
     } catch {
       // Ignore if capture was not active.
     }
-    if (delta >= DISMISS_THRESHOLD_PX) {
+
+    const isVelocityFlick =
+      event.type !== "pointercancel" &&
+      rawDelta >= DISMISS_MIN_FLICK_PX &&
+      elapsedMs >= MIN_FLICK_ELAPSED_MS &&
+      rawDelta / elapsedMs > DISMISS_VELOCITY_PX_PER_MS;
+
+    if (
+      event.type !== "pointercancel" &&
+      (rawDelta >= DISMISS_THRESHOLD_PX || isVelocityFlick)
+    ) {
       dismiss();
-    } else {
-      setDragY(0);
+    } else if (dialogRef.current) {
+      dialogRef.current.style.transform = "";
     }
   };
 
@@ -150,11 +194,7 @@ export function PostcardModal({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className={cn(
-          "postcard-modal-frame relative z-10 flex max-h-[calc(100dvh-12px)] w-full max-w-[820px] flex-col overflow-hidden rounded-t-2xl outline-none md:max-h-[min(86dvh,600px)] md:rounded-[6px]",
-          dragging && "transition-none",
-        )}
-        style={dragY > 0 ? { transform: `translateY(${dragY}px)` } : undefined}
+        className="postcard-modal-frame relative z-10 flex max-h-[calc(100dvh-12px)] w-full max-w-[820px] flex-col overflow-hidden rounded-t-2xl outline-none md:max-h-[min(86dvh,600px)] md:rounded-[6px]"
       >
         {/* Mobile drag-to-dismiss handle */}
         <button

@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useAtlasPlayback } from "@/components/atlas/AtlasPlaybackProvider";
@@ -176,7 +175,11 @@ export function AtlasAudioControl({
     >
       <Icon
         aria-hidden
-        className={state === "loading" ? "animate-spin" : undefined}
+        className={
+          state === "loading"
+            ? "animate-[spin_650ms_linear_infinite] motion-reduce:animate-[spin_1500ms_linear_infinite]"
+            : undefined
+        }
       />
     </Button>
   );
@@ -222,7 +225,7 @@ export function AtlasAudioControl({
   }
 
   return (
-    <TooltipProvider>
+    <>
       <Tooltip>
         <TooltipTrigger render={<span className="inline-flex" />}>
           {button}
@@ -230,6 +233,6 @@ export function AtlasAudioControl({
         <TooltipContent>{label}</TooltipContent>
       </Tooltip>
       {audio}
-    </TooltipProvider>
+    </>
   );
 }

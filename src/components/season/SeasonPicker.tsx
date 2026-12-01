@@ -49,10 +49,14 @@ export function SeasonPicker({
       )}
     >
       <span
-        ref={pillRef}
         aria-hidden
-        className="pointer-events-none absolute inset-y-1 left-0 z-0 rounded-full bg-background shadow-(--raised) transition-[transform,width] duration-[320ms] ease-[cubic-bezier(0.7,0.05,0.2,1)] will-change-[transform,width]"
-      />
+        className="pointer-events-none absolute inset-0 z-0 [filter:drop-shadow(0_1px_1.5px_rgba(26,22,18,0.09))]"
+      >
+        <span
+          ref={pillRef}
+          className="absolute inset-x-0 inset-y-1 bg-background transition-[clip-path] duration-200 ease-[cubic-bezier(0.77,0,0.175,1)] [clip-path:inset(0px_100%_0px_0px_round_999px)] motion-reduce:transition-none"
+        />
+      </span>
       {SEASON_FILTERS.map((id) => {
         const active = id === value;
         return (

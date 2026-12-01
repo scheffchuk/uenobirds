@@ -61,7 +61,7 @@ function PrevalenceStrip({
             <div className="h-[2px] w-full overflow-hidden rounded-full bg-hairline/55">
               <div
                 className={cn(
-                  "h-full rounded-full transition-[width,background-color]",
+                  "h-full rounded-full transition-colors duration-150 ease-[ease]",
                   isActive ? "bg-ink" : "bg-ink-2/50",
                   value === 0 && "opacity-0",
                 )}
