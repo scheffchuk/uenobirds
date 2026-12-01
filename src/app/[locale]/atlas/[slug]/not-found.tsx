@@ -10,7 +10,7 @@ export default async function AtlasSpeciesNotFound() {
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center">
       <h1 className="font-heading text-xl text-ink">{t("notFound")}</h1>
       <FastLink
-        href="/atlas"
+        href="/"
         className={cn(
           buttonVariants({ variant: "outline", size: "sm" }),
           "font-mono text-[10px] tracking-[0.14em] uppercase",

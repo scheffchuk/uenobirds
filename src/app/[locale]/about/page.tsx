@@ -26,7 +26,7 @@ async function aboutChromeCopy(locale: AppLocale) {
   cacheLife("max");
   const messages = await loadMessages(locale);
   return {
-    backToCollage: messages.Nav.backToCollage,
+    backToAtlas: messages.Nav.backToAtlas,
   };
 }
 
@@ -37,7 +37,7 @@ async function AboutChrome() {
   return (
     <LocaleChromeBar
       leading={
-        <SeasonLink pathname="/" backLabel={copy.backToCollage} prefetch={true} />
+        <SeasonLink pathname="/" backLabel={copy.backToAtlas} prefetch={true} />
       }
       trailing={null}
     />

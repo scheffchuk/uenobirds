@@ -24,22 +24,6 @@ export async function loadPrevalenceForSpecies(
   return prevalence;
 }
 
-async function resolveIllustrationUrls(
-  ctx: QueryCtx,
-  sp: Doc<"species">,
-): Promise<{ perchUrl?: string; flightUrl?: string }> {
-  const perchUrl = sp.illustrationPerch
-    ? ((await ctx.storage.getUrl(sp.illustrationPerch)) ?? undefined)
-    : undefined;
-  const flightUrl = sp.illustrationFlight
-    ? ((await ctx.storage.getUrl(sp.illustrationFlight)) ?? undefined)
-    : undefined;
-  return {
-    ...(perchUrl ? { perchUrl } : {}),
-    ...(flightUrl ? { flightUrl } : {}),
-  };
-}
-
 /** Prefer perch; only resolve flight when perch is missing. */
 async function resolveCardIllustrationUrl(
   ctx: QueryCtx,
@@ -125,53 +109,4 @@ export async function loadAtlasListSpecies(ctx: QueryCtx) {
       };
     }),
   );
-}
-
-/** Fallback shape for art attached before dims were recorded. */
-const DEFAULT_ASPECT = 1.4;
-
-function aspectFromDims(dims: number[] | undefined): number {
-  const w = dims?.[0];
-  const h = dims?.[1];
-  if (
-    typeof w === "number" &&
-    typeof h === "number" &&
-    Number.isFinite(w) &&
-    Number.isFinite(h) &&
-    w > 0 &&
-    h > 0
-  ) {
-    return w / h;
-  }
-  return DEFAULT_ASPECT;
-}
-
-/** Listed species ready for the collage — approved, at least one cutout. */
-export async function loadSpeciesForCollage(ctx: QueryCtx) {
-  const listed = await ctx.db
-    .query("species")
-    .withIndex("by_listed", (q) => q.eq("listed", true))
-    .collect();
-
-  const rows = await Promise.all(
-    listed.map(async (sp) => {
-      if (sp.illustrationStatus !== "approved") return null;
-      const { perchUrl, flightUrl } = await resolveIllustrationUrls(ctx, sp);
-      const url = perchUrl ?? flightUrl;
-      if (!url) return null;
-      const mask = perchUrl ? sp.maskPerch : sp.maskFlight;
-      return {
-        slug: sp.slug,
-        sciName: sp.sciName,
-        comNameEn: sp.comNameEn,
-        comNameJa: sp.comNameJa,
-        comNameZhTw: sp.comNameZhTw,
-        prevalence: await loadPrevalenceForSpecies(ctx, sp._id),
-        url,
-        aspect: aspectFromDims(perchUrl ? sp.dimsPerch : sp.dimsFlight),
-        ...(mask ? { mask } : {}),
-      };
-    }),
-  );
-  return rows.filter((row) => row !== null);
 }

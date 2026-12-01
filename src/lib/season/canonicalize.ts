@@ -24,25 +24,47 @@ export function stripLocalePrefix(pathname: string): string {
   return normalized || "/";
 }
 
-/**
- * Collage home and Atlas list only — not about, audio, admin, or species detail.
- */
-export function isSeasonCanonicalPath(pathname: string): boolean {
-  const stripped = stripLocalePrefix(pathname);
-  return stripped === "/" || stripped === "/atlas";
+function stripAtlasListSuffix(pathname: string): string | null {
+  const normalized = stripTrailingSlash(pathname);
+  if (normalized === "/atlas") return "/";
+  for (const locale of LOCALES_BY_LENGTH) {
+    if (normalized === `/${locale}/atlas`) {
+      return `/${locale}`;
+    }
+  }
+  return null;
 }
 
-/** Missing or invalid `?season=` on a canonical path → current Tokyo Season. */
+/**
+ * Atlas home only — not about, audio, admin, or species detail.
+ */
+export function isSeasonCanonicalPath(pathname: string): boolean {
+  return stripLocalePrefix(pathname) === "/";
+}
+
+/**
+ * Canonicalizes the Atlas home route and legacy `/atlas` list URLs:
+ * - `/[locale]/atlas` redirects to `/[locale]` (preserving valid `?season=`)
+ * - Missing or invalid `?season=` on home → current Tokyo Season.
+ */
 export function seasonCanonicalLocation(
   url: URL,
   instant: Date | number = Date.now(),
 ): URL | null {
-  if (!isSeasonCanonicalPath(url.pathname)) return null;
+  const rewrittenPath = stripAtlasListSuffix(url.pathname);
+  if (!rewrittenPath && !isSeasonCanonicalPath(url.pathname)) return null;
+
   const current = readSeasonSearchParam(
     url.searchParams.get("season") ?? undefined,
   );
-  if (current) return null;
+  if (!rewrittenPath && current) return null;
+
   const next = new URL(url);
-  next.searchParams.set("season", seasonAt(instant));
+  if (rewrittenPath) {
+    next.pathname = rewrittenPath;
+  }
+  if (!current) {
+    next.searchParams.set("season", seasonAt(instant));
+  }
   return next;
 }

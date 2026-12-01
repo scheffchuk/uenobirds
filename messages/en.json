@@ -1,22 +1,15 @@
 {
   "Meta": {
     "title": "Birds in Ueno",
-    "description": "A seasonal guide to the wild birds of Ueno Park and Shinobazu Pond — the more often a bird visits, the larger it appears."
+    "description": "A seasonal guide to the wild birds of Ueno Park and Shinobazu Pond."
   },
   "Nav": {
     "atlas": "Atlas",
     "about": "About",
-    "collage": "Collage",
-    "menu": "Menu",
-    "viewSwitcher": "Views",
-    "backToAtlas": "Back to Atlas",
-    "backToCollage": "Back to collage"
-  },
-  "Home": {
-    "title": "Birds you’ll meet in Ueno"
+    "backToAtlas": "Back to Atlas"
   },
   "Atlas": {
-    "title": "Atlas",
+    "title": "Birds you’ll meet in Ueno",
     "subtitle": {
       "winter": "Birds you might spot in winter",
       "spring": "Birds you might spot in spring",
@@ -34,12 +27,7 @@
     "wikipedia": "Wikipedia",
     "ebird": "eBird",
     "opensNewTab": "opens in a new tab",
-    "searchLabel": "Search birds by name in any language",
-    "searchPlaceholder": "Search birds by name…",
     "results": "{count, plural, one {# bird} other {# birds}}",
-    "noResultsTitle": "No matching birds",
-    "noResultsDescription": "Try an English, Japanese, Chinese, or scientific name.",
-    "clearSearch": "Clear search",
     "sortLabel": "Sort birds",
     "sortPrevalence": "Most common",
     "sortAlpha": "A to Z",
@@ -64,13 +52,6 @@
     "dragToClose": "Drag down or press to close postcard",
     "quickViewLabel": "Species postcard",
     "notFound": "Bird not found"
-  },
-  "Collage": {
-    "ariaLabel": "Seasonal collage of birds in Ueno",
-    "emptyTitle": "No illustrations for this season yet",
-    "emptyDescription": "Check back soon, or explore the full list in the Atlas.",
-    "browseAtlas": "Browse the Atlas",
-    "hint": "Choose a bird to explore. Larger birds are seen more often."
   },
   "Season": {
     "winter": "Winter",
@@ -108,7 +89,7 @@
       },
       "data": {
         "title": "Where the sightings come from",
-        "body": "The species list and seasonal frequencies are compiled from community sightings on eBird. Birds that visit more often in a given season appear larger on the home page, and every entry in the Atlas links to its official eBird page if you want to dig deeper."
+        "body": "The species list and seasonal frequencies are compiled from community sightings on eBird, and every entry in the Atlas links to its official eBird page if you want to dig deeper."
       },
       "art": {
         "title": "Illustrations",

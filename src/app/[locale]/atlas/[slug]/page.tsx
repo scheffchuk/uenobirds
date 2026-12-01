@@ -57,7 +57,7 @@ async function AtlasSpeciesChrome() {
     <LocaleChromeBar
       leading={
         <SeasonLink
-          pathname="/atlas"
+          pathname="/"
           backLabel={copy.backToAtlas}
           prefetch={true}
           className="self-start"

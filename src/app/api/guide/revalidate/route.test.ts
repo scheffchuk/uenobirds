@@ -24,7 +24,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("guide invalidation webhook", () => {
-  it("expires list, collage, and affected detail caches after authentication", async () => {
+  it("expires list and affected detail caches after authentication", async () => {
     const response = await POST(
       request({
         convexUrl,

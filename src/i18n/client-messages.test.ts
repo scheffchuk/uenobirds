@@ -7,7 +7,6 @@ import {
 describe("pickClientMessages", () => {
   it("keeps only client namespaces", () => {
     const picked = pickClientMessages({
-      Collage: { emptyTitle: "a" },
       Season: { winter: "Winter" },
       Atlas: { title: "Atlas" },
       AtlasDetail: { prevalence: "Prevalence" },
@@ -17,7 +16,6 @@ describe("pickClientMessages", () => {
       About: { title: "About" },
       Meta: { title: "Meta" },
       Nav: { atlas: "Atlas" },
-      Home: { title: "Home" },
       Footer: { credit: "Inspired by" },
     });
 
@@ -27,9 +25,8 @@ describe("pickClientMessages", () => {
     expect(picked).not.toHaveProperty("About");
     expect(picked).not.toHaveProperty("Meta");
     expect(picked).not.toHaveProperty("Nav");
-    expect(picked).not.toHaveProperty("Home");
     expect(picked).not.toHaveProperty("Footer");
-    expect(picked.Collage).toEqual({ emptyTitle: "a" });
+    expect(picked.Atlas).toEqual({ title: "Atlas" });
   });
 
   it("omits allowlisted namespaces that are missing from the catalog", () => {

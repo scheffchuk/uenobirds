@@ -46,18 +46,17 @@ describe("resolveSeasonFilter", () => {
 
 describe("hrefWithSeason", () => {
   it("returns the pathname alone when season is absent", () => {
-    expect(hrefWithSeason("/atlas", undefined)).toBe("/atlas");
     expect(hrefWithSeason("/", undefined)).toBe("/");
     expect(hrefWithSeason("/atlas/mallard", undefined)).toBe("/atlas/mallard");
   });
 
   it("attaches ?season= when present, including all", () => {
-    expect(hrefWithSeason("/atlas", "winter")).toEqual({
-      pathname: "/atlas",
+    expect(hrefWithSeason("/", "winter")).toEqual({
+      pathname: "/",
       query: { season: "winter" },
     });
-    expect(hrefWithSeason("/atlas", "all")).toEqual({
-      pathname: "/atlas",
+    expect(hrefWithSeason("/", "all")).toEqual({
+      pathname: "/",
       query: { season: "all" },
     });
     expect(hrefWithSeason("/atlas/mallard", "summer")).toEqual({

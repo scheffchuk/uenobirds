@@ -1,94 +1,92 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CollageView } from "./CollageView";
-import { SeasonFilterControl } from "@/components/season/SeasonFilterControl";
-import { SeasonPickerSkeleton } from "@/components/season/SeasonPickerSkeleton";
-import { FastLink } from "@/components/ui/fast-link";
+import { AtlasListView } from "./atlas/AtlasListView";
+import { CompactScrollHeader } from "@/components/atlas/CompactScrollHeader";
+import { LocaleSiteFooter } from "@/components/site/LocaleSiteFooter";
+import { SiteFooterFallback } from "@/components/site/SiteFooter";
 import { AnimatedSuspense } from "@/components/ui/animated-suspense";
+import { SeasonPickerSkeleton } from "@/components/season/SeasonPickerSkeleton";
 import { loadMessages } from "@/i18n/load-messages";
 import type { AppLocale } from "@/i18n/routing";
-import { loadForCollage } from "@/lib/collage/load-for-collage";
+import { loadAtlasList } from "@/lib/guide/load-atlas-list";
 import {
   requireSeasonParam,
   type SeasonSearch,
 } from "@/lib/season/require-param";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Meta");
-  return { title: t("title"), description: t("description") };
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<SeasonSearch>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const season = await requireSeasonParam(params, "/");
+  const tMeta = await getTranslations("Meta");
+  const t = await getTranslations("Atlas");
+  return {
+    title: tMeta("title"),
+    description: t(`subtitle.${season}`),
+  };
 }
 
-async function homeChromeCopy(locale: AppLocale) {
+async function atlasChromeCopy(locale: AppLocale) {
   "use cache";
   cacheLife("max");
   const messages = await loadMessages(locale);
   return {
-    title: messages.Home.title,
-    hint: messages.Collage.hint,
+    title: messages.Atlas.title,
   };
 }
 
-async function HomeChrome() {
+async function AtlasChrome() {
   const locale = (await getLocale()) as AppLocale;
-  const copy = await homeChromeCopy(locale);
+  const copy = await atlasChromeCopy(locale);
 
-  return (
-    <header className="flex flex-col items-center gap-2 px-4 pt-12 pb-2 text-center md:pt-10 md:pb-2">
-      <h1 className="font-heading text-[clamp(22px,2.8vw,34px)] leading-none tracking-tight text-ink">
-        <FastLink href="/about" className="transition-colors hover:text-ink-2">
-          {copy.title}
-        </FastLink>
-      </h1>
-      <p className="max-w-80 text-xs leading-relaxed text-ink-soft sm:max-w-none">
-        {copy.hint}
-      </p>
-    </header>
-  );
+  return <CompactScrollHeader title={copy.title} />;
 }
 
-function HomeChromeFallback() {
-  return (
-    <header className="flex flex-col items-center gap-2 px-4 pt-12 pb-2 text-center md:pt-10 md:pb-2">
-      <div className="h-[clamp(22px,2.8vw,34px)] w-56" aria-hidden />
-      <div className="h-9 w-70 sm:h-4" aria-hidden />
-    </header>
-  );
+function AtlasChromeFallback() {
+  return <div className="h-20" aria-hidden />;
 }
 
-function CollageSkeleton() {
-  return (
-    <div className="flex flex-1 flex-col gap-4" aria-hidden>
-      <div className="flex justify-center">
-        <SeasonPickerSkeleton />
-      </div>
-      <div className="min-h-80 flex-1" />
-    </div>
-  );
-}
-
-async function CollageSection({
+async function AtlasListSection({
   searchParams,
 }: {
   searchParams: Promise<SeasonSearch>;
 }) {
   const params = await searchParams;
   const season = await requireSeasonParam(params, "/");
-  const layouts = await loadForCollage();
-  const tiles = layouts.seasons[season].tiles;
-  const present = new Set(tiles.map((tile) => tile.slug));
+  const species = await loadAtlasList();
+  return <AtlasListView species={species} season={season} pickerPath="/" />;
+}
+
+function AtlasListSkeleton() {
   return (
-    <div className="group flex flex-1 flex-col gap-4">
+    <div className="flex flex-col gap-4" aria-hidden>
+      <div className="mx-auto h-5 w-48" />
       <div className="flex justify-center">
-        <SeasonFilterControl season={season} pathname="/" />
+        <SeasonPickerSkeleton />
       </div>
-      <div className="relative min-h-80 flex-1">
-        <CollageView
-          art={layouts.art.filter((item) => present.has(item.slug))}
-          tiles={tiles}
-          season={season}
-        />
+      <div className="flex items-center justify-between gap-3">
+        <div className="h-4 w-16 rounded bg-paper-2" />
+        <div className="h-8.5 w-26 rounded-full bg-paper-2" />
       </div>
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+        {Array.from({ length: 8 }, (_, i) => (
+          <li
+            key={i}
+            className="flex h-26 items-center gap-3 rounded-xl p-3 shadow-(--raised) sm:h-80 sm:flex-col"
+          >
+            <div className="size-20 shrink-0 rounded-lg bg-paper-2 sm:size-48" />
+            <div className="flex flex-1 flex-col gap-2">
+              <div className="h-4 w-32 rounded-md bg-paper-2" />
+              <div className="h-3 w-24 rounded-md bg-paper-2" />
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -99,16 +97,21 @@ export default function HomePage({
   searchParams: Promise<SeasonSearch>;
 }) {
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
-      <AnimatedSuspense fallback={<HomeChromeFallback />}>
-        <HomeChrome />
-      </AnimatedSuspense>
-
-      <div className="relative mx-auto flex min-h-[50vh] w-full max-w-[1680px] flex-1 flex-col px-3 pb-16 md:px-6 md:pb-20">
-        <AnimatedSuspense fallback={<CollageSkeleton />}>
-          <CollageSection searchParams={searchParams} />
+    <>
+      <div className="flex w-full flex-1 flex-col">
+        <AnimatedSuspense fallback={<AtlasChromeFallback />}>
+          <AtlasChrome />
         </AnimatedSuspense>
+
+        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-2 px-4 pt-2 pb-4 sm:px-6 md:px-8">
+          <AnimatedSuspense fallback={<AtlasListSkeleton />}>
+            <AtlasListSection searchParams={searchParams} />
+          </AnimatedSuspense>
+        </div>
       </div>
-    </div>
+      <Suspense fallback={<SiteFooterFallback />}>
+        <LocaleSiteFooter />
+      </Suspense>
+    </>
   );
 }

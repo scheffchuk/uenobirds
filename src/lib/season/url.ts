@@ -22,7 +22,7 @@ export function readSeasonSearchParam(
 }
 
 /**
- * Effective Season filter for collage/atlas.
+ * Effective Season filter for the Atlas.
  * Explicit values win; missing/invalid → current Season for `instant` (pass Tokyo wall clock from the client).
  */
 export function resolveSeasonFilter(
@@ -35,12 +35,11 @@ export function resolveSeasonFilter(
 /** Paths that may carry a Season filter query. */
 export type SeasonHrefPath =
   | "/"
-  | "/atlas"
   | "/test-fixture"
   | `/atlas/${string}`;
 
-/** Collage, Atlas list, and the Atlas Playwright fixture. */
-export type SeasonPickerPath = "/" | "/atlas" | "/test-fixture";
+/** Atlas home and the Atlas Playwright fixture. */
+export type SeasonPickerPath = "/" | "/test-fixture";
 
 /** Pathname, or pathname + `?season=` when a filter is present (including all). */
 export function hrefWithSeason(

@@ -1,6 +1,5 @@
 /** Namespaces read by client components via next-intl `useTranslations`. */
 export const CLIENT_MESSAGE_NAMESPACES = [
-  "Collage",
   "Season",
   "Atlas",
   "AtlasDetail",

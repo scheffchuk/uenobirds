@@ -1,22 +1,15 @@
 {
   "Meta": {
     "title": "上野的鳥",
-    "description": "上野公園與不忍池的季節賞鳥圖鑑——越常遇見的鳥，在畫面上就越大隻。"
+    "description": "上野公園與不忍池的季節賞鳥圖鑑。"
   },
   "Nav": {
     "atlas": "圖鑑",
     "about": "關於本站",
-    "collage": "拼貼",
-    "menu": "選單",
-    "viewSwitcher": "切換檢視",
-    "backToAtlas": "回到圖鑑",
-    "backToCollage": "回到拼貼"
-  },
-  "Home": {
-    "title": "在上野遇見的鳥"
+    "backToAtlas": "回到圖鑑"
   },
   "Atlas": {
-    "title": "圖鑑",
+    "title": "在上野遇見的鳥",
     "subtitle": {
       "winter": "冬天能遇見的鳥",
       "spring": "春天能遇見的鳥",
@@ -34,12 +27,7 @@
     "wikipedia": "Wikipedia",
     "ebird": "eBird",
     "opensNewTab": "在新分頁開啟",
-    "searchLabel": "以各語言的鳥名搜尋",
-    "searchPlaceholder": "搜尋鳥名…",
     "results": "{count} 種鳥",
-    "noResultsTitle": "找不到符合的鳥類",
-    "noResultsDescription": "試試中文、日文、英文鳥名或學名。",
-    "clearSearch": "清除搜尋",
     "sortLabel": "排序方式",
     "sortPrevalence": "依常見程度",
     "sortAlpha": "依名稱排序",
@@ -64,13 +52,6 @@
     "dragToClose": "向下拖曳或點擊以關閉",
     "quickViewLabel": "鳥類明信片",
     "notFound": "找不到這隻鳥"
-  },
-  "Collage": {
-    "ariaLabel": "上野的鳥類拼貼",
-    "emptyTitle": "這個季節的插畫還在準備中",
-    "emptyDescription": "過陣子再來看看，或先逛逛圖鑑吧。",
-    "browseAtlas": "瀏覽圖鑑",
-    "hint": "點選鳥兒認識牠。越常遇見的鳥，插畫就越大。"
   },
   "Season": {
     "winter": "冬天",
@@ -108,7 +89,7 @@
       },
       "data": {
         "title": "資料來源",
-        "body": "鳥種清單與各季節的常見程度，都是根據 eBird 上的賞鳥紀錄整理而成。在某個季節越常遇見的鳥，在畫面上就會越大隻；每種鳥的圖鑑頁也都附有 eBird 官方連結，方便你進一步認識牠們。"
+        "body": "鳥種清單與各季節的常見程度，都是根據 eBird 上的賞鳥紀錄整理而成。每種鳥的圖鑑頁也都附有 eBird 官方連結，方便你進一步認識牠們。"
       },
       "art": {
         "title": "插畫",
