@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDownAZIcon, BarChart3Icon, CalendarRangeIcon } from "lucide-react";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Tooltip,
@@ -14,7 +14,6 @@ import {
   type AtlasSortKey,
   type SortableAtlasItem,
 } from "@/lib/atlas/sort";
-import { useSlidingPill } from "@/lib/ui/use-sliding-pill";
 import type { AppLocale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
@@ -32,10 +31,10 @@ export function AtlasGrid({ items }: { items: AtlasGridItem[] }) {
   const t = useTranslations("Atlas");
   const locale = useLocale() as AppLocale;
   const [sortBy, setSortBy] = useState<AtlasSortKey>("prevalence");
-  const sortTrackRef = useRef<HTMLDivElement>(null);
-  const sortPillRef = useRef<HTMLSpanElement>(null);
-
-  useSlidingPill(sortTrackRef, sortPillRef, 'button[aria-pressed="true"]', sortBy);
+  const activeSortIndex = Math.max(
+    0,
+    SORT_OPTIONS.findIndex((option) => option.key === sortBy),
+  );
 
   const sorted = useMemo(
     () => sortAtlasItems(items, sortBy, locale),
@@ -43,26 +42,25 @@ export function AtlasGrid({ items }: { items: AtlasGridItem[] }) {
   );
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <p
-          role="status"
-          className="font-mono text-[11px] text-ink-soft tabular-nums"
-        >
-          {t("results", { count: sorted.length })}
-        </p>
+    <TooltipProvider>
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-3">
+          <p
+            role="status"
+            className="font-mono text-[11px] text-ink-soft tabular-nums"
+          >
+            {t("results", { count: sorted.length })}
+          </p>
 
-        <TooltipProvider>
           <div
-            ref={sortTrackRef}
             role="group"
             aria-label={t("sortLabel")}
             className="relative inline-flex items-center rounded-full bg-paper-2 p-[3px] shadow-(--recess)"
           >
             <span
-              ref={sortPillRef}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-[3px] left-0 z-0 rounded-full bg-background shadow-(--raised) transition-[transform,width] duration-300 ease-[cubic-bezier(0.7,0.05,0.2,1)]"
+              className="pointer-events-none absolute inset-y-[3px] left-[3px] z-0 w-8 rounded-full bg-background shadow-(--raised) transition-transform duration-200 ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none"
+              style={{ transform: `translateX(${activeSortIndex * 100}%)` }}
             />
             {SORT_OPTIONS.map((option) => {
               const active = sortBy === option.key;
@@ -98,14 +96,14 @@ export function AtlasGrid({ items }: { items: AtlasGridItem[] }) {
               );
             })}
           </div>
-        </TooltipProvider>
-      </div>
+        </div>
 
-      <ul className="grid grid-cols-1 gap-3 group-has-[[data-filtering]]:opacity-60 group-has-[[data-filtering]]:transition-opacity sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-        {sorted.map((item) => (
-          <li key={item.slug}>{item.content}</li>
-        ))}
-      </ul>
-    </div>
+        <ul className="grid grid-cols-1 gap-3 group-has-[[data-filtering]]:opacity-60 group-has-[[data-filtering]]:transition-opacity sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+          {sorted.map((item) => (
+            <li key={item.slug}>{item.content}</li>
+          ))}
+        </ul>
+      </div>
+    </TooltipProvider>
   );
 }

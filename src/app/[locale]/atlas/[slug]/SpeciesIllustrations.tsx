@@ -1,10 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { SpeciesArtTransition } from "@/components/site/species-art-transition";
-import { useSlidingPill } from "@/lib/ui/use-sliding-pill";
 import type { SpeciesRecord } from "@/lib/guide/types";
 import { cn } from "@/lib/utils";
 
@@ -49,8 +48,6 @@ export function SpeciesIllustrations({
 }) {
   const t = useTranslations("AtlasDetail");
   const [pose, setPose] = useState<"perched" | "flight">("perched");
-  const trackRef = useRef<HTMLDivElement>(null);
-  const pillRef = useRef<HTMLSpanElement>(null);
 
   const illustrations = [
     {
@@ -67,10 +64,11 @@ export function SpeciesIllustrations({
     },
   ].flatMap((item) => (item.url ? [{ ...item, url: item.url }] : []));
 
-  const active =
-    illustrations.find((item) => item.pose === pose) ?? illustrations[0];
-
-  useSlidingPill(trackRef, pillRef, 'button[aria-pressed="true"]', active?.pose ?? "");
+  const activeIndex = Math.max(
+    0,
+    illustrations.findIndex((item) => item.pose === pose),
+  );
+  const active = illustrations[activeIndex];
 
   if (!active) return null;
 
@@ -115,15 +113,14 @@ export function SpeciesIllustrations({
       <div className="absolute bottom-3 left-3 z-10">
         {illustrations.length > 1 ? (
           <div
-            ref={trackRef}
             role="group"
             aria-label={t("illustrations")}
             className="relative inline-flex items-center rounded-full bg-paper-2/95 p-[3px] shadow-(--recess)"
           >
             <span
-              ref={pillRef}
               aria-hidden
-              className="pointer-events-none absolute inset-y-[3px] left-0 z-0 rounded-full bg-background shadow-(--raised) transition-[transform,width] duration-300 ease-[cubic-bezier(0.7,0.05,0.2,1)]"
+              className="pointer-events-none absolute inset-y-[3px] left-[3px] z-0 w-8 rounded-full bg-background shadow-(--raised) transition-transform duration-200 ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none"
+              style={{ transform: `translateX(${activeIndex * 100}%)` }}
             />
             {illustrations.map((item) => {
               const selected = item.pose === active.pose;

@@ -39,8 +39,7 @@ export function AtlasSpeciesCard({
   return (
     <Card
       size="sm"
-      className="atlas-card-enter edo-plate-card relative h-full flex-row items-center gap-0 overflow-hidden py-2 pr-12 ring-0 sm:flex-col sm:items-stretch sm:p-2"
-      style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}
+      className="edo-plate-card relative h-full flex-row items-center gap-0 overflow-hidden py-2 pr-12 ring-0 sm:flex-col sm:items-stretch sm:p-2"
     >
       <HoverPrefetchLink
         eager={eager}
