@@ -103,6 +103,40 @@ describe("public guide cache invalidation", () => {
     expect(fetch).toHaveBeenCalledTimes(5);
   });
 
+  it("applies atomic updateSpecies across names, copy, and prevalence in one invalidation", async () => {
+    const t = newBackend();
+    const { speciesId, admin } = await seed(t);
+
+    await admin.mutation(api.admin.updateSpecies, {
+      speciesId,
+      comNameEn: "Wild Mallard",
+      descriptionEn: "Common pond duck",
+      prevalence: { winter: 95, summer: 40 },
+    });
+    await flush(t);
+
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    const listed = await admin.query(api.admin.listSpecies, {});
+    expect(listed).toHaveLength(1);
+    expect(listed[0]).toMatchObject({
+      comNameEn: "Wild Mallard",
+      comNameJa: bird.comNameJa,
+      descriptionEn: "Common pond duck",
+      prevalence: { winter: 95, spring: 60, summer: 40, autumn: 70 },
+      prevalenceCurated: {
+        winter: true,
+        spring: false,
+        summer: false,
+        autumn: false,
+      },
+    });
+    expect(listed[0]!.curatedFields.sort()).toEqual([
+      "comNameEn",
+      "descriptionEn",
+    ]);
+  });
+
   it("invalidates generated copy and audio sync", async () => {
     const t = newBackend();
     await seed(t);

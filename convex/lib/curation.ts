@@ -72,27 +72,41 @@ export type AdminNameEditPlan = {
   }>;
 };
 
-/** Hand-edit common names; append changed field names to curatedFields. */
-export function planAdminNameEdit(
-  args: AdminNameEditInput,
-): AdminNameEditPlan {
+function planCuratedStringEdit<Field extends string>(args: {
+  fields: readonly Field[];
+  existing: { curatedFields: string[] } & Partial<
+    Record<Field, string | undefined>
+  >;
+  patch: Partial<Record<Field, string>>;
+}): {
+  speciesPatch: Partial<Record<Field, string>> & { curatedFields?: string[] };
+} {
   const curated = new Set(args.existing.curatedFields);
-  const speciesPatch: AdminNameEditPlan["speciesPatch"] = {};
+  const fieldPatch: Partial<Record<Field, string>> = {};
   let touched = false;
 
-  for (const field of NAME_FIELDS) {
+  for (const field of args.fields) {
     const next = args.patch[field];
-    if (next === undefined) continue;
-    if (next === args.existing[field]) continue;
-    speciesPatch[field] = next;
+    if (next === undefined || next === args.existing[field]) continue;
+    fieldPatch[field] = next;
     curated.add(field);
     touched = true;
   }
 
   if (!touched) return { speciesPatch: {} };
 
-  speciesPatch.curatedFields = [...curated];
-  return { speciesPatch };
+  return { speciesPatch: { ...fieldPatch, curatedFields: [...curated] } };
+}
+
+/** Hand-edit common names; append changed field names to curatedFields. */
+export function planAdminNameEdit(
+  args: AdminNameEditInput,
+): AdminNameEditPlan {
+  return planCuratedStringEdit({
+    fields: NAME_FIELDS,
+    existing: args.existing,
+    patch: args.patch,
+  });
 }
 
 /** Hand-edit Prevalence; only changed seasons become curated. */
@@ -132,21 +146,9 @@ export type AdminCopyEditPlan = {
 export function planAdminCopyEdit(
   args: AdminCopyEditInput,
 ): AdminCopyEditPlan {
-  const curated = new Set(args.existing.curatedFields);
-  const speciesPatch: AdminCopyEditPlan["speciesPatch"] = {};
-  let touched = false;
-
-  for (const field of COPY_FIELDS) {
-    const next = args.patch[field];
-    if (next === undefined) continue;
-    if (next === args.existing[field]) continue;
-    speciesPatch[field] = next;
-    curated.add(field);
-    touched = true;
-  }
-
-  if (!touched) return { speciesPatch: {} };
-
-  speciesPatch.curatedFields = [...curated];
-  return { speciesPatch };
+  return planCuratedStringEdit({
+    fields: COPY_FIELDS,
+    existing: args.existing,
+    patch: args.patch,
+  });
 }

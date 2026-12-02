@@ -1,7 +1,7 @@
 "use node";
 
 import { v } from "convex/values";
-import { action } from "./_generated/server";
+import { action, type ActionCtx } from "./_generated/server";
 import { api, internal } from "./_generated/api";
 import {
   downloadAnatomyBytes,
@@ -9,7 +9,29 @@ import {
 } from "./lib/anatomyRef";
 import { resolveFlightAnatomyImageUrl } from "./lib/anatomyFlightRef";
 import { ANATOMY_MAX_BYTES, ANATOMY_MAX_EDGE } from "./lib/anatomyImageUrl";
+import type { IllustrationPose } from "./lib/illustrationCustomId";
 import type { Id } from "./_generated/dataModel";
+
+const ensureAnatomyArgs = {
+  slug: v.string(),
+  sciName: v.string(),
+  comNameEn: v.optional(v.string()),
+  force: v.optional(v.boolean()),
+};
+
+const ensureAnatomyReturns = v.union(
+  v.object({
+    storageId: v.id("_storage"),
+    source: v.string(),
+  }),
+  v.object({
+    error: v.string(),
+  }),
+);
+
+type EnsureAnatomyResult =
+  | { storageId: Id<"_storage">; source: string }
+  | { error: string };
 
 async function compressAnatomyJpeg(
   bytes: ArrayBuffer,
@@ -28,73 +50,75 @@ async function compressAnatomyJpeg(
   return { bytes: out, contentType: "image/jpeg" };
 }
 
+async function ensureAnatomyPose(
+  ctx: ActionCtx,
+  args: {
+    slug: string;
+    sciName: string;
+    comNameEn?: string;
+    force?: boolean;
+  },
+  pose: IllustrationPose,
+): Promise<EnsureAnatomyResult> {
+  const isAdmin = await ctx.runQuery(api.admin.viewerIsAdmin, {});
+  if (!isAdmin) throw new Error("Unauthorized");
+
+  if (!args.force) {
+    const existing: Id<"_storage"> | null = await ctx.runQuery(
+      internal.illustrationPipeline.resolveAnatomyStorage,
+      { slug: args.slug, pose },
+    );
+    if (existing) {
+      return { storageId: existing, source: "existing" };
+    }
+  }
+
+  const queryInput = {
+    sciName: args.sciName,
+    comNameEn: args.comNameEn ?? args.sciName,
+  };
+  const resolved =
+    pose === "flight"
+      ? await resolveFlightAnatomyImageUrl(queryInput)
+      : await resolveAnatomyImageUrl(queryInput);
+
+  if (!resolved.ok) {
+    console.error(`${pose} anatomy resolve failed`, args.slug, resolved.reason);
+    return { error: resolved.reason };
+  }
+
+  const downloaded = await downloadAnatomyBytes(resolved.imageUrl);
+  if (!downloaded) {
+    console.error(
+      `${pose} anatomy download failed`,
+      args.slug,
+      resolved.imageUrl,
+    );
+    return { error: `Download failed: ${resolved.imageUrl}` };
+  }
+
+  const compressed = await compressAnatomyJpeg(downloaded.bytes);
+  const blob = new Blob([new Uint8Array(compressed.bytes)], {
+    type: compressed.contentType,
+  });
+  const storageId = await ctx.storage.store(blob);
+
+  await ctx.runMutation(internal.illustrationPipeline.setAnatomyRefInternal, {
+    slug: args.slug,
+    storageId,
+    pose,
+  });
+  return { storageId, source: resolved.source };
+}
+
 /**
  * Fetch a Wikipedia / Wikidata perched anatomy photo and store as anatomyRef.
  */
 export const ensureAnatomyFromWikipedia = action({
-  args: {
-    slug: v.string(),
-    sciName: v.string(),
-    comNameEn: v.optional(v.string()),
-    force: v.optional(v.boolean()),
-  },
-  returns: v.union(
-    v.object({
-      storageId: v.id("_storage"),
-      source: v.string(),
-    }),
-    v.object({
-      error: v.string(),
-    }),
-  ),
-  handler: async (
-    ctx,
-    args,
-  ): Promise<
-    | { storageId: Id<"_storage">; source: string }
-    | { error: string }
-  > => {
-    const isAdmin = await ctx.runQuery(api.admin.viewerIsAdmin, {});
-    if (!isAdmin) throw new Error("Unauthorized");
-
-    if (!args.force) {
-      const existing: Id<"_storage"> | null = await ctx.runQuery(
-        internal.illustrationPipeline.resolveAnatomyStorage,
-        { slug: args.slug, pose: "perch" },
-      );
-      if (existing) {
-        return { storageId: existing, source: "existing" };
-      }
-    }
-
-    const resolved = await resolveAnatomyImageUrl({
-      sciName: args.sciName,
-      comNameEn: args.comNameEn ?? args.sciName,
-    });
-    if (!resolved.ok) {
-      console.error("Anatomy resolve failed", args.slug, resolved.reason);
-      return { error: resolved.reason };
-    }
-
-    const downloaded = await downloadAnatomyBytes(resolved.imageUrl);
-    if (!downloaded) {
-      console.error("Anatomy download failed", args.slug, resolved.imageUrl);
-      return { error: `Download failed: ${resolved.imageUrl}` };
-    }
-
-    const compressed = await compressAnatomyJpeg(downloaded.bytes);
-    const blob = new Blob([new Uint8Array(compressed.bytes)], {
-      type: compressed.contentType,
-    });
-    const storageId = await ctx.storage.store(blob);
-
-    await ctx.runMutation(internal.illustrationPipeline.setAnatomyRefInternal, {
-      slug: args.slug,
-      storageId,
-      pose: "perch",
-    });
-    return { storageId, source: resolved.source };
-  },
+  args: ensureAnatomyArgs,
+  returns: ensureAnatomyReturns,
+  handler: async (ctx, args): Promise<EnsureAnatomyResult> =>
+    ensureAnatomyPose(ctx, args, "perch"),
 });
 
 /**
@@ -102,73 +126,10 @@ export const ensureAnatomyFromWikipedia = action({
  * and store as anatomyRefFlight.
  */
 export const ensureFlightAnatomyFromCommons = action({
-  args: {
-    slug: v.string(),
-    sciName: v.string(),
-    comNameEn: v.optional(v.string()),
-    force: v.optional(v.boolean()),
-  },
-  returns: v.union(
-    v.object({
-      storageId: v.id("_storage"),
-      source: v.string(),
-    }),
-    v.object({
-      error: v.string(),
-    }),
-  ),
-  handler: async (
-    ctx,
-    args,
-  ): Promise<
-    | { storageId: Id<"_storage">; source: string }
-    | { error: string }
-  > => {
-    const isAdmin = await ctx.runQuery(api.admin.viewerIsAdmin, {});
-    if (!isAdmin) throw new Error("Unauthorized");
-
-    if (!args.force) {
-      const existing: Id<"_storage"> | null = await ctx.runQuery(
-        internal.illustrationPipeline.resolveAnatomyStorage,
-        { slug: args.slug, pose: "flight" },
-      );
-      if (existing) {
-        return { storageId: existing, source: "existing" };
-      }
-    }
-
-    const resolved = await resolveFlightAnatomyImageUrl({
-      sciName: args.sciName,
-      comNameEn: args.comNameEn ?? args.sciName,
-    });
-    if (!resolved.ok) {
-      console.error("Flight anatomy resolve failed", args.slug, resolved.reason);
-      return { error: resolved.reason };
-    }
-
-    const downloaded = await downloadAnatomyBytes(resolved.imageUrl);
-    if (!downloaded) {
-      console.error(
-        "Flight anatomy download failed",
-        args.slug,
-        resolved.imageUrl,
-      );
-      return { error: `Download failed: ${resolved.imageUrl}` };
-    }
-
-    const compressed = await compressAnatomyJpeg(downloaded.bytes);
-    const blob = new Blob([new Uint8Array(compressed.bytes)], {
-      type: compressed.contentType,
-    });
-    const storageId = await ctx.storage.store(blob);
-
-    await ctx.runMutation(internal.illustrationPipeline.setAnatomyRefInternal, {
-      slug: args.slug,
-      storageId,
-      pose: "flight",
-    });
-    return { storageId, source: resolved.source };
-  },
+  args: ensureAnatomyArgs,
+  returns: ensureAnatomyReturns,
+  handler: async (ctx, args): Promise<EnsureAnatomyResult> =>
+    ensureAnatomyPose(ctx, args, "flight"),
 });
 
 /**

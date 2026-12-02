@@ -84,8 +84,8 @@ export function createIllustrationGenerateAdapters(
 /** Generate adapters plus Convex reject for reject-and-regenerate ops. */
 export function createIllustrationRejectRegenAdapters(
   token: string,
+  client: ReturnType<typeof pipelineClient> = authedPipelineClient(token),
 ): IllustrationRejectRegenAdapters {
-  const client = authedPipelineClient(token);
   return {
     ...createIllustrationGenerateAdapters(token, client),
     reject: async (input) =>

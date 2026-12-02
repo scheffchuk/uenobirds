@@ -1,72 +1,33 @@
+import { z } from "zod";
 import { createIllustrationRejectRegenAdapters } from "@/lib/illustrations/ops-adapters";
-import {
-  rejectAndRegenerateIllustrations,
-  type RejectAndRegenerateInput,
-} from "@/lib/illustrations/ops";
-import { requireAdminPipelineClient } from "@/lib/illustrations/require-admin";
+import { rejectAndRegenerateIllustrations } from "@/lib/illustrations/ops";
+import { handleAdminIllustrationRoute } from "@/lib/illustrations/route-helpers";
 
 export const maxDuration = 300;
 
-function parseRejectRegenBody(
-  data: unknown,
-): (RejectAndRegenerateInput & { token: string }) | null {
-  if (typeof data !== "object" || data === null) return null;
-  if (
-    !("token" in data) ||
-    typeof data.token !== "string" ||
-    data.token.length === 0
-  ) {
-    return null;
-  }
-  if (
-    !("speciesId" in data) ||
-    typeof data.speciesId !== "string" ||
-    data.speciesId.length === 0
-  ) {
-    return null;
-  }
-  const body: RejectAndRegenerateInput & { token: string } = { token: data.token, speciesId: data.speciesId };
-  if (
-    "pose" in data &&
-    (data.pose === "perch" || data.pose === "flight")
-  ) {
-    body.pose = data.pose;
-  }
-  return body;
-}
+const rejectRegenBodySchema = z.object({
+  token: z.string().min(1),
+  speciesId: z.string().min(1),
+  pose: z.enum(["perch", "flight"]).optional(),
+});
 
 /**
  * Admin reject-and-regenerate (pair or single pose).
  * Thin adapter over Illustration pipeline ops — same generate family as /generate.
  */
 export async function POST(request: Request) {
-  const body = parseRejectRegenBody(await request.json());
-  if (!body) {
-    return Response.json(
-      { error: "token and speciesId required" },
-      { status: 401 },
-    );
-  }
-
-  const auth = await requireAdminPipelineClient(body.token);
-  if (!auth.ok) return auth.response;
-
-  if (!process.env.AI_GATEWAY_API_KEY) {
-    return Response.json(
-      { error: "AI_GATEWAY_API_KEY required for Gemini image edit" },
-      { status: 500 },
-    );
-  }
-
-  try {
-    const result = await rejectAndRegenerateIllustrations(
-      { speciesId: body.speciesId, pose: body.pose },
-      createIllustrationRejectRegenAdapters(body.token),
-    );
-    return Response.json(result);
-  } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Reject-and-regenerate failed";
-    return Response.json({ error: message }, { status: 500 });
-  }
+  return handleAdminIllustrationRoute(
+    request,
+    {
+      schema: rejectRegenBodySchema,
+      invalidBodyMessage: "token and speciesId required",
+      fallbackErrorMessage: "Reject-and-regenerate failed",
+      requireAiGateway: true,
+    },
+    (body, client) =>
+      rejectAndRegenerateIllustrations(
+        { speciesId: body.speciesId, pose: body.pose },
+        createIllustrationRejectRegenAdapters(body.token, client),
+      ),
+  );
 }
