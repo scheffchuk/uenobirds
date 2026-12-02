@@ -1,5 +1,41 @@
 [
   {
+    "sciName": "Amaurornis phoenicurus",
+    "comNameEn": "White-breasted Waterhen",
+    "comNameJa": "シロハラクイナ",
+    "comNameZhTw": "白腹秧雞",
+    "slug": "amaurornis-phoenicurus",
+    "zooGarden": "east",
+    "zooAreaEn": "Japanese Animals",
+    "zooAreaJa": "日本の動物",
+    "zooAreaZhTw": "日本動物區",
+    "flightless": false
+  },
+  {
+    "sciName": "Anser cygnoides",
+    "comNameEn": "Swan Goose",
+    "comNameJa": "サカツラガン",
+    "comNameZhTw": "鴻雁",
+    "slug": "anser-cygnoides",
+    "zooGarden": "west",
+    "zooAreaEn": "Birds of West Garden",
+    "zooAreaJa": "西園の鳥たち",
+    "zooAreaZhTw": "西園鳥類區",
+    "flightless": false
+  },
+  {
+    "sciName": "Argusianus argus",
+    "comNameEn": "Great Argus",
+    "comNameJa": "セイラン",
+    "comNameZhTw": "青鸞",
+    "slug": "argusianus-argus",
+    "zooGarden": "east",
+    "zooAreaEn": "Pheasants, Otter & Birds of Prey",
+    "zooAreaJa": "キジ類・カワウソ・猛禽類",
+    "zooAreaZhTw": "雉雞・水獺・猛禽區",
+    "flightless": false
+  },
+  {
     "sciName": "Balaeniceps rex",
     "comNameEn": "Shoebill",
     "comNameJa": "ハシビロコウ",
@@ -36,6 +72,18 @@
     "zooAreaJa": "西園の鳥たち",
     "zooAreaZhTw": "西園鳥類區",
     "zooUrl": "https://www.tokyo-zoo.net/ueno/encyclopedia/cackling-goose/index.html",
+    "flightless": false
+  },
+  {
+    "sciName": "Bubo africanus",
+    "comNameEn": "Spotted Eagle-Owl",
+    "comNameJa": "アビシニアンワシミミズク",
+    "comNameZhTw": "點斑鵰鴞",
+    "slug": "bubo-africanus",
+    "zooGarden": "east",
+    "zooAreaEn": "Pheasants, Otter & Birds of Prey",
+    "zooAreaJa": "キジ類・カワウソ・猛禽類",
+    "zooAreaZhTw": "雉雞・水獺・猛禽區",
     "flightless": false
   },
   {
@@ -129,6 +177,30 @@
     "flightless": false
   },
   {
+    "sciName": "Crax fasciolata",
+    "comNameEn": "Bare-faced Curassow",
+    "comNameJa": "ハゲガオホウカンチョウ",
+    "comNameZhTw": "裸面鳳冠雉",
+    "slug": "crax-fasciolata",
+    "zooGarden": "east",
+    "zooAreaEn": "Pheasants, Otter & Birds of Prey",
+    "zooAreaJa": "キジ類・カワウソ・猛禽類",
+    "zooAreaZhTw": "雉雞・水獺・猛禽區",
+    "flightless": false
+  },
+  {
+    "sciName": "Cyanoptila cyanomelana",
+    "comNameEn": "Blue-and-white Flycatcher",
+    "comNameJa": "オオルリ",
+    "comNameZhTw": "白腹藍姬鶲",
+    "slug": "cyanoptila-cyanomelana",
+    "zooGarden": "east",
+    "zooAreaEn": "Japanese Animals",
+    "zooAreaJa": "日本の動物",
+    "zooAreaZhTw": "日本動物區",
+    "flightless": false
+  },
+  {
     "sciName": "Cygnus columbianus",
     "comNameEn": "Tundra Swan",
     "comNameJa": "コハクチョウ",
@@ -155,6 +227,42 @@
     "flightless": true
   },
   {
+    "sciName": "Emberiza cioides",
+    "comNameEn": "Meadow Bunting",
+    "comNameJa": "ホオジロ",
+    "comNameZhTw": "草鵐",
+    "slug": "emberiza-cioides",
+    "zooGarden": "east",
+    "zooAreaEn": "Japanese Animals",
+    "zooAreaJa": "日本の動物",
+    "zooAreaZhTw": "日本動物區",
+    "flightless": false
+  },
+  {
+    "sciName": "Ficedula narcissina",
+    "comNameEn": "Narcissus Flycatcher",
+    "comNameJa": "キビタキ",
+    "comNameZhTw": "黃眉黃鶲",
+    "slug": "ficedula-narcissina",
+    "zooGarden": "east",
+    "zooAreaEn": "Japanese Animals",
+    "zooAreaJa": "日本の動物",
+    "zooAreaZhTw": "日本動物區",
+    "flightless": false
+  },
+  {
+    "sciName": "Gallus gallus",
+    "comNameEn": "Domestic Chicken",
+    "comNameJa": "ニワトリ",
+    "comNameZhTw": "家雞",
+    "slug": "gallus-gallus",
+    "zooGarden": "west",
+    "zooAreaEn": "Children's Zoo Step",
+    "zooAreaJa": "子ども動物園 すてっぷ",
+    "zooAreaZhTw": "兒童動物園 Step",
+    "flightless": false
+  },
+  {
     "sciName": "Garrulus lidthi",
     "comNameEn": "Lidth's Jay",
     "comNameJa": "ルリカケス",
@@ -165,6 +273,18 @@
     "zooAreaJa": "日本の動物",
     "zooAreaZhTw": "日本動物區",
     "zooUrl": "https://www.tokyo-zoo.net/ueno/encyclopedia/lidths-jay/index.html",
+    "flightless": false
+  },
+  {
+    "sciName": "Geronticus calvus",
+    "comNameEn": "Southern Bald Ibis",
+    "comNameJa": "ハゲトキ",
+    "comNameZhTw": "禿䴉",
+    "slug": "geronticus-calvus",
+    "zooGarden": "east",
+    "zooAreaEn": "Cranes, Secretarybird & Ibises",
+    "zooAreaJa": "ツル・ヘビクイワシ・トキ",
+    "zooAreaZhTw": "鶴・蛇鷲・䴉區",
     "flightless": false
   },
   {
@@ -295,6 +415,30 @@
     "flightless": false
   },
   {
+    "sciName": "Ketupa nipalensis",
+    "comNameEn": "Spot-bellied Eagle-Owl",
+    "comNameJa": "ネパールワシミミズク",
+    "comNameZhTw": "林鵰鴞",
+    "slug": "ketupa-nipalensis",
+    "zooGarden": "east",
+    "zooAreaEn": "Pheasants, Otter & Birds of Prey",
+    "zooAreaJa": "キジ類・カワウソ・猛禽類",
+    "zooAreaZhTw": "雉雞・水獺・猛禽區",
+    "flightless": false
+  },
+  {
+    "sciName": "Ketupa sumatrana",
+    "comNameEn": "Barred Eagle-Owl",
+    "comNameJa": "マレーワシミミズク",
+    "comNameZhTw": "馬來鵰鴞",
+    "slug": "ketupa-sumatrana",
+    "zooGarden": "east",
+    "zooAreaEn": "Pheasants, Otter & Birds of Prey",
+    "zooAreaJa": "キジ類・カワウソ・猛禽類",
+    "zooAreaZhTw": "雉雞・水獺・猛禽區",
+    "flightless": false
+  },
+  {
     "sciName": "Lagopus muta",
     "comNameEn": "Rock Ptarmigan",
     "comNameJa": "ライチョウ",
@@ -321,6 +465,18 @@
     "flightless": false
   },
   {
+    "sciName": "Larvivora akahige",
+    "comNameEn": "Japanese Robin",
+    "comNameJa": "コマドリ",
+    "comNameZhTw": "日本歌鴝",
+    "slug": "larvivora-akahige",
+    "zooGarden": "east",
+    "zooAreaEn": "Japanese Animals",
+    "zooAreaJa": "日本の動物",
+    "zooAreaZhTw": "日本動物區",
+    "flightless": false
+  },
+  {
     "sciName": "Lophura edwardsi",
     "comNameEn": "Edwards's Pheasant",
     "comNameJa": "コサンケイ",
@@ -331,6 +487,30 @@
     "zooAreaJa": "ゴリラ・トラのすむ森",
     "zooAreaZhTw": "大猩猩與老虎之森",
     "zooUrl": "https://www.tokyo-zoo.net/ueno/encyclopedia/edwards-pheasant/index.html",
+    "flightless": false
+  },
+  {
+    "sciName": "Lophura ignita",
+    "comNameEn": "Bornean Crested Fireback",
+    "comNameJa": "コシアカキジ",
+    "comNameZhTw": "鳳冠火背鷴",
+    "slug": "lophura-ignita",
+    "zooGarden": "east",
+    "zooAreaEn": "Pheasants, Otter & Birds of Prey",
+    "zooAreaJa": "キジ類・カワウソ・猛禽類",
+    "zooAreaZhTw": "雉雞・水獺・猛禽區",
+    "flightless": false
+  },
+  {
+    "sciName": "Monticola solitarius",
+    "comNameEn": "Blue Rock-Thrush",
+    "comNameJa": "イソヒヨドリ",
+    "comNameZhTw": "藍磯鶇",
+    "slug": "monticola-solitarius",
+    "zooGarden": "east",
+    "zooAreaEn": "Japanese Animals",
+    "zooAreaJa": "日本の動物",
+    "zooAreaZhTw": "日本動物區",
     "flightless": false
   },
   {
@@ -360,6 +540,42 @@
     "flightless": false
   },
   {
+    "sciName": "Parabuteo unicinctus",
+    "comNameEn": "Harris's Hawk",
+    "comNameJa": "モモアカノスリ",
+    "comNameZhTw": "栗翅鵟",
+    "slug": "parabuteo-unicinctus",
+    "zooGarden": "east",
+    "zooAreaEn": "Pheasants, Otter & Birds of Prey",
+    "zooAreaJa": "キジ類・カワウソ・猛禽類",
+    "zooAreaZhTw": "雉雞・水獺・猛禽區",
+    "flightless": false
+  },
+  {
+    "sciName": "Pavo muticus",
+    "comNameEn": "Green Peafowl",
+    "comNameJa": "マクジャク",
+    "comNameZhTw": "綠孔雀",
+    "slug": "pavo-muticus",
+    "zooGarden": "east",
+    "zooAreaEn": "Pheasants, Otter & Birds of Prey",
+    "zooAreaJa": "キジ類・カワウソ・猛禽類",
+    "zooAreaZhTw": "雉雞・水獺・猛禽區",
+    "flightless": false
+  },
+  {
+    "sciName": "Phasianus versicolor",
+    "comNameEn": "Green Pheasant",
+    "comNameJa": "ニホンキジ",
+    "comNameZhTw": "日本綠雉",
+    "slug": "phasianus-versicolor",
+    "zooGarden": "east",
+    "zooAreaEn": "Pheasants, Otter & Birds of Prey",
+    "zooAreaJa": "キジ類・カワウソ・猛禽類",
+    "zooAreaZhTw": "雉雞・水獺・猛禽區",
+    "flightless": false
+  },
+  {
     "sciName": "Phoenicopterus ruber",
     "comNameEn": "American Flamingo",
     "comNameJa": "ベニイロフラミンゴ",
@@ -370,6 +586,18 @@
     "zooAreaJa": "西園の鳥たち",
     "zooAreaZhTw": "西園鳥類區",
     "zooUrl": "https://www.tokyo-zoo.net/ueno/encyclopedia/american-flamingo/index.html",
+    "flightless": false
+  },
+  {
+    "sciName": "Platalea alba",
+    "comNameEn": "African Spoonbill",
+    "comNameJa": "アフリカヘラサギ",
+    "comNameZhTw": "非洲琵鷺",
+    "slug": "platalea-alba",
+    "zooGarden": "east",
+    "zooAreaEn": "Cranes, Secretarybird & Ibises",
+    "zooAreaJa": "ツル・ヘビクイワシ・トキ",
+    "zooAreaZhTw": "鶴・蛇鷲・䴉區",
     "flightless": false
   },
   {
@@ -396,6 +624,18 @@
     "zooAreaJa": "ツル・ヘビクイワシ・トキ",
     "zooAreaZhTw": "鶴・蛇鷲・䴉區",
     "zooUrl": "https://www.tokyo-zoo.net/ueno/encyclopedia/secretarybird/index.html",
+    "flightless": false
+  },
+  {
+    "sciName": "Sarcoramphus papa",
+    "comNameEn": "King Vulture",
+    "comNameJa": "トキイロコンドル",
+    "comNameZhTw": "王鷲",
+    "slug": "sarcoramphus-papa",
+    "zooGarden": "east",
+    "zooAreaEn": "Pheasants, Otter & Birds of Prey",
+    "zooAreaJa": "キジ類・カワウソ・猛禽類",
+    "zooAreaZhTw": "雉雞・水獺・猛禽區",
     "flightless": false
   },
   {
@@ -435,6 +675,30 @@
     "zooAreaJa": "キジ類・カワウソ・猛禽類",
     "zooAreaZhTw": "雉雞・水獺・猛禽區",
     "zooUrl": "https://www.tokyo-zoo.net/ueno/encyclopedia/ural-owl/index.html",
+    "flightless": false
+  },
+  {
+    "sciName": "Tarsiger cyanurus",
+    "comNameEn": "Red-flanked Bluetail",
+    "comNameJa": "ルリビタキ",
+    "comNameZhTw": "藍尾鴝",
+    "slug": "tarsiger-cyanurus",
+    "zooGarden": "east",
+    "zooAreaEn": "Japanese Animals",
+    "zooAreaJa": "日本の動物",
+    "zooAreaZhTw": "日本動物區",
+    "flightless": false
+  },
+  {
+    "sciName": "Terathopius ecaudatus",
+    "comNameEn": "Bateleur",
+    "comNameJa": "ダルマワシ",
+    "comNameZhTw": "短尾鵰",
+    "slug": "terathopius-ecaudatus",
+    "zooGarden": "east",
+    "zooAreaEn": "Pheasants, Otter & Birds of Prey",
+    "zooAreaJa": "キジ類・カワウソ・猛禽類",
+    "zooAreaZhTw": "雉雞・水獺・猛禽區",
     "flightless": false
   },
   {
