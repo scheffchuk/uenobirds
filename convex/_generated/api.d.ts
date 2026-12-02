@@ -15,6 +15,7 @@ import type * as functions from "../functions.js";
 import type * as guideCache from "../guideCache.js";
 import type * as http from "../http.js";
 import type * as illustrationAnatomy from "../illustrationAnatomy.js";
+import type * as illustrationGenerate from "../illustrationGenerate.js";
 import type * as illustrationPipeline from "../illustrationPipeline.js";
 import type * as lib_allowlist from "../lib/allowlist.js";
 import type * as lib_anatomyFlightRef from "../lib/anatomyFlightRef.js";
@@ -22,6 +23,7 @@ import type * as lib_anatomyImageUrl from "../lib/anatomyImageUrl.js";
 import type * as lib_anatomyRef from "../lib/anatomyRef.js";
 import type * as lib_audio from "../lib/audio.js";
 import type * as lib_auth from "../lib/auth.js";
+import type * as lib_convexGatewayImage from "../lib/convexGatewayImage.js";
 import type * as lib_copyPlan from "../lib/copyPlan.js";
 import type * as lib_curation from "../lib/curation.js";
 import type * as lib_deleteReplacedStorage from "../lib/deleteReplacedStorage.js";
@@ -30,11 +32,13 @@ import type * as lib_illustrationCustomId from "../lib/illustrationCustomId.js";
 import type * as lib_illustrationPrompt from "../lib/illustrationPrompt.js";
 import type * as lib_loadSpecies from "../lib/loadSpecies.js";
 import type * as lib_maskBits from "../lib/maskBits.js";
+import type * as lib_maskValidator from "../lib/maskValidator.js";
 import type * as lib_retireReplacedStorage from "../lib/retireReplacedStorage.js";
 import type * as lib_seedPlan from "../lib/seedPlan.js";
 import type * as lib_selectForGeneration from "../lib/selectForGeneration.js";
 import type * as lib_slug from "../lib/slug.js";
 import type * as species from "../species.js";
+import type * as speciesCopy from "../speciesCopy.js";
 import type * as storageGc from "../storageGc.js";
 
 import type {
@@ -51,6 +55,7 @@ declare const fullApi: ApiFromModules<{
   guideCache: typeof guideCache;
   http: typeof http;
   illustrationAnatomy: typeof illustrationAnatomy;
+  illustrationGenerate: typeof illustrationGenerate;
   illustrationPipeline: typeof illustrationPipeline;
   "lib/allowlist": typeof lib_allowlist;
   "lib/anatomyFlightRef": typeof lib_anatomyFlightRef;
@@ -58,6 +63,7 @@ declare const fullApi: ApiFromModules<{
   "lib/anatomyRef": typeof lib_anatomyRef;
   "lib/audio": typeof lib_audio;
   "lib/auth": typeof lib_auth;
+  "lib/convexGatewayImage": typeof lib_convexGatewayImage;
   "lib/copyPlan": typeof lib_copyPlan;
   "lib/curation": typeof lib_curation;
   "lib/deleteReplacedStorage": typeof lib_deleteReplacedStorage;
@@ -66,11 +72,13 @@ declare const fullApi: ApiFromModules<{
   "lib/illustrationPrompt": typeof lib_illustrationPrompt;
   "lib/loadSpecies": typeof lib_loadSpecies;
   "lib/maskBits": typeof lib_maskBits;
+  "lib/maskValidator": typeof lib_maskValidator;
   "lib/retireReplacedStorage": typeof lib_retireReplacedStorage;
   "lib/seedPlan": typeof lib_seedPlan;
   "lib/selectForGeneration": typeof lib_selectForGeneration;
   "lib/slug": typeof lib_slug;
   species: typeof species;
+  speciesCopy: typeof speciesCopy;
   storageGc: typeof storageGc;
 }>;
 

@@ -22,6 +22,7 @@ export type GenerateApiResult = {
   requestCount?: number;
   started?: number;
   failed?: number;
+  failures?: string[];
   skipped?: string[];
   message?: string;
   model?: string;

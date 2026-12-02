@@ -44,8 +44,9 @@ function stubAdapters(
       requests: [sampleRequest()],
       skipped: [] as string[],
     })),
-    edit: vi.fn(async () => ({ pngBytes: Buffer.from("png") })),
-    uploadPng: vi.fn(async () => "https://storage.example/interim.png"),
+    generateImage: vi.fn(async () => ({
+      imageUrl: "https://storage.example/interim.png",
+    })),
     startWorkflow: vi.fn(async (input) => {
       startedWorkflows.push(input.customId);
     }),
@@ -78,10 +79,11 @@ describe("generateIllustrations", () => {
       requestCount: 0,
       started: 0,
       failed: 0,
+      failures: [],
       skipped: ["uguisu"],
       message: "No Guide species with pose-matched Anatomy references",
     });
-    expect(adapters.edit).not.toHaveBeenCalled();
+    expect(adapters.generateImage).not.toHaveBeenCalled();
     expect(adapters.revalidatedTags).toEqual([]);
   });
 
@@ -125,7 +127,7 @@ describe("generateIllustrations", () => {
 
   it("marks failed closed when Gemini edit throws", async () => {
     const adapters = stubAdapters({
-      edit: async () => {
+      generateImage: async () => {
         throw new Error("gateway timeout");
       },
     });
@@ -134,6 +136,7 @@ describe("generateIllustrations", () => {
 
     expect(result.started).toBe(0);
     expect(result.failed).toBe(1);
+    expect(result.failures).toEqual(["mejiro:perch: gateway timeout"]);
     expect(adapters.failPoseCalls).toEqual([
       { slug: "mejiro", reason: "gateway timeout" },
     ]);
@@ -160,11 +163,11 @@ describe("generateIllustrations", () => {
         ],
         skipped: ["kawasemi"],
       }),
-      edit: async ({ prompt }) => {
+      generateImage: async ({ prompt }) => {
         if (prompt.includes("mejiro")) {
           throw new Error("bad anatomy");
         }
-        return { pngBytes: Buffer.from("ok") };
+        return { imageUrl: "https://storage.example/ok.png" };
       },
     });
 
@@ -269,8 +272,9 @@ function stubRejectRegenAdapters(
         skipped: [],
       };
     }),
-    edit: vi.fn(async () => ({ pngBytes: Buffer.from("png") })),
-    uploadPng: vi.fn(async () => "https://storage.example/interim.png"),
+    generateImage: vi.fn(async () => ({
+      imageUrl: "https://storage.example/interim.png",
+    })),
     startWorkflow: vi.fn(async (input) => {
       startedWorkflows.push(input.customId);
     }),
@@ -359,7 +363,7 @@ describe("rejectAndRegenerateIllustrations", () => {
 
   it("does not bust Atlas tags when regenerate slice fails entirely", async () => {
     const adapters = stubRejectRegenAdapters({
-      edit: async () => {
+      generateImage: async () => {
         throw new Error("gateway timeout");
       },
     });

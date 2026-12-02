@@ -52,9 +52,9 @@ function parseArgs(argv: string[]): { limit?: number; slug?: string; dryRun: boo
 async function main() {
   const { limit, slug, dryRun } = parseArgs(process.argv.slice(2));
 
-  if (!process.env.AI_GATEWAY_API_KEY && !dryRun) {
+  if (!process.env.NEXT_PUBLIC_CONVEX_URL && !process.env.CONVEX_DEPLOYMENT && !dryRun) {
     console.error(
-      "AI_GATEWAY_API_KEY is required (routes xAI Grok; no Gemini). Add it to .env.local.",
+      "CONVEX_DEPLOYMENT or NEXT_PUBLIC_CONVEX_URL is required (runs via Convex AI Gateway). Add it to .env.local.",
     );
     process.exit(1);
   }

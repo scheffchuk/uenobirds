@@ -32,6 +32,7 @@ export type GenerateIllustrationsResult = {
   requestCount: number;
   started: number;
   failed: number;
+  failures: string[];
   skipped: string[];
   message?: string;
 };
@@ -42,11 +43,11 @@ export type IllustrationGenerateAdapters = {
     skipped: string[];
     emptyReason?: string;
   }>;
-  edit: (input: {
+  generateImage: (input: {
+    slug: string;
+    pose: IllustrationPose;
     prompt: string;
-    imageUrls: string[];
-  }) => Promise<{ pngBytes: Buffer }>;
-  uploadPng: (pngBytes: Buffer) => Promise<string>;
+  }) => Promise<{ imageUrl: string }>;
   startWorkflow: (input: {
     customId: string;
     imageUrl: string;
@@ -114,6 +115,7 @@ export async function generateIllustrations(
       requestCount: 0,
       started: 0,
       failed: 0,
+      failures: [],
       skipped: prepared.skipped,
       message:
         prepared.emptyReason ?? "No species selected for generation",
@@ -122,15 +124,16 @@ export async function generateIllustrations(
 
   let started = 0;
   let failed = 0;
+  const failures: string[] = [];
   const succeededSlugs = new Set<string>();
 
   await mapPool(requests, EDIT_CONCURRENCY, async (r) => {
     try {
-      const { pngBytes } = await adapters.edit({
+      const { imageUrl } = await adapters.generateImage({
+        slug: r.slug,
+        pose: r.pose,
         prompt: r.prompt,
-        imageUrls: r.images.map((img) => img.imageUrl),
       });
-      const imageUrl = await adapters.uploadPng(pngBytes);
       await adapters.startWorkflow({
         customId: r.customId,
         imageUrl,
@@ -143,6 +146,7 @@ export async function generateIllustrations(
       failed += 1;
       const reason =
         err instanceof Error ? err.message : "Gemini image edit failed";
+      failures.push(`${r.customId}: ${reason}`);
       console.error("Illustration Gemini edit failed", {
         customId: r.customId,
         reason,
@@ -165,6 +169,7 @@ export async function generateIllustrations(
     requestCount: requests.length,
     started,
     failed,
+    failures,
     skipped: prepared.skipped,
   };
 }

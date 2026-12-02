@@ -22,7 +22,6 @@ export async function POST(request: Request) {
       schema: rejectRegenBodySchema,
       invalidBodyMessage: "token and speciesId required",
       fallbackErrorMessage: "Reject-and-regenerate failed",
-      requireAiGateway: true,
     },
     (body, client) =>
       rejectAndRegenerateIllustrations(

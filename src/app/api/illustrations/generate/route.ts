@@ -25,7 +25,6 @@ export async function POST(request: Request) {
       schema: generateBodySchema,
       invalidBodyMessage: "token required",
       fallbackErrorMessage: "Generate failed",
-      requireAiGateway: true,
     },
     (body, client) =>
       generateIllustrations(
