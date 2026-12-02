@@ -1,7 +1,7 @@
 {
   "Meta": {
     "title": "Birds in Ueno",
-    "description": "A seasonal guide to the wild birds of Ueno Park and Shinobazu Pond."
+    "description": "A seasonal guide to the wild birds of Ueno Park and Shinobazu Pond, plus the birds of Ueno Zoo."
   },
   "Nav": {
     "atlas": "Atlas",
@@ -17,8 +17,11 @@
       "autumn": "Birds you might spot in autumn",
       "all": "Every bird you might spot throughout the year"
     },
+    "subtitleZoo": "Birds exhibited year-round at Ueno Zoo",
     "emptyTitle": "No birds listed for this season",
     "emptyDescription": "Try another season, or switch to All year to see every bird in the park.",
+    "emptyZooTitle": "No Ueno Zoo birds listed yet",
+    "emptyZooDescription": "Check back soon as Ueno Zoo species are added to the guide.",
     "playAudio": "Play audio",
     "pauseAudio": "Pause audio",
     "loadingAudio": "Loading audio",
@@ -32,7 +35,8 @@
     "sortLabel": "Sort birds",
     "sortPrevalence": "Most common",
     "sortAlpha": "A to Z",
-    "sortPeak": "Year-round peak"
+    "sortPeak": "Year-round peak",
+    "sortZooArea": "By zoo area"
   },
   "AtlasDetail": {
     "about": "About",
@@ -58,6 +62,12 @@
     "dragToClose": "Drag down or press to close postcard",
     "quickViewLabel": "Species postcard",
     "notFound": "Bird not found"
+  },
+  "Place": {
+    "all": "All",
+    "wild": "Wild",
+    "zoo": "Ueno Zoo",
+    "ariaLabel": "Place"
   },
   "Season": {
     "winter": "Winter",
@@ -87,15 +97,15 @@
   },
   "About": {
     "title": "About",
-    "place": "Ueno Park · Shinobazu Pond",
+    "place": "Ueno Park · Shinobazu Pond · Ueno Zoo",
     "sections": {
       "about": {
         "title": "Why I made this",
-        "body": "I spend a lot of time walking through Ueno Park, and I’m always running into birds I don’t recognize. I kept wondering what these little neighbors were called, so I put together this guide to help put names to faces. The layout and visual idea are inspired by AvianVisitors (theodore.net)."
+        "body": "I spend a lot of time walking through Ueno Park and Ueno Zoo, and I’m always running into birds I don’t recognize. I kept wondering what these little neighbors were called, so I put together this guide to help put names to faces. The layout and visual idea are inspired by AvianVisitors (theodore.net)."
       },
       "data": {
         "title": "Where the sightings come from",
-        "body": "The species list and seasonal frequencies are compiled from community sightings on eBird, and every entry in the Atlas links to its official eBird page if you want to dig deeper."
+        "body": "Wild species and seasonal frequencies are compiled from community sightings on eBird across Ueno Park and Shinobazu Pond. Birds exhibited inside Ueno Zoo are curated from official Tokyo Zoo Net lists and shown year-round alongside wild visitors."
       },
       "art": {
         "title": "Illustrations",

@@ -86,4 +86,38 @@ describe("selectForAtlas", () => {
     );
     expect(rows.find((r) => r.slug === "no-art")?.imageUrl).toBeUndefined();
   });
+
+  it("filters by Place (all / wild / zoo) and includes listed zoo species regardless of season", () => {
+    const mixed: AtlasListSource[] = [
+      ...flock,
+      species({
+        slug: "balaeniceps-rex",
+        sciName: "Balaeniceps rex",
+        comNameEn: "Shoebill",
+        habitat: "zoo",
+        zooGarden: "west",
+        zooAreaEn: "Shoebill Exhibit",
+        prevalence: { winter: 0, spring: 0, summer: 0, autumn: 0 },
+      }),
+      species({
+        slug: "unlisted-zoo",
+        sciName: "Spheniscus humboldti",
+        comNameEn: "Humboldt Penguin",
+        habitat: "zoo",
+        listed: false,
+        prevalence: { winter: 0, spring: 0, summer: 0, autumn: 0 },
+      }),
+    ];
+
+    expect(selectForAtlas(mixed, "summer", "all").map((r) => r.slug)).toEqual([
+      "passer-montanus",
+      "balaeniceps-rex",
+    ]);
+    expect(selectForAtlas(mixed, "summer", "wild").map((r) => r.slug)).toEqual([
+      "passer-montanus",
+    ]);
+    expect(selectForAtlas(mixed, "summer", "zoo").map((r) => r.slug)).toEqual([
+      "balaeniceps-rex",
+    ]);
+  });
 });

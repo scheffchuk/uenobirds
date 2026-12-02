@@ -1,7 +1,7 @@
 {
   "Meta": {
     "title": "上野的鳥",
-    "description": "上野公園與不忍池的季節賞鳥圖鑑。"
+    "description": "上野公園、不忍池的季節野鳥，以及上野動物園的鳥類圖鑑。"
   },
   "Nav": {
     "atlas": "圖鑑",
@@ -17,8 +17,11 @@
       "autumn": "秋天能遇見的鳥",
       "all": "一年四季能遇見的鳥"
     },
+    "subtitleZoo": "在上野動物園全年都能遇見的鳥",
     "emptyTitle": "這個季節還沒有收錄的鳥類",
     "emptyDescription": "換個季節看看，或切換到「全年」瀏覽公園裡所有的鳥。",
+    "emptyZooTitle": "尚未公開上野動物園的鳥類",
+    "emptyZooDescription": "上野動物園的鳥種正在陸續整理與繪製中，敬請期待。",
     "playAudio": "播放鳥鳴",
     "pauseAudio": "暫停播放",
     "loadingAudio": "正在載入音訊",
@@ -32,7 +35,8 @@
     "sortLabel": "排序方式",
     "sortPrevalence": "依常見程度",
     "sortAlpha": "依名稱排序",
-    "sortPeak": "全年高峰優先"
+    "sortPeak": "全年高峰優先",
+    "sortZooArea": "依園區位置"
   },
   "AtlasDetail": {
     "about": "認識牠",
@@ -58,6 +62,12 @@
     "dragToClose": "向下拖曳或點擊以關閉",
     "quickViewLabel": "鳥類明信片",
     "notFound": "找不到這隻鳥"
+  },
+  "Place": {
+    "all": "全部",
+    "wild": "野鳥",
+    "zoo": "上野動物園",
+    "ariaLabel": "地點"
   },
   "Season": {
     "winter": "冬天",
@@ -87,15 +97,15 @@
   },
   "About": {
     "title": "關於本站",
-    "place": "上野公園 · 不忍池",
+    "place": "上野公園 · 不忍池 · 上野動物園",
     "sections": {
       "about": {
         "title": "做這個網站的契機",
-        "body": "我很常在上野公園散步，每次都會遇見各式各樣的鳥。因為一直很好奇那些可愛的小傢伙叫什麼名字，便做了這個網站。版面與互動的靈感來自 AvianVisitors（theodore.net）。"
+        "body": "我很常在上野公園與上野動物園散步，每次都會遇見各式各樣的鳥。因為一直很好奇那些可愛的小傢伙叫什麼名字，便做了這個網站。版面與互動的靈感來自 AvianVisitors（theodore.net）。"
       },
       "data": {
         "title": "資料來源",
-        "body": "鳥種清單與各季節的常見程度，都是根據 eBird 上的賞鳥紀錄整理而成。每種鳥的圖鑑頁也都附有 eBird 官方連結，方便你進一步認識牠們。"
+        "body": "上野公園與不忍池的野鳥清單及各季節常見程度，是根據 eBird 上的賞鳥紀錄整理而成；上野動物園展示的鳥種則參考東京動物園網的官方資訊整理，並以全年展示的方式收錄。"
       },
       "art": {
         "title": "插畫",

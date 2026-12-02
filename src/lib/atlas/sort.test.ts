@@ -64,4 +64,113 @@ describe("Atlas sorting", () => {
       "ardea-cinerea",
     ]);
   });
+
+  it("ranks wild birds before alphabetical zoo birds in prevalence/peak sort, and interleaves in alpha sort", () => {
+    const mixed = [
+      {
+        slug: "balaeniceps-rex",
+        displayName: "Shoebill",
+        habitat: "zoo" as const,
+        zooGarden: "west" as const,
+        zooAreaLabel: "Shoebill Exhibit",
+        prevalence: 0,
+        peakPrevalence: 0,
+      },
+      {
+        slug: "spheniscus-humboldti",
+        displayName: "Humboldt Penguin",
+        habitat: "zoo" as const,
+        zooGarden: "west" as const,
+        zooAreaLabel: "Penguin Pool",
+        prevalence: 0,
+        peakPrevalence: 0,
+      },
+      {
+        slug: "anas-acuta",
+        displayName: "Northern Pintail",
+        habitat: "wild" as const,
+        prevalence: 40,
+        peakPrevalence: 95,
+      },
+      {
+        slug: "ardea-cinerea",
+        displayName: "Grey Heron",
+        habitat: "wild" as const,
+        prevalence: 60,
+        peakPrevalence: 60,
+      },
+    ];
+
+    expect(
+      sortAtlasItems(mixed, "prevalence", "en").map((i) => i.slug),
+    ).toEqual([
+      "ardea-cinerea",
+      "anas-acuta",
+      "spheniscus-humboldti",
+      "balaeniceps-rex",
+    ]);
+
+    expect(sortAtlasItems(mixed, "alpha", "en").map((i) => i.slug)).toEqual([
+      "ardea-cinerea",
+      "spheniscus-humboldti",
+      "anas-acuta",
+      "balaeniceps-rex",
+    ]);
+  });
+
+  it("sorts zoo birds by garden (East then West then unspecified), area label, and name", () => {
+    const zooItems = [
+      {
+        slug: "shoebill",
+        displayName: "Shoebill",
+        habitat: "zoo" as const,
+        zooGarden: "west" as const,
+        zooAreaLabel: "Shoebill Exhibit",
+        prevalence: 0,
+        peakPrevalence: 0,
+      },
+      {
+        slug: "penguin",
+        displayName: "Humboldt Penguin",
+        habitat: "zoo" as const,
+        zooGarden: "west" as const,
+        zooAreaLabel: "Penguin Pool",
+        prevalence: 0,
+        peakPrevalence: 0,
+      },
+      {
+        slug: "owl",
+        displayName: "Snowy Owl",
+        habitat: "zoo" as const,
+        zooGarden: "east" as const,
+        zooAreaLabel: "Birds of Prey",
+        prevalence: 0,
+        peakPrevalence: 0,
+      },
+      {
+        slug: "hornbill",
+        displayName: "Great Hornbill",
+        habitat: "zoo" as const,
+        zooGarden: "east" as const,
+        zooAreaLabel: "Bird House",
+        prevalence: 0,
+        peakPrevalence: 0,
+      },
+      {
+        slug: "unknown-area",
+        displayName: "African Grey Parrot",
+        habitat: "zoo" as const,
+        prevalence: 0,
+        peakPrevalence: 0,
+      },
+    ];
+
+    expect(sortAtlasItems(zooItems, "area", "en").map((i) => i.slug)).toEqual([
+      "hornbill",
+      "owl",
+      "penguin",
+      "shoebill",
+      "unknown-area",
+    ]);
+  });
 });

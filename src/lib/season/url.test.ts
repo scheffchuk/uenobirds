@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   hrefWithSeason,
+  readPlaceSearchParam,
   readSeasonSearchParam,
   resolveSeasonFilter,
 } from "./url";
@@ -63,5 +64,30 @@ describe("hrefWithSeason", () => {
       pathname: "/atlas/mallard",
       query: { season: "summer" },
     });
+  });
+
+  it("omits ?place= for default all and attaches wild/zoo", () => {
+    expect(hrefWithSeason("/", "winter", "all")).toEqual({
+      pathname: "/",
+      query: { season: "winter" },
+    });
+    expect(hrefWithSeason("/", "winter", "zoo")).toEqual({
+      pathname: "/",
+      query: { season: "winter", place: "zoo" },
+    });
+    expect(hrefWithSeason("/atlas/shoebill", undefined, "wild")).toEqual({
+      pathname: "/atlas/shoebill",
+      query: { place: "wild" },
+    });
+  });
+});
+
+describe("readPlaceSearchParam", () => {
+  it("reads valid place params and defaults missing/invalid to all", () => {
+    expect(readPlaceSearchParam("wild")).toBe("wild");
+    expect(readPlaceSearchParam("zoo")).toBe("zoo");
+    expect(readPlaceSearchParam("all")).toBe("all");
+    expect(readPlaceSearchParam(undefined)).toBe("all");
+    expect(readPlaceSearchParam("park")).toBe("all");
   });
 });

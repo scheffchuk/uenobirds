@@ -102,4 +102,32 @@ describe("AtlasSpeciesCard", () => {
     expect(button?.closest("a")).toBeNull();
     expect(container.querySelectorAll("a")).toHaveLength(1);
   });
+
+  it("renders a subtle Ueno Zoo badge and carries place query on zoo cards", () => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    const root = createRoot(container);
+    roots.push({ root, container });
+
+    act(() => {
+      root.render(
+        <AtlasSpeciesCard
+          slug="balaeniceps-rex"
+          comName="Shoebill"
+          sciName="Balaeniceps rex"
+          index={0}
+          season="winter"
+          place="zoo"
+          zooBadge="Ueno Zoo"
+          labels={labels}
+        />,
+      );
+    });
+
+    const detailLink = container.querySelector<HTMLAnchorElement>("a");
+    expect(detailLink?.getAttribute("href")).toBe(
+      "/atlas/balaeniceps-rex?season=winter&place=zoo",
+    );
+    expect(container.textContent).toContain("Ueno Zoo");
+  });
 });

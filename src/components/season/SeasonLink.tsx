@@ -5,7 +5,10 @@ import { ArrowLeftIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { FastLink } from "@/components/ui/fast-link";
 import { hrefWithSeason, type SeasonHrefPath } from "@/lib/season/url";
-import { useSeasonQuery } from "@/lib/season/use-season-filter";
+import {
+  usePlaceQuery,
+  useSeasonQuery,
+} from "@/lib/season/use-season-filter";
 import { cn } from "@/lib/utils";
 
 export type SeasonLinkProps = {
@@ -26,7 +29,8 @@ export function SeasonLink({
   ...rest
 }: SeasonLinkProps) {
   const season = useSeasonQuery();
-  const href = hrefWithSeason(pathname, season);
+  const place = usePlaceQuery();
+  const href = hrefWithSeason(pathname, season, place);
 
   if (backLabel) {
     return (
