@@ -8,6 +8,8 @@ import {
 import { SpeciesIllustrations } from "./SpeciesIllustrations";
 import { SpeciesReferenceLinks } from "./SpeciesReferenceLinks";
 import { PrevalenceChart } from "./PrevalenceChart";
+import { ZooResidencyStrip } from "./ZooResidencyStrip";
+import { isZooSpecies } from "../../../../../convex/lib/habitat";
 import type { AppLocale } from "@/i18n/routing";
 import { wikipediaUrlForLocale } from "@/lib/audio/links";
 import { cn } from "@/lib/utils";
@@ -38,11 +40,15 @@ export async function AtlasDetailView({
     species.audio?.status === "available" && Boolean(species.audio.url);
   const wikipediaUrl = wikipediaUrlForLocale(species.wikipedia, locale);
   const ebirdUrl = species.ebird?.url;
+  const zooUrl = species.zooUrl;
+  const isZoo = isZooSpecies(species);
   const refLabels = {
     wikipedia: tAtlas("wikipedia"),
     ebird: tAtlas("ebird"),
+    uenoZoo: tAtlas("uenoZoo"),
     viewOnWikipedia: t("viewOnWikipedia"),
     viewOnEbird: t("viewOnEbird"),
+    viewOnUenoZoo: t("viewOnUenoZoo"),
     opensNewTab: tAtlas("opensNewTab"),
   };
   const audioLabels: AtlasAudioLabels = {
@@ -80,6 +86,7 @@ export async function AtlasDetailView({
                   <SpeciesReferenceLinks
                     wikipediaUrl={wikipediaUrl}
                     ebirdUrl={ebirdUrl}
+                    zooUrl={zooUrl}
                     labels={refLabels}
                     compact
                   />
@@ -132,13 +139,24 @@ export async function AtlasDetailView({
             ) : null}
 
             <div className={cn("mt-auto", hasCopy && "pt-3")}>
-              <PrevalenceChart prevalence={species.prevalence} />
+              {isZoo ? (
+                <ZooResidencyStrip
+                  locale={locale}
+                  zooGarden={species.zooGarden}
+                  zooAreaEn={species.zooAreaEn}
+                  zooAreaJa={species.zooAreaJa}
+                  zooAreaZhTw={species.zooAreaZhTw}
+                />
+              ) : (
+                <PrevalenceChart prevalence={species.prevalence} />
+              )}
 
-              {!hasArt && (wikipediaUrl || ebirdUrl || hasAudio) ? (
+              {!hasArt && (wikipediaUrl || ebirdUrl || zooUrl || hasAudio) ? (
                 <div className="flex items-center justify-start gap-1.5 pt-3">
                   <SpeciesReferenceLinks
                     wikipediaUrl={wikipediaUrl}
                     ebirdUrl={ebirdUrl}
+                    zooUrl={zooUrl}
                     labels={refLabels}
                   />
                   {hasAudio ? (

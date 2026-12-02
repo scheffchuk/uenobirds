@@ -1,4 +1,8 @@
 import type { Season } from "@/lib/season/types";
+import type {
+  SpeciesHabitat,
+  ZooGarden,
+} from "../../../convex/lib/habitat";
 import type { IllustrationStatus } from "../../../convex/lib/selectForGeneration";
 import type {
   PublicAudio,
@@ -6,7 +10,7 @@ import type {
   PublicWikipediaLinks,
 } from "@/lib/audio/types";
 
-export type { IllustrationStatus };
+export type { IllustrationStatus, SpeciesHabitat, ZooGarden };
 
 export type SeasonalPrevalence = Record<Season, number>;
 
@@ -17,6 +21,13 @@ export type SpeciesRecord = {
   comNameEn: string;
   comNameJa: string;
   comNameZhTw: string;
+  habitat?: SpeciesHabitat;
+  zooGarden?: ZooGarden;
+  zooAreaEn?: string;
+  zooAreaJa?: string;
+  zooAreaZhTw?: string;
+  zooUrl?: string;
+  flightless?: boolean;
   listed: boolean;
   illustrationStatus: IllustrationStatus;
   prevalence: SeasonalPrevalence;

@@ -16,6 +16,8 @@ function makeSpecies(overrides: Partial<AdminSpecies> = {}): AdminSpecies {
     comNameEn: "Warbling White-eye",
     comNameJa: "メジロ",
     comNameZhTw: "綠繡眼",
+    habitat: "wild",
+    flightless: false,
     listed: true,
     curatedFields: [],
     illustrationStatus: "queued",
@@ -188,6 +190,28 @@ describe("buildSpeciesUpdatePatch", () => {
         comNameEn: "Japanese White-eye",
         descriptionJa: "新しい説明",
         prevalence: { winter: 75 },
+      },
+      hasChanges: true,
+    });
+  });
+
+  it("emits habitat, zoo metadata, and flightless changes cleanly", () => {
+    const sp = makeSpecies({
+      habitat: "zoo",
+      zooGarden: "east",
+      zooAreaEn: "Bird House",
+      flightless: false,
+    });
+    const draft = createSpeciesDraft(sp);
+    draft.zooGarden = "";
+    draft.zooAreaJa = "バードハウス";
+    draft.flightless = true;
+
+    expect(buildSpeciesUpdatePatch(sp, draft)).toEqual({
+      patch: {
+        zooGarden: null,
+        zooAreaJa: "バードハウス",
+        flightless: true,
       },
       hasChanges: true,
     });

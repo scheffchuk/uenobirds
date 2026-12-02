@@ -8,9 +8,11 @@ import { api } from "../../../../convex/_generated/api";
 import type { AdminSpecies } from "../../../../convex/admin";
 import type { IllustrationPose } from "../../../../convex/lib/illustrationCustomId";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import type { SpeciesHabitat, ZooGarden } from "../../../../convex/lib/habitat";
 import {
   buildSpeciesUpdatePatch,
   createSpeciesDraft,
@@ -94,28 +96,129 @@ export function SpeciesEditor({ species }: { species: AdminSpecies }) {
           />
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-4">
-          {SEASONS.map((season) => (
-            <div key={season} className="flex flex-col gap-1">
-              <Label className="capitalize">
-                {season}
-                <ProvenanceMark curated={species.prevalenceCurated[season]} />
+        {/* Habitat & Zoo exhibit metadata */}
+        <div className="flex flex-col gap-3 rounded-md border border-border/70 bg-card/50 p-3">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-2">
+              <Label>
+                Habitat
+                <ProvenanceMark curated={curated.has("habitat")} />
               </Label>
-              <Input
-                type="number"
-                min={0}
-                max={100}
-                value={draft.prevalence[season]}
-                onChange={(e) =>
-                  updateField("prevalence", {
-                    ...draft.prevalence,
-                    [season]: Number(e.target.value),
-                  })
+              <div className="inline-flex rounded-md border border-border p-0.5">
+                {(["wild", "zoo"] as const satisfies readonly SpeciesHabitat[]).map(
+                  (option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      aria-pressed={draft.habitat === option}
+                      onClick={() => updateField("habitat", option)}
+                      className={cn(
+                        "rounded px-2.5 py-1 text-xs capitalize transition-colors",
+                        draft.habitat === option
+                          ? "bg-primary text-primary-foreground"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {option === "zoo" ? "Ueno Zoo" : "Wild"}
+                    </button>
+                  ),
+                )}
+              </div>
+            </div>
+
+            <label className="flex items-center gap-2 text-xs">
+              <Checkbox
+                checked={draft.flightless}
+                onCheckedChange={(checked) =>
+                  updateField("flightless", checked === true)
                 }
               />
+              <span>
+                Flightless (single pose)
+                <ProvenanceMark curated={curated.has("flightless")} />
+              </span>
+            </label>
+          </div>
+
+          {draft.habitat === "zoo" ? (
+            <div className="flex flex-col gap-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex flex-col gap-1">
+                  <Label>
+                    Zoo garden
+                    <ProvenanceMark curated={curated.has("zooGarden")} />
+                  </Label>
+                  <select
+                    aria-label="Zoo garden"
+                    value={draft.zooGarden}
+                    onChange={(e) =>
+                      updateField(
+                        "zooGarden",
+                        e.target.value as ZooGarden | "",
+                      )
+                    }
+                    className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    <option value="">Unspecified</option>
+                    <option value="east">East Garden (東園)</option>
+                    <option value="west">West Garden (西園)</option>
+                  </select>
+                </div>
+                <Field
+                  label="Tokyo Zoo Net URL"
+                  curated={curated.has("zooUrl")}
+                  value={draft.zooUrl}
+                  onChange={(v) => updateField("zooUrl", v)}
+                />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <Field
+                  label="Exhibit area EN"
+                  curated={curated.has("zooAreaEn")}
+                  value={draft.zooAreaEn}
+                  onChange={(v) => updateField("zooAreaEn", v)}
+                />
+                <Field
+                  label="Exhibit area JA"
+                  curated={curated.has("zooAreaJa")}
+                  value={draft.zooAreaJa}
+                  onChange={(v) => updateField("zooAreaJa", v)}
+                />
+                <Field
+                  label="Exhibit area ZH-TW"
+                  curated={curated.has("zooAreaZhTw")}
+                  value={draft.zooAreaZhTw}
+                  onChange={(v) => updateField("zooAreaZhTw", v)}
+                />
+              </div>
             </div>
-          ))}
+          ) : null}
         </div>
+
+        {draft.habitat === "wild" ? (
+          <div className="grid gap-3 sm:grid-cols-4">
+            {SEASONS.map((season) => (
+              <div key={season} className="flex flex-col gap-1">
+                <Label className="capitalize">
+                  {season}
+                  <ProvenanceMark curated={species.prevalenceCurated[season]} />
+                </Label>
+                <Input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={draft.prevalence[season]}
+                  onChange={(e) =>
+                    updateField("prevalence", {
+                      ...draft.prevalence,
+                      [season]: Number(e.target.value),
+                    })
+                  }
+                />
+              </div>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       {/* Localized copy grouped by language */}

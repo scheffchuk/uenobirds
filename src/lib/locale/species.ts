@@ -107,4 +107,24 @@ export function nameStackForLocale(
   };
 }
 
+export type ZooAreaFields = Partial<
+  Pick<SpeciesRecord, "zooAreaEn" | "zooAreaJa" | "zooAreaZhTw">
+>;
+
+/** Localized Ueno Zoo exhibit area label with EN-only fallback. */
+export function zooAreaForLocale(
+  fields: ZooAreaFields,
+  locale: AppLocale,
+): string | undefined {
+  const primary =
+    locale === "ja"
+      ? fields.zooAreaJa
+      : locale === "zh-tw"
+        ? fields.zooAreaZhTw
+        : fields.zooAreaEn;
+  if (hasText(primary)) return primary.trim();
+  if (locale === "en") return undefined;
+  return hasText(fields.zooAreaEn) ? fields.zooAreaEn.trim() : undefined;
+}
+
 export type NameStack = ReturnType<typeof nameStackForLocale>;

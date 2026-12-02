@@ -14,11 +14,18 @@ import {
 import {
   planAdminCopyEdit,
   planAdminCreateSpecies,
+  planAdminMetadataEdit,
   planAdminNameEdit,
   planAdminPrevalenceEdit,
   planAdminSetListed,
   type Season,
 } from "./lib/curation";
+import {
+  habitatValidator,
+  isFlightlessSpecies,
+  resolveHabitat,
+  zooGardenValidator,
+} from "./lib/habitat";
 import { SEASONS } from "./lib/seedPlan";
 
 const prevalenceValidator = v.object({
@@ -42,6 +49,13 @@ const adminSpeciesValidator = v.object({
   comNameEn: v.string(),
   comNameJa: v.string(),
   comNameZhTw: v.string(),
+  habitat: habitatValidator,
+  zooGarden: v.optional(zooGardenValidator),
+  zooAreaEn: v.optional(v.string()),
+  zooAreaJa: v.optional(v.string()),
+  zooAreaZhTw: v.optional(v.string()),
+  zooUrl: v.optional(v.string()),
+  flightless: v.boolean(),
   listed: v.boolean(),
   curatedFields: v.array(v.string()),
   illustrationStatus: v.union(
@@ -149,6 +163,13 @@ export const listSpecies = query({
           comNameEn: sp.comNameEn,
           comNameJa: sp.comNameJa,
           comNameZhTw: sp.comNameZhTw,
+          habitat: resolveHabitat(sp.habitat),
+          zooGarden: sp.zooGarden,
+          zooAreaEn: sp.zooAreaEn,
+          zooAreaJa: sp.zooAreaJa,
+          zooAreaZhTw: sp.zooAreaZhTw,
+          zooUrl: sp.zooUrl,
+          flightless: isFlightlessSpecies(sp),
           listed: sp.listed,
           curatedFields: sp.curatedFields,
           illustrationStatus: sp.illustrationStatus,
@@ -195,6 +216,14 @@ export const createSpecies = mutation({
     comNameEn: v.string(),
     comNameJa: v.string(),
     comNameZhTw: v.string(),
+    habitat: v.optional(habitatValidator),
+    zooGarden: v.optional(zooGardenValidator),
+    zooAreaEn: v.optional(v.string()),
+    zooAreaJa: v.optional(v.string()),
+    zooAreaZhTw: v.optional(v.string()),
+    zooUrl: v.optional(v.string()),
+    flightless: v.optional(v.boolean()),
+    listed: v.optional(v.boolean()),
     prevalence: prevalenceValidator,
   },
   returns: v.id("species"),
@@ -336,13 +365,20 @@ export const updatePrevalence = mutation({
   },
 });
 
-/** Atomic edit of names, copy, and Prevalence in one mutation and one cache invalidation. */
+/** Atomic edit of names, copy, habitat/zoo metadata, and Prevalence in one mutation and one cache invalidation. */
 export const updateSpecies = mutation({
   args: {
     speciesId: v.id("species"),
     comNameEn: v.optional(v.string()),
     comNameJa: v.optional(v.string()),
     comNameZhTw: v.optional(v.string()),
+    habitat: v.optional(habitatValidator),
+    zooGarden: v.optional(v.union(zooGardenValidator, v.null())),
+    zooAreaEn: v.optional(v.string()),
+    zooAreaJa: v.optional(v.string()),
+    zooAreaZhTw: v.optional(v.string()),
+    zooUrl: v.optional(v.string()),
+    flightless: v.optional(v.boolean()),
     descriptionEn: v.optional(v.string()),
     descriptionJa: v.optional(v.string()),
     descriptionZhTw: v.optional(v.string()),
@@ -399,7 +435,32 @@ export const updateSpecies = mutation({
       },
     });
 
-    const mergedPatch = { ...namePatch, ...copyPatch };
+    const { speciesPatch: metaPatch } = planAdminMetadataEdit({
+      existing: {
+        habitat: sp.habitat,
+        zooGarden: sp.zooGarden,
+        zooAreaEn: sp.zooAreaEn,
+        zooAreaJa: sp.zooAreaJa,
+        zooAreaZhTw: sp.zooAreaZhTw,
+        zooUrl: sp.zooUrl,
+        flightless: sp.flightless,
+        curatedFields:
+          copyPatch.curatedFields ??
+          namePatch.curatedFields ??
+          sp.curatedFields,
+      },
+      patch: {
+        habitat: args.habitat,
+        zooGarden: args.zooGarden,
+        zooAreaEn: args.zooAreaEn,
+        zooAreaJa: args.zooAreaJa,
+        zooAreaZhTw: args.zooAreaZhTw,
+        zooUrl: args.zooUrl,
+        flightless: args.flightless,
+      },
+    });
+
+    const mergedPatch = { ...namePatch, ...copyPatch, ...metaPatch };
     if (Object.keys(mergedPatch).length > 0) {
       await ctx.db.patch(args.speciesId, mergedPatch);
     }

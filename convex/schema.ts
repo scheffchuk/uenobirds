@@ -6,6 +6,7 @@ import {
   speciesEbirdValidator,
   speciesWikipediaValidator,
 } from "./lib/audio";
+import { habitatValidator, zooGardenValidator } from "./lib/habitat";
 import { maskValidator } from "./lib/maskValidator";
 
 export default defineSchema({
@@ -50,12 +51,24 @@ export default defineSchema({
     ebird: v.optional(speciesEbirdValidator),
     /** Generated EN / JA / ZH-TW Wikipedia destinations. */
     wikipedia: v.optional(speciesWikipediaValidator),
+    /** Wild park bird vs. Ueno Zoo exhibit bird (legacy docs default to wild). */
+    habitat: v.optional(habitatValidator),
+    /** Ueno Zoo garden area (east = 東園, west = 西園) for zoo species. */
+    zooGarden: v.optional(zooGardenValidator),
+    zooAreaEn: v.optional(v.string()),
+    zooAreaJa: v.optional(v.string()),
+    zooAreaZhTw: v.optional(v.string()),
+    /** Optional Tokyo Zoo Net species page URL. */
+    zooUrl: v.optional(v.string()),
+    /** True for flightless species (single perched/standing illustration pose). */
+    flightless: v.optional(v.boolean()),
     slug: v.string(),
     listed: v.boolean(),
     curatedFields: v.array(v.string()),
   })
     .index("by_slug", ["slug"])
     .index("by_listed", ["listed"])
+    .index("by_habitat", ["habitat"])
     .index("by_illustration_status", ["illustrationStatus"]),
 
   prevalence: defineTable({

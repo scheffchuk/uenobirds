@@ -1,8 +1,11 @@
 import type { AdminSpecies } from "../../../convex/admin";
+import type { SpeciesHabitat, ZooGarden } from "../../../convex/lib/habitat";
 import { SEASONS, type Season } from "../../../convex/lib/seedPlan";
 
 export type AdminSpeciesFilter =
   | "all"
+  | "wild"
+  | "zoo"
   | "pendingReview"
   | "queued"
   | "generating"
@@ -96,6 +99,10 @@ function matchesFilter(sp: AdminSpecies, filter: AdminSpeciesFilter): boolean {
   switch (filter) {
     case "all":
       return true;
+    case "wild":
+      return sp.habitat === "wild";
+    case "zoo":
+      return sp.habitat === "zoo";
     case "unlisted":
       return !sp.listed;
     case "missingAnatomy":
@@ -116,6 +123,13 @@ export type SpeciesEditDraft = {
   comNameEn: string;
   comNameJa: string;
   comNameZhTw: string;
+  habitat: SpeciesHabitat;
+  zooGarden: ZooGarden | "";
+  zooAreaEn: string;
+  zooAreaJa: string;
+  zooAreaZhTw: string;
+  zooUrl: string;
+  flightless: boolean;
   descriptionEn: string;
   descriptionJa: string;
   descriptionZhTw: string;
@@ -130,6 +144,13 @@ export function createSpeciesDraft(species: AdminSpecies): SpeciesEditDraft {
     comNameEn: species.comNameEn,
     comNameJa: species.comNameJa,
     comNameZhTw: species.comNameZhTw,
+    habitat: species.habitat,
+    zooGarden: species.zooGarden ?? "",
+    zooAreaEn: species.zooAreaEn ?? "",
+    zooAreaJa: species.zooAreaJa ?? "",
+    zooAreaZhTw: species.zooAreaZhTw ?? "",
+    zooUrl: species.zooUrl ?? "",
+    flightless: species.flightless,
     descriptionEn: species.descriptionEn ?? "",
     descriptionJa: species.descriptionJa ?? "",
     descriptionZhTw: species.descriptionZhTw ?? "",
@@ -144,6 +165,13 @@ export type SpeciesUpdatePatch = {
   comNameEn?: string;
   comNameJa?: string;
   comNameZhTw?: string;
+  habitat?: SpeciesHabitat;
+  zooGarden?: ZooGarden | null;
+  zooAreaEn?: string;
+  zooAreaJa?: string;
+  zooAreaZhTw?: string;
+  zooUrl?: string;
+  flightless?: boolean;
   descriptionEn?: string;
   descriptionJa?: string;
   descriptionZhTw?: string;
@@ -174,6 +202,32 @@ export function buildSpeciesUpdatePatch(
   }
   if (draft.comNameZhTw !== species.comNameZhTw) {
     patch.comNameZhTw = draft.comNameZhTw;
+    hasChanges = true;
+  }
+  if (draft.habitat !== species.habitat) {
+    patch.habitat = draft.habitat;
+    hasChanges = true;
+  }
+  const existingGarden = species.zooGarden ?? "";
+  if (draft.zooGarden !== existingGarden) {
+    patch.zooGarden = draft.zooGarden === "" ? null : draft.zooGarden;
+    hasChanges = true;
+  }
+  const zooTextKeys = [
+    "zooAreaEn",
+    "zooAreaJa",
+    "zooAreaZhTw",
+    "zooUrl",
+  ] as const;
+  for (const key of zooTextKeys) {
+    const existing = species[key] ?? "";
+    if (draft[key] !== existing) {
+      patch[key] = draft[key];
+      hasChanges = true;
+    }
+  }
+  if (draft.flightless !== species.flightless) {
+    patch.flightless = draft.flightless;
     hasChanges = true;
   }
 

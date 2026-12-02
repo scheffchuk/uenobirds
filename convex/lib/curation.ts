@@ -1,4 +1,9 @@
 import { COPY_FIELDS, type CopyField } from "./copyPlan";
+import {
+  resolveHabitat,
+  type SpeciesHabitat,
+  type ZooGarden,
+} from "./habitat";
 import { slugFromSciName } from "./slug";
 import { SEASONS, type Season, type SeasonalPrevalence } from "./seedPlan";
 
@@ -8,11 +13,34 @@ const NAME_FIELDS = ["comNameEn", "comNameJa", "comNameZhTw"] as const;
 
 export type NameField = (typeof NAME_FIELDS)[number];
 
+const OPTIONAL_ZOO_STRING_FIELDS = [
+  "zooAreaEn",
+  "zooAreaJa",
+  "zooAreaZhTw",
+  "zooUrl",
+] as const;
+
+type OptionalZooStringField = (typeof OPTIONAL_ZOO_STRING_FIELDS)[number];
+
+function normalizeOptionalText(value: string | undefined): string | undefined {
+  if (value === undefined) return undefined;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
 export type AdminCreateInput = {
   sciName: string;
   comNameEn: string;
   comNameJa: string;
   comNameZhTw: string;
+  habitat?: SpeciesHabitat;
+  zooGarden?: ZooGarden;
+  zooAreaEn?: string;
+  zooAreaJa?: string;
+  zooAreaZhTw?: string;
+  zooUrl?: string;
+  flightless?: boolean;
+  listed?: boolean;
   prevalence: SeasonalPrevalence;
 };
 
@@ -22,8 +50,15 @@ export type AdminCreatePlan = {
     comNameEn: string;
     comNameJa: string;
     comNameZhTw: string;
+    habitat: SpeciesHabitat;
+    zooGarden?: ZooGarden;
+    zooAreaEn?: string;
+    zooAreaJa?: string;
+    zooAreaZhTw?: string;
+    zooUrl?: string;
+    flightless?: boolean;
     slug: string;
-    listed: true;
+    listed: boolean;
     curatedFields: string[];
     illustrationStatus: "queued";
   };
@@ -34,22 +69,54 @@ export type AdminCreatePlan = {
 export function planAdminCreateSpecies(
   input: AdminCreateInput,
 ): AdminCreatePlan {
+  const habitat = resolveHabitat(input.habitat);
+  const listed = input.listed ?? habitat === "wild";
+  const curatedFields = [
+    "sciName",
+    "comNameEn",
+    "comNameJa",
+    "comNameZhTw",
+    "habitat",
+  ];
+
+  const species: AdminCreatePlan["species"] = {
+    sciName: input.sciName,
+    comNameEn: input.comNameEn,
+    comNameJa: input.comNameJa,
+    comNameZhTw: input.comNameZhTw,
+    habitat,
+    slug: slugFromSciName(input.sciName),
+    listed,
+    curatedFields,
+    illustrationStatus: "queued",
+  };
+
+  if (input.zooGarden !== undefined) {
+    species.zooGarden = input.zooGarden;
+    curatedFields.push("zooGarden");
+  }
+  for (const field of OPTIONAL_ZOO_STRING_FIELDS) {
+    const normalized = normalizeOptionalText(input[field]);
+    if (normalized !== undefined) {
+      species[field] = normalized;
+      curatedFields.push(field);
+    }
+  }
+  if (input.flightless !== undefined) {
+    species.flightless = input.flightless;
+    curatedFields.push("flightless");
+  }
+
   return {
-    species: {
-      sciName: input.sciName,
-      comNameEn: input.comNameEn,
-      comNameJa: input.comNameJa,
-      comNameZhTw: input.comNameZhTw,
-      slug: slugFromSciName(input.sciName),
-      listed: true,
-      curatedFields: ["sciName", "comNameEn", "comNameJa", "comNameZhTw"],
-      illustrationStatus: "queued",
-    },
-    prevalence: SEASONS.map((season) => ({
-      season,
-      value: input.prevalence[season],
-      curated: true as const,
-    })),
+    species,
+    prevalence:
+      habitat === "wild"
+        ? SEASONS.map((season) => ({
+            season,
+            value: input.prevalence[season],
+            curated: true as const,
+          }))
+        : [],
   };
 }
 
@@ -151,4 +218,97 @@ export function planAdminCopyEdit(
     existing: args.existing,
     patch: args.patch,
   });
+}
+
+export type AdminMetadataEditInput = {
+  existing: {
+    habitat?: SpeciesHabitat;
+    zooGarden?: ZooGarden;
+    zooAreaEn?: string;
+    zooAreaJa?: string;
+    zooAreaZhTw?: string;
+    zooUrl?: string;
+    flightless?: boolean;
+    curatedFields: string[];
+  };
+  patch: {
+    habitat?: SpeciesHabitat;
+    zooGarden?: ZooGarden | null;
+    zooAreaEn?: string;
+    zooAreaJa?: string;
+    zooAreaZhTw?: string;
+    zooUrl?: string;
+    flightless?: boolean;
+  };
+};
+
+export type AdminMetadataEditPlan = {
+  speciesPatch: {
+    habitat?: SpeciesHabitat;
+    zooGarden?: ZooGarden | undefined;
+    zooAreaEn?: string | undefined;
+    zooAreaJa?: string | undefined;
+    zooAreaZhTw?: string | undefined;
+    zooUrl?: string | undefined;
+    flightless?: boolean;
+    curatedFields?: string[];
+  };
+};
+
+/** Hand-edit habitat, Zoo exhibit fields, or flightless flag with curatedFields tracking. */
+export function planAdminMetadataEdit(
+  args: AdminMetadataEditInput,
+): AdminMetadataEditPlan {
+  const curated = new Set(args.existing.curatedFields);
+  const speciesPatch: AdminMetadataEditPlan["speciesPatch"] = {};
+  let touched = false;
+
+  if (args.patch.habitat !== undefined) {
+    const currentHabitat = resolveHabitat(args.existing.habitat);
+    if (args.patch.habitat !== currentHabitat) {
+      speciesPatch.habitat = args.patch.habitat;
+      curated.add("habitat");
+      touched = true;
+    }
+  }
+
+  if (args.patch.zooGarden !== undefined) {
+    const nextGarden =
+      args.patch.zooGarden === null ? undefined : args.patch.zooGarden;
+    if (nextGarden !== args.existing.zooGarden) {
+      speciesPatch.zooGarden = nextGarden;
+      curated.add("zooGarden");
+      touched = true;
+    }
+  }
+
+  for (const field of OPTIONAL_ZOO_STRING_FIELDS) {
+    const raw = args.patch[field];
+    if (raw === undefined) continue;
+    const next = normalizeOptionalText(raw);
+    const current = normalizeOptionalText(args.existing[field]);
+    if (next !== current) {
+      speciesPatch[field as OptionalZooStringField] = next;
+      curated.add(field);
+      touched = true;
+    }
+  }
+
+  if (args.patch.flightless !== undefined) {
+    const currentFlightless = Boolean(args.existing.flightless);
+    if (args.patch.flightless !== currentFlightless) {
+      speciesPatch.flightless = args.patch.flightless;
+      curated.add("flightless");
+      touched = true;
+    }
+  }
+
+  if (!touched) return { speciesPatch: {} };
+
+  return {
+    speciesPatch: {
+      ...speciesPatch,
+      curatedFields: [...curated],
+    },
+  };
 }
