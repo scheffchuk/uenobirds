@@ -52,14 +52,40 @@ describe("planAttachIllustrations", () => {
       }),
     ).toThrow(/both poses/i);
   });
+
+  it("allows single perch cutout for flightless species", () => {
+    const planned = planAttachIllustrations({
+      illustrationPerch: "perch_id",
+      dimsPerch: [8, 1],
+      flightless: true,
+    });
+    expect(planned).toEqual({
+      illustrationPerch: "perch_id",
+      illustrationFlight: undefined,
+      maskPerch: { w: 8, h: 1, bits: "/w==" },
+      maskFlight: undefined,
+      dimsPerch: [8, 1],
+      dimsFlight: undefined,
+      illustrationStatus: "pendingReview",
+    });
+  });
 });
 
 describe("planApproveIllustrations", () => {
-  it("approves only when both cutouts are staged", () => {
+  it("approves only when both cutouts are staged for flying species", () => {
     expect(
       planApproveIllustrations({
         illustrationPerch: "p",
         illustrationFlight: "f",
+      }),
+    ).toEqual({ illustrationStatus: "approved" });
+  });
+
+  it("approves perch-only cutouts for flightless species", () => {
+    expect(
+      planApproveIllustrations({
+        illustrationPerch: "p",
+        flightless: true,
       }),
     ).toEqual({ illustrationStatus: "approved" });
   });

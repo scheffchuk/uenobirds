@@ -55,7 +55,6 @@ export function summarizeIllustrationPipeline(species: AdminSpecies[]): {
     if (sp.illustrationStatus === "pendingReview") {
       pendingReview.push(sp);
     }
-    if (!sp.listed) continue;
 
     summary[sp.illustrationStatus] += 1;
     if (!sp.anatomyRef) {
@@ -64,7 +63,7 @@ export function summarizeIllustrationPipeline(species: AdminSpecies[]): {
         missingAnatomy.push(sp);
       }
     }
-    if (!sp.anatomyRefFlight) {
+    if (!sp.flightless && !sp.anatomyRefFlight) {
       summary.missingFlightAnatomy += 1;
       if (missingFlightAnatomy.length < SEED_SLICE_LIMIT) {
         missingFlightAnatomy.push(sp);
@@ -106,16 +105,16 @@ function matchesFilter(sp: AdminSpecies, filter: AdminSpeciesFilter): boolean {
     case "unlisted":
       return !sp.listed;
     case "missingAnatomy":
-      return sp.listed && !sp.anatomyRef;
+      return !sp.anatomyRef;
     case "missingFlightAnatomy":
-      return sp.listed && !sp.anatomyRefFlight;
+      return !sp.flightless && !sp.anatomyRefFlight;
     case "pendingReview":
       return sp.illustrationStatus === "pendingReview";
     case "queued":
     case "generating":
     case "failed":
     case "approved":
-      return sp.listed && sp.illustrationStatus === filter;
+      return sp.illustrationStatus === filter;
   }
 }
 

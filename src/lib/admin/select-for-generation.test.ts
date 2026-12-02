@@ -72,12 +72,30 @@ const sample = [
 ];
 
 describe("selectSpeciesForGeneration", () => {
-  it("picks listed species needing art that have both anatomy refs", () => {
+  it("picks species needing art (listed first, then unlisted) with required anatomy refs", () => {
     expect(selectSpeciesForGeneration(sample).map((s) => s.slug)).toEqual([
       "a",
       "b",
       "f",
       "g",
+      "d",
+    ]);
+  });
+
+  it("selects flightless species when perch anatomy is present without flight anatomy", () => {
+    const flightless = [
+      {
+        slug: "spheniscus-humboldti",
+        listed: false,
+        flightless: true,
+        illustrationStatus: "queued" as const,
+        hasAnatomyRef: true,
+        hasFlightAnatomyRef: false,
+        hasCutoutPair: false,
+      },
+    ];
+    expect(selectSpeciesForGeneration(flightless).map((s) => s.slug)).toEqual([
+      "spheniscus-humboldti",
     ]);
   });
 

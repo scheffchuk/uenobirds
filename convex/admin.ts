@@ -517,12 +517,12 @@ export const generateUploadUrl = mutation({
   },
 });
 
-/** Attach perched + flight cutouts (and optional mask/dims) as one pair. */
+/** Attach perched (+ flight for flying species) cutouts as one submission. */
 export const attachIllustrations = mutation({
   args: {
     speciesId: v.id("species"),
     illustrationPerch: v.id("_storage"),
-    illustrationFlight: v.id("_storage"),
+    illustrationFlight: v.optional(v.id("_storage")),
     maskPerch: v.optional(maskArg),
     maskFlight: v.optional(maskArg),
     dimsPerch: v.optional(v.array(v.number())),
@@ -542,11 +542,14 @@ export const attachIllustrations = mutation({
       maskFlight: args.maskFlight,
       dimsPerch: args.dimsPerch,
       dimsFlight: args.dimsFlight,
+      flightless: sp.flightless,
     });
 
     await ctx.db.patch(args.speciesId, {
       illustrationPerch: args.illustrationPerch,
-      illustrationFlight: args.illustrationFlight,
+      ...(args.illustrationFlight && !sp.flightless
+        ? { illustrationFlight: args.illustrationFlight }
+        : {}),
       illustrationStatus: patch.illustrationStatus,
       ...(patch.maskPerch ? { maskPerch: patch.maskPerch } : {}),
       ...(patch.maskFlight ? { maskFlight: patch.maskFlight } : {}),
@@ -569,6 +572,7 @@ export const approveIllustrations = mutation({
     const patch = planApproveIllustrations({
       illustrationPerch: sp.illustrationPerch,
       illustrationFlight: sp.illustrationFlight,
+      flightless: sp.flightless,
     });
     await ctx.db.patch(args.speciesId, patch);
     return null;
@@ -642,6 +646,7 @@ async function deferIncompleteIllustrationsInternal(
       illustrationStatus: sp.illustrationStatus,
       illustrationPerch: sp.illustrationPerch,
       illustrationFlight: sp.illustrationFlight,
+      flightless: sp.flightless,
     });
     if (!patch) continue;
     await ctx.db.patch(sp._id, patch);

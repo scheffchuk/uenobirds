@@ -119,7 +119,9 @@ export function SpeciesManager({
         <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
           {visible.map((sp) => {
             const isExpanded = expandedId === sp._id;
-            const missingAnatomy = !sp.anatomyRef || !sp.anatomyRefFlight;
+            const missingPerch = !sp.anatomyRef;
+            const missingFlight = !sp.flightless && !sp.anatomyRefFlight;
+            const missingAnatomy = missingPerch || missingFlight;
             return (
               <li key={sp._id} id={`species-row-${sp._id}`}>
                 <div className="flex items-center gap-3 px-4 py-3">
@@ -180,9 +182,9 @@ export function SpeciesManager({
                       ) : null}
                       {missingAnatomy ? (
                         <span className="rounded px-1.5 py-0.5 text-[11px] bg-secondary text-muted-foreground">
-                          {!sp.anatomyRef && !sp.anatomyRefFlight
+                          {missingPerch && missingFlight
                             ? "no anatomy"
-                            : !sp.anatomyRef
+                            : missingPerch
                               ? "no perch ref"
                               : "no flight ref"}
                         </span>

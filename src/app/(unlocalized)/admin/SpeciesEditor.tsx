@@ -341,7 +341,11 @@ function AnatomyControls({ species }: { species: AdminSpecies }) {
   return (
     <section className="flex flex-col gap-3">
       <div>
-        <p className="text-sm font-medium">Anatomy refs (pair)</p>
+        <p className="text-sm font-medium">
+          {species.flightless
+            ? "Anatomy ref (standing / perch)"
+            : "Anatomy refs (pair)"}
+        </p>
         <p className="text-xs text-muted-foreground">
           Reference photos used as IMAGE 1 for generate. Replace blurry or wrong
           shots here.
@@ -377,34 +381,36 @@ function AnatomyControls({ species }: { species: AdminSpecies }) {
           </Button>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <span className="text-xs text-muted-foreground">Flight</span>
-          {species.anatomyFlightUrl ? (
-            <Image
-              src={species.anatomyFlightUrl}
-              alt="Flight anatomy"
-              width={192}
-              height={112}
-              className="h-24 w-auto max-w-[12rem] object-contain"
-              unoptimized
+        {!species.flightless ? (
+          <div className="flex flex-col gap-2">
+            <span className="text-xs text-muted-foreground">Flight</span>
+            {species.anatomyFlightUrl ? (
+              <Image
+                src={species.anatomyFlightUrl}
+                alt="Flight anatomy"
+                width={192}
+                height={112}
+                className="h-24 w-auto max-w-[12rem] object-contain"
+                unoptimized
+              />
+            ) : (
+              <p className="text-xs text-muted-foreground">Missing</p>
+            )}
+            <Input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => setFlightFile(e.target.files?.[0] ?? null)}
             />
-          ) : (
-            <p className="text-xs text-muted-foreground">Missing</p>
-          )}
-          <Input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(e) => setFlightFile(e.target.files?.[0] ?? null)}
-          />
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={busy || !flightFile}
-            onClick={() => void savePose("flight", flightFile)}
-          >
-            Upload flight
-          </Button>
-        </div>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy || !flightFile}
+              onClick={() => void savePose("flight", flightFile)}
+            >
+              Upload flight
+            </Button>
+          </div>
+        ) : null}
       </div>
       {message ? (
         <p className="text-xs text-muted-foreground">{message}</p>
@@ -426,6 +432,32 @@ function IllustrationControls({ species }: { species: AdminSpecies }) {
   const [error, setError] = useState<string | null>(null);
 
   async function attach() {
+    if (species.flightless) {
+      if (!perchFile) {
+        setError("Choose a perched cutout");
+        return;
+      }
+      setBusy(true);
+      setError(null);
+      try {
+        const [perchId, perchDims] = await Promise.all([
+          uploadFileToConvex(generateUploadUrl, perchFile),
+          readScaledImageDims(perchFile),
+        ]);
+        await attachIllustrations({
+          speciesId: species._id,
+          illustrationPerch: perchId,
+          dimsPerch: perchDims,
+        });
+        setPerchFile(null);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Attach failed");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+
     if (!perchFile || !flightFile) {
       setError("Choose both perched and flight cutouts");
       return;
@@ -479,7 +511,11 @@ function IllustrationControls({ species }: { species: AdminSpecies }) {
   return (
     <section className="flex flex-col gap-3">
       <div>
-        <p className="text-sm font-medium">Illustrations (pair)</p>
+        <p className="text-sm font-medium">
+          {species.flightless
+            ? "Illustration (single pose)"
+            : "Illustrations (pair)"}
+        </p>
         <p className="text-xs text-muted-foreground">
           Status: {species.illustrationStatus}
         </p>
@@ -506,31 +542,33 @@ function IllustrationControls({ species }: { species: AdminSpecies }) {
           />
         </div>
 
-        <div className="flex flex-col gap-2">
-          <span className="text-xs text-muted-foreground">Flight cutout</span>
-          {species.flightUrl ? (
-            <Image
-              src={species.flightUrl}
-              alt="Flight preview"
-              width={192}
-              height={96}
-              className="h-24 w-auto object-contain"
-              unoptimized
+        {!species.flightless ? (
+          <div className="flex flex-col gap-2">
+            <span className="text-xs text-muted-foreground">Flight cutout</span>
+            {species.flightUrl ? (
+              <Image
+                src={species.flightUrl}
+                alt="Flight preview"
+                width={192}
+                height={96}
+                className="h-24 w-auto object-contain"
+                unoptimized
+              />
+            ) : (
+              <p className="text-xs text-muted-foreground">None</p>
+            )}
+            <Input
+              type="file"
+              accept="image/png,image/webp"
+              onChange={(e) => setFlightFile(e.target.files?.[0] ?? null)}
             />
-          ) : (
-            <p className="text-xs text-muted-foreground">None</p>
-          )}
-          <Input
-            type="file"
-            accept="image/png,image/webp"
-            onChange={(e) => setFlightFile(e.target.files?.[0] ?? null)}
-          />
-        </div>
+          </div>
+        ) : null}
       </div>
 
       <div className="flex flex-wrap gap-2">
         <Button size="sm" disabled={busy} onClick={() => void attach()}>
-          Attach pair
+          {species.flightless ? "Attach cutout" : "Attach pair"}
         </Button>
         <Button
           size="sm"
@@ -548,22 +586,26 @@ function IllustrationControls({ species }: { species: AdminSpecies }) {
         >
           Regen perch
         </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={busy || !canRegenPose}
-          onClick={() => void rejectPose("flight")}
-        >
-          Regen flight
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={busy || !canRegenPose}
-          onClick={() => void rejectPose()}
-        >
-          Regen both
-        </Button>
+        {!species.flightless ? (
+          <>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy || !canRegenPose}
+              onClick={() => void rejectPose("flight")}
+            >
+              Regen flight
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy || !canRegenPose}
+              onClick={() => void rejectPose()}
+            >
+              Regen both
+            </Button>
+          </>
+        ) : null}
       </div>
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
     </section>

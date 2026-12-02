@@ -33,7 +33,7 @@ function makeSpecies(overrides: Partial<AdminSpecies> = {}): AdminSpecies {
 }
 
 describe("summarizeIllustrationPipeline", () => {
-  it("counts statuses and missing anatomy for listed species and collects all pendingReview", () => {
+  it("counts statuses and missing anatomy across listed and unlisted species, skipping flight anatomy for flightless birds", () => {
     const species: AdminSpecies[] = [
       makeSpecies({
         _id: "sp_1" as Id<"species">,
@@ -55,7 +55,10 @@ describe("summarizeIllustrationPipeline", () => {
         slug: "c",
         comNameEn: "C",
         listed: false,
+        habitat: "zoo",
+        flightless: true,
         illustrationStatus: "pendingReview",
+        anatomyRef: "s6" as Id<"_storage">,
       }),
       makeSpecies({
         _id: "sp_4" as Id<"species">,
@@ -71,7 +74,7 @@ describe("summarizeIllustrationPipeline", () => {
     expect(result.summary).toEqual({
       queued: 1,
       generating: 0,
-      pendingReview: 1,
+      pendingReview: 2,
       approved: 1,
       failed: 0,
       missingAnatomy: 0,
@@ -149,7 +152,7 @@ describe("filterAdminSpecies", () => {
     ).toEqual(["columba-livia"]);
   });
 
-  it("filters by status, anatomy readiness, and unlisted", () => {
+  it("filters by status, anatomy readiness (including unlisted), and unlisted", () => {
     expect(
       filterAdminSpecies(list, { query: "", filter: "pendingReview" }).map(
         (s) => s.slug,
@@ -159,7 +162,7 @@ describe("filterAdminSpecies", () => {
       filterAdminSpecies(list, { query: "", filter: "missingAnatomy" }).map(
         (s) => s.slug,
       ),
-    ).toEqual(["passer-montanus"]);
+    ).toEqual(["passer-montanus", "columba-livia"]);
     expect(
       filterAdminSpecies(list, { query: "", filter: "unlisted" }).map(
         (s) => s.slug,
