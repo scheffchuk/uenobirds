@@ -1,6 +1,6 @@
 import type { QueryCtx } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
-import { isFlightlessSpecies, resolveHabitat } from "./habitat";
+import { projectPublicHabitatFields } from "./habitat";
 import { SEASONS, type SeasonalPrevalence } from "./seedPlan";
 
 export async function loadPrevalenceForSpecies(
@@ -101,13 +101,7 @@ export async function loadAtlasListSpecies(ctx: QueryCtx) {
         comNameEn: sp.comNameEn,
         comNameJa: sp.comNameJa,
         comNameZhTw: sp.comNameZhTw,
-        habitat: resolveHabitat(sp.habitat),
-        ...(sp.zooGarden ? { zooGarden: sp.zooGarden } : {}),
-        ...(sp.zooAreaEn ? { zooAreaEn: sp.zooAreaEn } : {}),
-        ...(sp.zooAreaJa ? { zooAreaJa: sp.zooAreaJa } : {}),
-        ...(sp.zooAreaZhTw ? { zooAreaZhTw: sp.zooAreaZhTw } : {}),
-        ...(sp.zooUrl ? { zooUrl: sp.zooUrl } : {}),
-        ...(isFlightlessSpecies(sp) ? { flightless: true } : {}),
+        ...projectPublicHabitatFields(sp),
         listed: true,
         prevalence: await loadPrevalenceForSpecies(ctx, sp._id),
         ...(imageUrl ? { imageUrl } : {}),

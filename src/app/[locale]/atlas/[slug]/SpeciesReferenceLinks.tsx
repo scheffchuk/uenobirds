@@ -1,12 +1,13 @@
 import { ArrowUpRightIcon } from "lucide-react";
+import { safeExternalUrl } from "@/lib/audio/credits";
 
 export type SpeciesReferenceLabels = {
   wikipedia: string;
   ebird: string;
-  uenoZoo?: string;
+  uenoZoo: string;
   viewOnWikipedia: string;
   viewOnEbird: string;
-  viewOnUenoZoo?: string;
+  viewOnUenoZoo: string;
   opensNewTab: string;
 };
 
@@ -24,22 +25,20 @@ export function SpeciesReferenceLinks({
   labels: SpeciesReferenceLabels;
   compact?: boolean;
 }) {
-  if (!wikipediaUrl && !ebirdUrl && !zooUrl) return null;
-
-  const zooShort = labels.uenoZoo ?? "Ueno Zoo";
-  const zooFull = labels.viewOnUenoZoo ?? zooShort;
+  const safeZooUrl = zooUrl ? safeExternalUrl(zooUrl) : undefined;
+  if (!wikipediaUrl && !ebirdUrl && !safeZooUrl) return null;
 
   return (
     <div className="flex flex-wrap justify-end gap-1.5">
-      {zooUrl ? (
+      {safeZooUrl ? (
         <a
-          href={zooUrl}
+          href={safeZooUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`${zooFull} (${labels.opensNewTab})`}
+          aria-label={`${labels.viewOnUenoZoo} (${labels.opensNewTab})`}
           className="postcard-action-pill"
         >
-          <span>{compact ? zooShort : zooFull}</span>
+          <span>{compact ? labels.uenoZoo : labels.viewOnUenoZoo}</span>
           <ArrowUpRightIcon aria-hidden className="size-3 text-ink-soft" />
         </a>
       ) : null}

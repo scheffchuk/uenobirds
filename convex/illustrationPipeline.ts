@@ -80,7 +80,7 @@ export const illustrationStatusSummary = query({
   },
 });
 
-/** Species awaiting pair review (with anatomy URL when present). */
+/** Species awaiting illustration review (with anatomy URLs when present). */
 export const listPendingReview = query({
   args: {},
   returns: v.array(
@@ -89,6 +89,8 @@ export const listPendingReview = query({
       slug: v.string(),
       sciName: v.string(),
       comNameEn: v.string(),
+      listed: v.boolean(),
+      flightless: v.boolean(),
       perchUrl: v.optional(v.string()),
       flightUrl: v.optional(v.string()),
       anatomyUrl: v.optional(v.string()),
@@ -106,16 +108,17 @@ export const listPendingReview = query({
 
     const out = await Promise.all(
       pending.map(async (sp) => {
+        const flightless = Boolean(sp.flightless);
         const [perchUrl, flightUrl, anatomyUrl, anatomyFlightUrl] =
           await Promise.all([
             sp.illustrationPerch
               ? ctx.storage.getUrl(sp.illustrationPerch)
               : null,
-            sp.illustrationFlight
+            !flightless && sp.illustrationFlight
               ? ctx.storage.getUrl(sp.illustrationFlight)
               : null,
             sp.anatomyRef ? ctx.storage.getUrl(sp.anatomyRef) : null,
-            sp.anatomyRefFlight
+            !flightless && sp.anatomyRefFlight
               ? ctx.storage.getUrl(sp.anatomyRefFlight)
               : null,
           ]);
@@ -124,6 +127,8 @@ export const listPendingReview = query({
           slug: sp.slug,
           sciName: sp.sciName,
           comNameEn: sp.comNameEn,
+          listed: sp.listed,
+          flightless,
           perchUrl: perchUrl ?? undefined,
           flightUrl: flightUrl ?? undefined,
           anatomyUrl: anatomyUrl ?? undefined,
@@ -391,6 +396,7 @@ async function patchAnatomyRef(
   ctx: MutationCtx,
   sp: {
     _id: import("./_generated/dataModel").Id<"species">;
+    flightless?: boolean;
     anatomyRef?: import("./_generated/dataModel").Id<"_storage">;
     anatomyRefFlight?: import("./_generated/dataModel").Id<"_storage">;
   },
@@ -398,11 +404,15 @@ async function patchAnatomyRef(
   storageId: import("./_generated/dataModel").Id<"_storage">,
 ): Promise<void> {
   if (pose === "flight") {
+    if (sp.flightless) {
+      await ctx.storage.delete(storageId);
+      return;
+    }
     await deleteReplacedStorage(ctx, sp.anatomyRefFlight, storageId);
-    await ctx.db.patch(sp._id, { anatomyRefFlight: storageId });
+    await ctx.db.patch("species", sp._id, { anatomyRefFlight: storageId });
   } else {
     await deleteReplacedStorage(ctx, sp.anatomyRef, storageId);
-    await ctx.db.patch(sp._id, { anatomyRef: storageId });
+    await ctx.db.patch("species", sp._id, { anatomyRef: storageId });
   }
 }
 

@@ -11,7 +11,10 @@ import type {
   PublicEbirdLink,
   PublicWikipediaLinks,
 } from "@/lib/audio/types";
-import { resolveHabitat } from "../../../convex/lib/habitat";
+import {
+  projectPublicHabitatFields,
+  resolveHabitat,
+} from "../../../convex/lib/habitat";
 
 /** Lean Listed species row from `listAtlas` (card URL already preferred). */
 export type AtlasListSource = {
@@ -64,13 +67,7 @@ export function selectForAtlas(
           comNameEn: record.comNameEn,
           comNameJa: record.comNameJa,
           comNameZhTw: record.comNameZhTw,
-          habitat,
-          ...(record.zooGarden ? { zooGarden: record.zooGarden } : {}),
-          ...(record.zooAreaEn ? { zooAreaEn: record.zooAreaEn } : {}),
-          ...(record.zooAreaJa ? { zooAreaJa: record.zooAreaJa } : {}),
-          ...(record.zooAreaZhTw ? { zooAreaZhTw: record.zooAreaZhTw } : {}),
-          ...(record.zooUrl ? { zooUrl: record.zooUrl } : {}),
-          ...(record.flightless ? { flightless: true } : {}),
+          ...projectPublicHabitatFields(record),
           prevalence,
           ...(record.imageUrl ? { imageUrl: record.imageUrl } : {}),
           ...(record.audio ? { audio: record.audio } : {}),

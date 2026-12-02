@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   filterAdminSpecies,
   type AdminSpeciesFilter,
@@ -284,26 +285,20 @@ function CreateSpeciesForm({ onDone }: { onDone: () => void }) {
     <section className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
       <p className="font-display text-lg">New Guide species</p>
       <div className="flex flex-wrap items-center gap-4">
-        <div className="inline-flex rounded-md border border-border p-0.5">
-          {(["wild", "zoo"] as const satisfies readonly SpeciesHabitat[]).map(
-            (option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={habitat === option}
-                onClick={() => setHabitat(option)}
-                className={cn(
-                  "rounded px-2.5 py-1 text-xs transition-colors",
-                  habitat === option
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {option === "zoo" ? "Ueno Zoo" : "Wild"}
-              </button>
-            ),
-          )}
-        </div>
+        <ToggleGroup
+          variant="outline"
+          size="sm"
+          spacing={0}
+          value={[habitat]}
+          onValueChange={(next) => {
+            const chosen = next[0] as SpeciesHabitat | undefined;
+            if (chosen) setHabitat(chosen);
+          }}
+          aria-label="New species habitat"
+        >
+          <ToggleGroupItem value="wild">Wild</ToggleGroupItem>
+          <ToggleGroupItem value="zoo">Ueno Zoo</ToggleGroupItem>
+        </ToggleGroup>
         <label className="flex items-center gap-2 text-xs">
           <Checkbox
             checked={flightless}
@@ -340,16 +335,20 @@ function CreateSpeciesForm({ onDone }: { onDone: () => void }) {
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1">
               <Label>Zoo garden</Label>
-              <select
+              <ToggleGroup
+                variant="outline"
+                size="sm"
+                spacing={0}
+                value={zooGarden ? [zooGarden] : [""]}
+                onValueChange={(next) => {
+                  setZooGarden((next[0] ?? "") as ZooGarden | "");
+                }}
                 aria-label="New species zoo garden"
-                value={zooGarden}
-                onChange={(e) => setZooGarden(e.target.value as ZooGarden | "")}
-                className="h-9 rounded-md border border-input bg-background px-3 text-sm"
               >
-                <option value="">Unspecified</option>
-                <option value="east">East Garden (東園)</option>
-                <option value="west">West Garden (西園)</option>
-              </select>
+                <ToggleGroupItem value="">Unspecified</ToggleGroupItem>
+                <ToggleGroupItem value="east">East (東園)</ToggleGroupItem>
+                <ToggleGroupItem value="west">West (西園)</ToggleGroupItem>
+              </ToggleGroup>
             </div>
             <div className="flex flex-col gap-1">
               <Label>Tokyo Zoo Net URL</Label>

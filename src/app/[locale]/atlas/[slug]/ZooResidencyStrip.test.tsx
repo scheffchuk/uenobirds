@@ -105,4 +105,30 @@ describe("SpeciesReferenceLinks", () => {
     ]);
     expect(container.textContent).toContain("View on Tokyo Zoo Net");
   });
+
+  it("ignores unsafe non-HTTPS zooUrl values", () => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    const root = createRoot(container);
+    roots.push({ root, container });
+
+    act(() => {
+      root.render(
+        <SpeciesReferenceLinks
+          zooUrl="javascript:alert(1)"
+          labels={{
+            wikipedia: "Wikipedia",
+            ebird: "eBird",
+            uenoZoo: "Ueno Zoo",
+            viewOnWikipedia: "View on Wikipedia",
+            viewOnEbird: "View on eBird",
+            viewOnUenoZoo: "View on Tokyo Zoo Net",
+            opensNewTab: "opens in a new tab",
+          }}
+        />,
+      );
+    });
+
+    expect(container.querySelectorAll("a")).toHaveLength(0);
+  });
 });

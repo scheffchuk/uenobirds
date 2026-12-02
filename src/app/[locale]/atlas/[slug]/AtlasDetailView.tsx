@@ -12,6 +12,7 @@ import { ZooResidencyStrip } from "./ZooResidencyStrip";
 import { isZooSpecies } from "../../../../../convex/lib/habitat";
 import type { AppLocale } from "@/i18n/routing";
 import { wikipediaUrlForLocale } from "@/lib/audio/links";
+import { safeExternalUrl } from "@/lib/audio/credits";
 import { cn } from "@/lib/utils";
 
 function hasText(value: string | undefined): value is string {
@@ -40,8 +41,8 @@ export async function AtlasDetailView({
     species.audio?.status === "available" && Boolean(species.audio.url);
   const wikipediaUrl = wikipediaUrlForLocale(species.wikipedia, locale);
   const ebirdUrl = species.ebird?.url;
-  const zooUrl = species.zooUrl;
   const isZoo = isZooSpecies(species);
+  const zooUrl = isZoo && species.zooUrl ? safeExternalUrl(species.zooUrl) : undefined;
   const refLabels = {
     wikipedia: tAtlas("wikipedia"),
     ebird: tAtlas("ebird"),

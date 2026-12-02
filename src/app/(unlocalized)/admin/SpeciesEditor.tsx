@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { SpeciesHabitat, ZooGarden } from "../../../../convex/lib/habitat";
 import {
   buildSpeciesUpdatePatch,
@@ -104,26 +105,20 @@ export function SpeciesEditor({ species }: { species: AdminSpecies }) {
                 Habitat
                 <ProvenanceMark curated={curated.has("habitat")} />
               </Label>
-              <div className="inline-flex rounded-md border border-border p-0.5">
-                {(["wild", "zoo"] as const satisfies readonly SpeciesHabitat[]).map(
-                  (option) => (
-                    <button
-                      key={option}
-                      type="button"
-                      aria-pressed={draft.habitat === option}
-                      onClick={() => updateField("habitat", option)}
-                      className={cn(
-                        "rounded px-2.5 py-1 text-xs capitalize transition-colors",
-                        draft.habitat === option
-                          ? "bg-primary text-primary-foreground"
-                          : "text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      {option === "zoo" ? "Ueno Zoo" : "Wild"}
-                    </button>
-                  ),
-                )}
-              </div>
+              <ToggleGroup
+                variant="outline"
+                size="sm"
+                spacing={0}
+                value={[draft.habitat]}
+                onValueChange={(next) => {
+                  const chosen = next[0] as SpeciesHabitat | undefined;
+                  if (chosen) updateField("habitat", chosen);
+                }}
+                aria-label="Habitat"
+              >
+                <ToggleGroupItem value="wild">Wild</ToggleGroupItem>
+                <ToggleGroupItem value="zoo">Ueno Zoo</ToggleGroupItem>
+              </ToggleGroup>
             </div>
 
             <label className="flex items-center gap-2 text-xs">
@@ -148,21 +143,21 @@ export function SpeciesEditor({ species }: { species: AdminSpecies }) {
                     Zoo garden
                     <ProvenanceMark curated={curated.has("zooGarden")} />
                   </Label>
-                  <select
+                  <ToggleGroup
+                    variant="outline"
+                    size="sm"
+                    spacing={0}
+                    value={draft.zooGarden ? [draft.zooGarden] : [""]}
+                    onValueChange={(next) => {
+                      const chosen = (next[0] ?? "") as ZooGarden | "";
+                      updateField("zooGarden", chosen);
+                    }}
                     aria-label="Zoo garden"
-                    value={draft.zooGarden}
-                    onChange={(e) =>
-                      updateField(
-                        "zooGarden",
-                        e.target.value as ZooGarden | "",
-                      )
-                    }
-                    className="h-9 rounded-md border border-input bg-background px-3 text-sm"
                   >
-                    <option value="">Unspecified</option>
-                    <option value="east">East Garden (東園)</option>
-                    <option value="west">West Garden (西園)</option>
-                  </select>
+                    <ToggleGroupItem value="">Unspecified</ToggleGroupItem>
+                    <ToggleGroupItem value="east">East (東園)</ToggleGroupItem>
+                    <ToggleGroupItem value="west">West (西園)</ToggleGroupItem>
+                  </ToggleGroup>
                 </div>
                 <Field
                   label="Tokyo Zoo Net URL"
@@ -432,51 +427,38 @@ function IllustrationControls({ species }: { species: AdminSpecies }) {
   const [error, setError] = useState<string | null>(null);
 
   async function attach() {
-    if (species.flightless) {
-      if (!perchFile) {
-        setError("Choose a perched cutout");
-        return;
-      }
-      setBusy(true);
-      setError(null);
-      try {
-        const [perchId, perchDims] = await Promise.all([
-          uploadFileToConvex(generateUploadUrl, perchFile),
-          readScaledImageDims(perchFile),
-        ]);
-        await attachIllustrations({
-          speciesId: species._id,
-          illustrationPerch: perchId,
-          dimsPerch: perchDims,
-        });
-        setPerchFile(null);
-      } catch (e) {
-        setError(e instanceof Error ? e.message : "Attach failed");
-      } finally {
-        setBusy(false);
-      }
-      return;
-    }
-
-    if (!perchFile || !flightFile) {
-      setError("Choose both perched and flight cutouts");
+    if (!perchFile || (!species.flightless && !flightFile)) {
+      setError(
+        species.flightless
+          ? "Choose a perched cutout"
+          : "Choose both perched and flight cutouts",
+      );
       return;
     }
     setBusy(true);
     setError(null);
     try {
-      const [perchId, perchDims, flightId, flightDims] = await Promise.all([
+      const [perchId, perchDims] = await Promise.all([
         uploadFileToConvex(generateUploadUrl, perchFile),
         readScaledImageDims(perchFile),
-        uploadFileToConvex(generateUploadUrl, flightFile),
-        readScaledImageDims(flightFile),
       ]);
+      const flightUpload =
+        !species.flightless && flightFile
+          ? await Promise.all([
+              uploadFileToConvex(generateUploadUrl, flightFile),
+              readScaledImageDims(flightFile),
+            ])
+          : null;
       await attachIllustrations({
         speciesId: species._id,
         illustrationPerch: perchId,
-        illustrationFlight: flightId,
         dimsPerch: perchDims,
-        dimsFlight: flightDims,
+        ...(flightUpload
+          ? {
+              illustrationFlight: flightUpload[0],
+              dimsFlight: flightUpload[1],
+            }
+          : {}),
       });
       setPerchFile(null);
       setFlightFile(null);

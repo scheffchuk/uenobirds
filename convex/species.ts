@@ -22,10 +22,10 @@ import {
   speciesWikipediaValidator,
 } from "./lib/audio";
 import {
-  habitatValidator,
   isFlightlessSpecies,
-  resolveHabitat,
-  zooGardenValidator,
+  projectPublicHabitatFields,
+  publicHabitatFieldsValidator,
+  zooExhibitMetadataValidator,
 } from "./lib/habitat";
 
 const prevalenceValidator = v.object({
@@ -44,33 +44,21 @@ const guideSpeciesValidator = v.object({
   prevalence: prevalenceValidator,
 });
 
-const zooSpeciesSeedValidator = v.object({
+const zooSpeciesSeedValidator = zooExhibitMetadataValidator.extend({
   sciName: v.string(),
   comNameEn: v.string(),
   comNameJa: v.string(),
   comNameZhTw: v.string(),
   slug: v.string(),
-  zooGarden: v.optional(zooGardenValidator),
-  zooAreaEn: v.optional(v.string()),
-  zooAreaJa: v.optional(v.string()),
-  zooAreaZhTw: v.optional(v.string()),
-  zooUrl: v.optional(v.string()),
   flightless: v.boolean(),
 });
 
-const speciesRecordValidator = v.object({
+const speciesRecordValidator = publicHabitatFieldsValidator.extend({
   slug: v.string(),
   sciName: v.string(),
   comNameEn: v.string(),
   comNameJa: v.string(),
   comNameZhTw: v.string(),
-  habitat: habitatValidator,
-  zooGarden: v.optional(zooGardenValidator),
-  zooAreaEn: v.optional(v.string()),
-  zooAreaJa: v.optional(v.string()),
-  zooAreaZhTw: v.optional(v.string()),
-  zooUrl: v.optional(v.string()),
-  flightless: v.optional(v.boolean()),
   listed: v.boolean(),
   illustrationStatus: v.union(
     v.literal("queued"),
@@ -93,19 +81,12 @@ const speciesRecordValidator = v.object({
   wikipedia: v.optional(speciesWikipediaValidator),
 });
 
-const atlasListRecordValidator = v.object({
+const atlasListRecordValidator = publicHabitatFieldsValidator.extend({
   slug: v.string(),
   sciName: v.string(),
   comNameEn: v.string(),
   comNameJa: v.string(),
   comNameZhTw: v.string(),
-  habitat: habitatValidator,
-  zooGarden: v.optional(zooGardenValidator),
-  zooAreaEn: v.optional(v.string()),
-  zooAreaJa: v.optional(v.string()),
-  zooAreaZhTw: v.optional(v.string()),
-  zooUrl: v.optional(v.string()),
-  flightless: v.optional(v.boolean()),
   listed: v.boolean(),
   prevalence: prevalenceValidator,
   imageUrl: v.optional(v.string()),
@@ -151,9 +132,10 @@ export const getSpecies = query({
     const perchUrl = sp.illustrationPerch
       ? ((await ctx.storage.getUrl(sp.illustrationPerch)) ?? undefined)
       : undefined;
-    const flightUrl = sp.illustrationFlight
-      ? ((await ctx.storage.getUrl(sp.illustrationFlight)) ?? undefined)
-      : undefined;
+    const flightUrl =
+      !isFlightlessSpecies(sp) && sp.illustrationFlight
+        ? ((await ctx.storage.getUrl(sp.illustrationFlight)) ?? undefined)
+        : undefined;
     const audio = await resolveAudio(ctx, sp);
 
     return {
@@ -162,13 +144,7 @@ export const getSpecies = query({
       comNameEn: sp.comNameEn,
       comNameJa: sp.comNameJa,
       comNameZhTw: sp.comNameZhTw,
-      habitat: resolveHabitat(sp.habitat),
-      ...(sp.zooGarden ? { zooGarden: sp.zooGarden } : {}),
-      ...(sp.zooAreaEn ? { zooAreaEn: sp.zooAreaEn } : {}),
-      ...(sp.zooAreaJa ? { zooAreaJa: sp.zooAreaJa } : {}),
-      ...(sp.zooAreaZhTw ? { zooAreaZhTw: sp.zooAreaZhTw } : {}),
-      ...(sp.zooUrl ? { zooUrl: sp.zooUrl } : {}),
-      ...(isFlightlessSpecies(sp) ? { flightless: true } : {}),
+      ...projectPublicHabitatFields(sp),
       listed: sp.listed,
       illustrationStatus: sp.illustrationStatus,
       prevalence,
@@ -421,7 +397,7 @@ export const seedZooSpecies = internalMutation({
       }
 
       if (existing && Object.keys(plan.speciesPatch).length > 0) {
-        await ctx.db.patch(existing._id, plan.speciesPatch);
+        await ctx.db.patch("species", existing._id, plan.speciesPatch);
         patched += 1;
       } else {
         unchanged += 1;

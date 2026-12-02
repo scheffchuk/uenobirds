@@ -5,7 +5,7 @@ import { generateText, Output } from "ai";
 import { v } from "convex/values";
 import { z } from "zod";
 import { internalAction } from "./_generated/server";
-import { habitatValidator, zooGardenValidator } from "./lib/habitat";
+import { habitatValidator, zooExhibitMetadataValidator } from "./lib/habitat";
 import { buildSpeciesCopyPrompt } from "./lib/speciesCopyPrompt";
 
 const COPY_MODEL = "x-ai/grok-4.20";
@@ -27,10 +27,7 @@ export const generateSpeciesCopy = internalAction({
     comNameJa: v.string(),
     comNameZhTw: v.string(),
     habitat: v.optional(habitatValidator),
-    zooGarden: v.optional(zooGardenValidator),
-    zooAreaEn: v.optional(v.string()),
-    zooAreaJa: v.optional(v.string()),
-    zooAreaZhTw: v.optional(v.string()),
+    ...zooExhibitMetadataValidator.omit("zooUrl").fields,
   },
   returns: v.object({
     descriptionEn: v.string(),

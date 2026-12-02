@@ -16,25 +16,29 @@ import { AnimatedSuspense } from "@/components/ui/animated-suspense";
 import { loadMessages } from "@/i18n/load-messages";
 import type { AppLocale } from "@/i18n/routing";
 import audioManifestData from "../../../../data/audio-manifest.json";
+import wildGuideSpeciesData from "../../../../data/guide-species.json";
 import { audioCreditsForManifest } from "@/lib/audio/credits";
 import type { AudioManifest } from "@/lib/audio/types";
 import { loadAtlasList } from "@/lib/guide/load-atlas-list";
 import { cn } from "@/lib/utils";
 
 const audioManifest = audioManifestData as AudioManifest;
+const wildGuideSlugs = (wildGuideSpeciesData as Array<{ slug: string }>).map(
+  (sp) => sp.slug,
+);
 
 async function loadScopedAudioCredits() {
   if (!process.env.NEXT_PUBLIC_CONVEX_URL) {
-    return audioCreditsForManifest(audioManifest);
+    return audioCreditsForManifest(audioManifest, wildGuideSlugs);
   }
   try {
     const listed = await loadAtlasList();
-    return audioCreditsForManifest(
-      audioManifest,
-      listed.map((sp) => sp.slug),
-    );
+    const listedWithAudio = listed
+      .filter((sp) => sp.audio?.status === "available")
+      .map((sp) => sp.slug);
+    return audioCreditsForManifest(audioManifest, listedWithAudio);
   } catch {
-    return audioCreditsForManifest(audioManifest);
+    return [];
   }
 }
 

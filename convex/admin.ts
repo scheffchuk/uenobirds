@@ -24,6 +24,8 @@ import {
   habitatValidator,
   isFlightlessSpecies,
   resolveHabitat,
+  storedHabitatFieldsValidator,
+  zooExhibitMetadataValidator,
   zooGardenValidator,
 } from "./lib/habitat";
 import { SEASONS } from "./lib/seedPlan";
@@ -42,7 +44,7 @@ const prevalenceCuratedValidator = v.object({
   autumn: v.boolean(),
 });
 
-const adminSpeciesValidator = v.object({
+const adminSpeciesValidator = zooExhibitMetadataValidator.extend({
   _id: v.id("species"),
   slug: v.string(),
   sciName: v.string(),
@@ -50,11 +52,6 @@ const adminSpeciesValidator = v.object({
   comNameJa: v.string(),
   comNameZhTw: v.string(),
   habitat: habitatValidator,
-  zooGarden: v.optional(zooGardenValidator),
-  zooAreaEn: v.optional(v.string()),
-  zooAreaJa: v.optional(v.string()),
-  zooAreaZhTw: v.optional(v.string()),
-  zooUrl: v.optional(v.string()),
   flightless: v.boolean(),
   listed: v.boolean(),
   curatedFields: v.array(v.string()),
@@ -216,14 +213,7 @@ export const createSpecies = mutation({
     comNameEn: v.string(),
     comNameJa: v.string(),
     comNameZhTw: v.string(),
-    habitat: v.optional(habitatValidator),
-    zooGarden: v.optional(zooGardenValidator),
-    zooAreaEn: v.optional(v.string()),
-    zooAreaJa: v.optional(v.string()),
-    zooAreaZhTw: v.optional(v.string()),
-    zooUrl: v.optional(v.string()),
-    flightless: v.optional(v.boolean()),
-    listed: v.optional(v.boolean()),
+    ...storedHabitatFieldsValidator.fields,
     prevalence: prevalenceValidator,
   },
   returns: v.id("species"),
@@ -374,10 +364,7 @@ export const updateSpecies = mutation({
     comNameZhTw: v.optional(v.string()),
     habitat: v.optional(habitatValidator),
     zooGarden: v.optional(v.union(zooGardenValidator, v.null())),
-    zooAreaEn: v.optional(v.string()),
-    zooAreaJa: v.optional(v.string()),
-    zooAreaZhTw: v.optional(v.string()),
-    zooUrl: v.optional(v.string()),
+    ...zooExhibitMetadataValidator.omit("zooGarden").fields,
     flightless: v.optional(v.boolean()),
     descriptionEn: v.optional(v.string()),
     descriptionJa: v.optional(v.string()),
@@ -545,16 +532,24 @@ export const attachIllustrations = mutation({
       flightless: sp.flightless,
     });
 
-    await ctx.db.patch(args.speciesId, {
+    await ctx.db.patch("species", args.speciesId, {
       illustrationPerch: args.illustrationPerch,
-      ...(args.illustrationFlight && !sp.flightless
-        ? { illustrationFlight: args.illustrationFlight }
-        : {}),
+      ...(sp.flightless
+        ? {
+            illustrationFlight: undefined,
+            maskFlight: undefined,
+            dimsFlight: undefined,
+          }
+        : args.illustrationFlight
+          ? {
+              illustrationFlight: args.illustrationFlight,
+              ...(patch.maskFlight ? { maskFlight: patch.maskFlight } : {}),
+              ...(patch.dimsFlight ? { dimsFlight: patch.dimsFlight } : {}),
+            }
+          : {}),
       illustrationStatus: patch.illustrationStatus,
       ...(patch.maskPerch ? { maskPerch: patch.maskPerch } : {}),
-      ...(patch.maskFlight ? { maskFlight: patch.maskFlight } : {}),
       ...(patch.dimsPerch ? { dimsPerch: patch.dimsPerch } : {}),
-      ...(patch.dimsFlight ? { dimsFlight: patch.dimsFlight } : {}),
     });
     return null;
   },
