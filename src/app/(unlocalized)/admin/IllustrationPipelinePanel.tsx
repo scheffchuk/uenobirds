@@ -21,6 +21,7 @@ import {
   type AdminSpeciesFilter,
 } from "@/lib/admin/workflow";
 import { cn } from "@/lib/utils";
+import { selectSpeciesForGeneration } from "@/lib/admin/select-for-generation";
 import {
   callGenerateIllustrations,
   callRejectAndRegenerate,
@@ -58,6 +59,18 @@ export function IllustrationPipelinePanel({
 
   const { summary, pendingReview, missingAnatomy, missingFlightAnatomy } =
     summarizeIllustrationPipeline(species);
+  const eligibleCount = selectSpeciesForGeneration(
+    species.map((sp) => ({
+      slug: sp.slug,
+      listed: sp.listed,
+      illustrationStatus: sp.illustrationStatus,
+      hasAnatomyRef: Boolean(sp.anatomyRef),
+      hasFlightAnatomyRef: Boolean(sp.anatomyRefFlight),
+      hasCutoutPair: Boolean(sp.illustrationPerch && sp.illustrationFlight),
+    })),
+    { limit: species.length },
+  ).length;
+  const generationBatchCount = Math.min(eligibleCount, 20);
 
   async function runAction(
     fn: (authToken: string) => Promise<string>,
@@ -79,9 +92,12 @@ export function IllustrationPipelinePanel({
     }
   }
 
-  function generateMissing(limit = 20) {
+  function generateMissing() {
     return runAction(async (authToken) => {
-      const json = await callGenerateIllustrations(authToken, limit);
+      const json = await callGenerateIllustrations(
+        authToken,
+        generationBatchCount,
+      );
       return (
         json.message ??
         `Gemini generate: ${json.started ?? 0} started, ${json.failed ?? 0} failed of ${json.requestCount ?? 0} (${json.model ?? "gemini"}). Skipped: ${(json.skipped ?? []).join(", ") || "none"}.${formatSeedFailures(json.failures ?? [])}`
@@ -198,10 +214,11 @@ export function IllustrationPipelinePanel({
           </Button>
           <Button
             size="sm"
-            disabled={busy || !token}
-            onClick={() => void generateMissing(20)}
+            disabled={busy || !token || generationBatchCount === 0}
+            onClick={() => void generateMissing()}
           >
-            Generate missing (20)
+            Generate missing ({generationBatchCount}
+            {eligibleCount > generationBatchCount ? ` of ${eligibleCount}` : ""})
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger
