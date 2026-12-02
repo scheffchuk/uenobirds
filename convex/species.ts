@@ -9,6 +9,7 @@ import {
   type ExistingPrevalence,
   type Season,
 } from "./lib/seedPlan";
+import { planZooSpeciesUpsert } from "./lib/zooSeedPlan";
 import { planCopyUpsert } from "./lib/copyPlan";
 import {
   loadAtlasListSpecies,
@@ -41,6 +42,20 @@ const guideSpeciesValidator = v.object({
   comNameZhTw: v.string(),
   slug: v.string(),
   prevalence: prevalenceValidator,
+});
+
+const zooSpeciesSeedValidator = v.object({
+  sciName: v.string(),
+  comNameEn: v.string(),
+  comNameJa: v.string(),
+  comNameZhTw: v.string(),
+  slug: v.string(),
+  zooGarden: v.optional(zooGardenValidator),
+  zooAreaEn: v.optional(v.string()),
+  zooAreaJa: v.optional(v.string()),
+  zooAreaZhTw: v.optional(v.string()),
+  zooUrl: v.optional(v.string()),
+  flightless: v.boolean(),
 });
 
 const speciesRecordValidator = v.object({
@@ -323,6 +338,97 @@ export const seedGuideSpecies = internalMutation({
     }
 
     return { inserted, patched, prevalenceWritten };
+  },
+});
+
+/**
+ * Upsert Ueno Zoo Guide species from `data/zoo-species.json`.
+ * Inserts new species as `habitat: "zoo"`, `listed: false`.
+ * Skips existing `wild` species (Wild takes precedence), respects `curatedFields`,
+ * and never flips `listed`.
+ */
+export const seedZooSpecies = internalMutation({
+  args: {
+    species: v.array(zooSpeciesSeedValidator),
+  },
+  returns: v.object({
+    inserted: v.number(),
+    patched: v.number(),
+    skippedWild: v.number(),
+    unchanged: v.number(),
+  }),
+  handler: async (ctx, args) => {
+    let inserted = 0;
+    let patched = 0;
+    let skippedWild = 0;
+    let unchanged = 0;
+
+    for (const incoming of args.species) {
+      const existing = await ctx.db
+        .query("species")
+        .withIndex("by_slug", (q) => q.eq("slug", incoming.slug))
+        .unique();
+
+      const plan = planZooSpeciesUpsert({
+        incoming,
+        existing: existing
+          ? {
+              slug: existing.slug,
+              habitat: existing.habitat,
+              listed: existing.listed,
+              curatedFields: existing.curatedFields,
+              sciName: existing.sciName,
+              comNameEn: existing.comNameEn,
+              comNameJa: existing.comNameJa,
+              comNameZhTw: existing.comNameZhTw,
+              zooGarden: existing.zooGarden,
+              zooAreaEn: existing.zooAreaEn,
+              zooAreaJa: existing.zooAreaJa,
+              zooAreaZhTw: existing.zooAreaZhTw,
+              zooUrl: existing.zooUrl,
+              flightless: existing.flightless,
+            }
+          : null,
+      });
+
+      if (plan.skipReason === "wild-precedence") {
+        skippedWild += 1;
+        continue;
+      }
+
+      if (plan.insert) {
+        await ctx.db.insert("species", {
+          sciName: plan.insert.sciName,
+          comNameEn: plan.insert.comNameEn,
+          comNameJa: plan.insert.comNameJa,
+          comNameZhTw: plan.insert.comNameZhTw,
+          habitat: plan.insert.habitat,
+          ...(plan.insert.zooGarden ? { zooGarden: plan.insert.zooGarden } : {}),
+          ...(plan.insert.zooAreaEn ? { zooAreaEn: plan.insert.zooAreaEn } : {}),
+          ...(plan.insert.zooAreaJa ? { zooAreaJa: plan.insert.zooAreaJa } : {}),
+          ...(plan.insert.zooAreaZhTw
+            ? { zooAreaZhTw: plan.insert.zooAreaZhTw }
+            : {}),
+          ...(plan.insert.zooUrl ? { zooUrl: plan.insert.zooUrl } : {}),
+          flightless: plan.insert.flightless,
+          slug: plan.insert.slug,
+          listed: plan.insert.listed,
+          curatedFields: [...plan.insert.curatedFields],
+          illustrationStatus: plan.insert.illustrationStatus,
+        });
+        inserted += 1;
+        continue;
+      }
+
+      if (existing && Object.keys(plan.speciesPatch).length > 0) {
+        await ctx.db.patch(existing._id, plan.speciesPatch);
+        patched += 1;
+      } else {
+        unchanged += 1;
+      }
+    }
+
+    return { inserted, patched, skippedWild, unchanged };
   },
 });
 

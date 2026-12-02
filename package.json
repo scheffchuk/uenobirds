@@ -12,6 +12,7 @@
     "test:all": "pnpm test && pnpm test:browser",
     "typecheck": "tsc --noEmit",
     "seed:histogram": "tsx --env-file=.env.local scripts/seed-histogram.ts",
+    "seed:zoo": "tsx --env-file=.env.local scripts/seed-zoo.ts",
     "seed:copy": "tsx --env-file=.env.local scripts/generate-copy.ts",
     "seed:style-refs": "tsx --env-file=.env.local scripts/seed-style-refs.ts",
     "audio:select": "tsx --env-file=.env.local scripts/audio-select.ts",
