@@ -26,6 +26,12 @@ export function normalizeScientificName(value: string): string {
   return value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
 }
 
+/** Collapse a trinomial subspecies (`Genus species subspecies`) to its binomial (`Genus species`). */
+export function binomialScientificName(value: string): string {
+  const parts = value.trim().split(/\s+/);
+  return parts.length >= 2 ? `${parts[0]} ${parts[1]}` : value.trim();
+}
+
 function recordingScientificName(recording: XenoCantoRecording): string {
   if (recording.scientificName) return recording.scientificName;
   return [recording.gen, recording.sp].filter(Boolean).join(" ");
@@ -123,9 +129,13 @@ export function eligibleRecordings(
   recordings: readonly XenoCantoRecording[],
 ): EligibleRecording[] {
   const expected = normalizeScientificName(scientificName);
+  const expectedBinomial = normalizeScientificName(
+    binomialScientificName(scientificName),
+  );
   const eligible: EligibleRecording[] = [];
   for (const recording of recordings) {
-    if (normalizeScientificName(recordingScientificName(recording)) !== expected) continue;
+    const recName = normalizeScientificName(recordingScientificName(recording));
+    if (recName !== expected && recName !== expectedBinomial) continue;
     if (!recording.url && !recording.file) continue;
     if (!recording.rec?.trim()) continue;
     if (isQuestionable(recording)) continue;

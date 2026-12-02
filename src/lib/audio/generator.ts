@@ -1,4 +1,5 @@
 import {
+  binomialScientificName,
   catalogueUrlFor,
   normalizeScientificName,
   selectRecording,
@@ -101,16 +102,27 @@ function exactTaxon(
   scientificName: string,
   taxa: readonly EbirdTaxon[],
 ): EbirdTaxon | undefined {
-  const matches = taxa.filter(
-    (taxon) =>
-      taxon.category === "species" &&
-      normalizeScientificName(taxon.scientificName) ===
-        normalizeScientificName(scientificName),
-  );
-  if (matches.length > 1) {
-    throw new Error(`eBird taxonomy has duplicate species: ${scientificName}`);
+  const lookup = (name: string) => {
+    const matches = taxa.filter(
+      (taxon) =>
+        taxon.category === "species" &&
+        normalizeScientificName(taxon.scientificName) ===
+          normalizeScientificName(name),
+    );
+    if (matches.length > 1) {
+      throw new Error(`eBird taxonomy has duplicate species: ${name}`);
+    }
+    return matches[0];
+  };
+
+  const direct = lookup(scientificName);
+  if (direct) return direct;
+
+  const binomial = binomialScientificName(scientificName);
+  if (normalizeScientificName(binomial) !== normalizeScientificName(scientificName)) {
+    return lookup(binomial);
   }
-  return matches[0];
+  return undefined;
 }
 
 function wikipediaArticleUrl(language: "en" | "ja" | "zhTw", title: string) {
@@ -305,7 +317,16 @@ export async function generateAudioManifest(
         ? exactTaxon(species.sciName, ebirdTaxonomy)
         : undefined;
       stage = "wikipedia";
-      const wikipedia = await adapters.lookupWikipedia(species.sciName);
+      let wikipedia = await adapters.lookupWikipedia(species.sciName);
+      if (!wikipedia) {
+        const binomial = binomialScientificName(species.sciName);
+        if (
+          normalizeScientificName(binomial) !==
+          normalizeScientificName(species.sciName)
+        ) {
+          wikipedia = await adapters.lookupWikipedia(binomial);
+        }
+      }
       const wikipediaUrls = wikipedia ? wikipediaUrlsForTaxon(wikipedia) : undefined;
       const preservedEbird =
         old?.ebird && (!refresh || ebirdTaxonomy === undefined)

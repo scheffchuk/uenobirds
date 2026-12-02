@@ -13,6 +13,7 @@ import {
   type AudioGeneratorAdapters,
 } from "../src/lib/audio/generator";
 import { commitAudioManifest } from "../src/lib/audio/commit";
+import { loadAllGuideSpeciesForAudio } from "../src/lib/audio/catalog";
 import {
   retryForbiddenRequest,
   xenoCantoQueryForSpecies,
@@ -58,16 +59,7 @@ async function jsonFromResponse(
 }
 
 function readGuideSpecies(): GuideSpeciesForAudio[] {
-  const guide = JSON.parse(
-    readFileSync(resolve(root, "data/guide-species.json"), "utf8"),
-  ) as Array<GuideSpeciesForAudio>;
-  return guide.map(({ slug, sciName, comNameEn, comNameJa, comNameZhTw }) => ({
-    slug,
-    sciName,
-    comNameEn,
-    comNameJa,
-    comNameZhTw,
-  }));
+  return loadAllGuideSpeciesForAudio(root);
 }
 
 function readPrevious(): AudioManifest | undefined {

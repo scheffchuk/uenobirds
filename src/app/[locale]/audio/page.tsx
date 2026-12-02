@@ -18,10 +18,25 @@ import type { AppLocale } from "@/i18n/routing";
 import audioManifestData from "../../../../data/audio-manifest.json";
 import { audioCreditsForManifest } from "@/lib/audio/credits";
 import type { AudioManifest } from "@/lib/audio/types";
+import { loadAtlasList } from "@/lib/guide/load-atlas-list";
 import { cn } from "@/lib/utils";
 
 const audioManifest = audioManifestData as AudioManifest;
-const audioCredits = audioCreditsForManifest(audioManifest);
+
+async function loadScopedAudioCredits() {
+  if (!process.env.NEXT_PUBLIC_CONVEX_URL) {
+    return audioCreditsForManifest(audioManifest);
+  }
+  try {
+    const listed = await loadAtlasList();
+    return audioCreditsForManifest(
+      audioManifest,
+      listed.map((sp) => sp.slug),
+    );
+  } catch {
+    return audioCreditsForManifest(audioManifest);
+  }
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const tMeta = await getTranslations("Meta");
@@ -65,9 +80,10 @@ async function AudioChrome() {
 }
 
 async function AudioBody() {
-  const [localeRaw, t] = await Promise.all([
+  const [localeRaw, t, audioCredits] = await Promise.all([
     getLocale(),
     getTranslations("Audio"),
+    loadScopedAudioCredits(),
   ]);
 
   return (

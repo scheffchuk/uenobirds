@@ -299,4 +299,84 @@ describe("generateAudioManifest", () => {
       },
     });
   });
+
+  it("falls back to binomial species for trinomial zoo subspecies across xeno-canto, eBird, and Wikipedia", async () => {
+    const subspecies: GuideSpeciesForAudio[] = [
+      {
+        slug: "columba-janthina-nitens",
+        sciName: "Columba janthina nitens",
+        comNameEn: "Red-headed Wood-Pigeon",
+        comNameJa: "アカガシラカラスバト",
+        comNameZhTw: "赤頭黑林鴿",
+      },
+      {
+        slug: "balaeniceps-rex",
+        sciName: "Balaeniceps rex",
+        comNameEn: "Shoebill",
+        comNameJa: "ハシビロコウ",
+        comNameZhTw: "鯨頭鸛",
+      },
+    ];
+
+    const result = await generateAudioManifest(
+      subspecies,
+      adapters({
+        searchXenoCanto: async (sciName) =>
+          sciName.startsWith("Columba janthina")
+            ? [
+                {
+                  id: "888",
+                  gen: "Columba",
+                  sp: "janthina",
+                  type: "call",
+                  length: "0:12",
+                  rec: "Field Recordist",
+                  q: "A",
+                  file: "https://xeno-canto.org/888/download",
+                  "file-name": "XC888.mp3",
+                  lic: "https://creativecommons.org/licenses/by/4.0/",
+                },
+              ]
+            : [],
+        loadEbirdTaxonomy: async () => [
+          {
+            scientificName: "Columba janthina",
+            speciesCode: "jawpig1",
+            category: "species",
+          },
+        ],
+        lookupWikipedia: async (sciName) => {
+          if (sciName === "Columba janthina") {
+            return {
+              taxonId: "Q100",
+              en: "Japanese wood pigeon",
+              ja: "カラスバト",
+              zh: "黑林鴿",
+            };
+          }
+          return null;
+        },
+      }),
+      { generatedAt: "now" },
+    );
+
+    const pigeon = result.manifest.species.find(
+      (s) => s.slug === "columba-janthina-nitens",
+    );
+    const shoebill = result.manifest.species.find(
+      (s) => s.slug === "balaeniceps-rex",
+    );
+
+    expect(pigeon?.audio.status).toBe("available");
+    expect(pigeon?.ebird).toEqual({
+      speciesCode: "jawpig1",
+      url: "https://ebird.org/species/jawpig1",
+    });
+    expect(pigeon?.wikipedia?.en).toBe(
+      "https://en.wikipedia.org/wiki/Japanese_wood_pigeon",
+    );
+    expect(shoebill?.audio.status).toBe("unavailable");
+    expect(shoebill?.wikipedia).toBeUndefined();
+    expect(shoebill?.ebird).toBeUndefined();
+  });
 });

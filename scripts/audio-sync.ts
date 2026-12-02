@@ -4,6 +4,7 @@ import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { assertManifestCoverage } from "../src/lib/audio/generator";
+import { loadAllGuideSpeciesForAudio } from "../src/lib/audio/catalog";
 import {
   parseAudioSyncArgs,
   resolveAudioSyncTarget,
@@ -21,16 +22,7 @@ function readManifest(): AudioManifest {
 }
 
 function readGuideSpecies(): GuideSpeciesForAudio[] {
-  const guide = JSON.parse(
-    readFileSync(resolve(root, "data/guide-species.json"), "utf8"),
-  ) as GuideSpeciesForAudio[];
-  return guide.map(({ slug, sciName, comNameEn, comNameJa, comNameZhTw }) => ({
-    slug,
-    sciName,
-    comNameEn,
-    comNameJa,
-    comNameZhTw,
-  }));
+  return loadAllGuideSpeciesForAudio(root);
 }
 
 async function main() {
