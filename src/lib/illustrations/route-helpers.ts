@@ -4,7 +4,7 @@ import { requireAdminPipelineClient } from "./require-admin";
 
 /**
  * Shared request envelope for admin `/api/illustrations/*` POST routes:
- * JSON parse + Zod validation → Convex admin auth → optional AI Gateway key check → JSON response.
+ * JSON parse + Zod validation → Convex admin auth → JSON response.
  */
 export async function handleAdminIllustrationRoute<
   TSchema extends z.ZodType<{ token: string }>,
@@ -14,7 +14,6 @@ export async function handleAdminIllustrationRoute<
     schema: TSchema;
     invalidBodyMessage: string;
     fallbackErrorMessage: string;
-    requireAiGateway?: boolean;
   },
   run: (
     body: z.infer<TSchema>,
@@ -41,13 +40,6 @@ export async function handleAdminIllustrationRoute<
 
   const auth = await requireAdminPipelineClient(parsed.data.token);
   if (!auth.ok) return auth.response;
-
-  if (options.requireAiGateway && !process.env.AI_GATEWAY_API_KEY) {
-    return Response.json(
-      { error: "AI_GATEWAY_API_KEY required for Gemini image edit" },
-      { status: 500 },
-    );
-  }
 
   try {
     const result = await run(parsed.data, auth.client);

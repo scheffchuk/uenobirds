@@ -60,7 +60,7 @@ Treat IMAGE 1 for anatomy and color information ONLY. Treat IMAGE 2 for style ON
 
 ### Pose
 
-- PERCHED: one wing folded against the body, the other tucked behind. Both feet visible at the bottom, toes curled gently forward as if grasping a thin perch - but the perch itself is NOT drawn. The bird floats in space, posture suggesting it's perched.
+- PERCHED: one wing folded against the body, the other tucked behind. Both feet visible at the bottom, toes curled gently forward as if grasping a thin perch (or standing cleanly on webbed feet for ducks/waterfowl) - but NEVER draw the perch, branch, stick, or water. Even if IMAGE 1 shows the bird swimming in water or clutching a stick/branch, omit all water and branches and show the full body with both feet clearly visible floating against the plain cream ground.
 - IN FLIGHT: both wings fully extended in a natural flapping position. Legs and feet either (a) tucked tight against the belly with toes folded out of sight, or (b) extended straight back along the line of the tail. Do NOT dangle the feet below the body with toes splayed.
 
 ### Output

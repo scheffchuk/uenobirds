@@ -13,41 +13,52 @@ export type PoseWorkflowInput = {
 export async function processIllustrationPose(input: PoseWorkflowInput) {
   "use workflow";
 
-  const bytes = await downloadResultImage(input.imageUrl);
-  const matted = await matteWithFal(bytes);
-  const processed = await cropAndMask(matted);
+  let markedFailed = false;
+  try {
+    const bytes = await downloadResultImage(input.imageUrl);
+    const matted = await matteWithFal(bytes);
+    const processed = await cropAndMask(matted);
 
-  const { parseIllustrationCustomId } = await import(
-    "../convex/lib/illustrationCustomId"
-  );
-  const { pose } = parseIllustrationCustomId(input.customId);
+    const { parseIllustrationCustomId } = await import(
+      "../convex/lib/illustrationCustomId"
+    );
+    const { pose } = parseIllustrationCustomId(input.customId);
 
-  let verified = await verifyWithVision({
-    pngBytes: processed.png,
-    sciName: input.sciName,
-    comNameEn: input.comNameEn,
-    pose,
-  });
-  // Retry verify once before failing the species closed.
-  if (!verified.ok) {
-    verified = await verifyWithVision({
+    let verified = await verifyWithVision({
       pngBytes: processed.png,
       sciName: input.sciName,
       comNameEn: input.comNameEn,
       pose,
     });
+    // Retry verify once before failing the species closed.
+    if (!verified.ok) {
+      verified = await verifyWithVision({
+        pngBytes: processed.png,
+        sciName: input.sciName,
+        comNameEn: input.comNameEn,
+        pose,
+      });
+    }
+    if (!verified.ok) {
+      markedFailed = true;
+      await failSpecies(input.customId, verified.reason);
+      throw new FatalError(verified.reason ?? "verify failed");
+    }
+    await stagePose({
+      customId: input.customId,
+      pngBytes: processed.png,
+      mask: processed.mask,
+      dims: processed.dims,
+    });
+    return { customId: input.customId, status: "staged" as const };
+  } catch (err) {
+    if (!markedFailed) {
+      const reason =
+        err instanceof Error ? err.message : "illustration workflow failed";
+      await failSpecies(input.customId, reason);
+    }
+    throw err;
   }
-  if (!verified.ok) {
-    await failSpecies(input.customId, verified.reason);
-    throw new FatalError(verified.reason ?? "verify failed");
-  }
-  await stagePose({
-    customId: input.customId,
-    pngBytes: processed.png,
-    mask: processed.mask,
-    dims: processed.dims,
-  });
-  return { customId: input.customId, status: "staged" as const };
 }
 
 async function downloadResultImage(url: string): Promise<ArrayBuffer> {
@@ -62,12 +73,49 @@ async function downloadResultImage(url: string): Promise<ArrayBuffer> {
 async function matteWithFal(bytes: ArrayBuffer): Promise<ArrayBuffer> {
   "use step";
   try {
-    return await matteViaFal(bytes);
+    const matted = await matteViaFal(bytes);
+    return await repairMatteHoles(bytes, matted);
   } catch (err) {
     const detail = falErrorDetail(err);
     console.warn("fal matting failed; falling back to cream-key", detail);
     return await matteViaCreamKey(bytes);
   }
+}
+
+async function repairMatteHoles(
+  rawBytes: ArrayBuffer,
+  mattedBytes: ArrayBuffer,
+): Promise<ArrayBuffer> {
+  const sharp = (await import("sharp")).default;
+  const { restoreEnclosedMatteHolesRgba } = await import(
+    "../src/lib/illustrations/cream-matte"
+  );
+
+  const { data: mattedData, info } = await sharp(Buffer.from(mattedBytes))
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { data: rawData } = await sharp(Buffer.from(rawBytes))
+    .resize(info.width, info.height, { fit: "fill" })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const repaired = restoreEnclosedMatteHolesRgba(
+    new Uint8Array(rawData),
+    new Uint8Array(mattedData),
+    info.width,
+    info.height,
+  );
+  const png = await sharp(Buffer.from(repaired), {
+    raw: { width: info.width, height: info.height, channels: 4 },
+  })
+    .png()
+    .toBuffer();
+  return png.buffer.slice(
+    png.byteOffset,
+    png.byteOffset + png.byteLength,
+  ) as ArrayBuffer;
 }
 
 function falErrorDetail(err: unknown): string {
@@ -220,8 +268,10 @@ async function verifyWithVision(input: {
     return { ok: false, reason: "XAI_API_KEY required for vision verify" };
   }
 
-  // Keep vision payload small; Gateway/Vertex also choke on huge data-URI images.
+  // Composite transparent cutouts onto warm paper cream so vision models
+  // do not render transparent regions as black, and keep payload compact.
   const visionPng = await sharp(input.pngBytes)
+    .flatten({ background: { r: 246, g: 241, b: 230 } })
     .resize({ width: 1280, height: 1280, fit: "inside", withoutEnlargement: true })
     .png()
     .toBuffer();
@@ -247,7 +297,7 @@ async function verifyWithVision(input: {
 
 ${poseNote}
 
-Respond with JSON fields only. Be honest: if the species looks wrong, set matchesTarget false. Flag sticks/branches/perches. Count only body parts that are clearly visible.
+Respond with JSON fields only. Be honest: if the species looks wrong, set matchesTarget false. Only set hasStickOrPerch true if a visible drawn stick, twig, branch, or perch is actually rendered in the image (curled toes grasping empty air is expected and is NOT a stick/perch). Count only body parts that are clearly visible.
 If there are no anatomy problems, set anatomyIssues to an empty string (not the word "none").`,
             },
             { type: "file", data: visionPng, mediaType: "image/png" },

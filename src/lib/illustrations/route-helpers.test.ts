@@ -26,7 +26,6 @@ function jsonRequest(body: string) {
 describe("handleAdminIllustrationRoute", () => {
   beforeEach(() => {
     requireAdminPipelineClient.mockReset();
-    vi.stubEnv("AI_GATEWAY_API_KEY", "test-gateway-key");
   });
 
   afterEach(() => {
@@ -80,27 +79,6 @@ describe("handleAdminIllustrationRoute", () => {
     await expect(res.json()).resolves.toEqual({ error: "Unauthorized" });
   });
 
-  it("returns 500 when AI_GATEWAY_API_KEY is missing and required", async () => {
-    vi.stubEnv("AI_GATEWAY_API_KEY", "");
-    requireAdminPipelineClient.mockResolvedValue({ ok: true, client: {} });
-
-    const res = await handleAdminIllustrationRoute(
-      jsonRequest(JSON.stringify({ token: "jwt" })),
-      {
-        schema,
-        invalidBodyMessage: "token required",
-        fallbackErrorMessage: "boom",
-        requireAiGateway: true,
-      },
-      async () => ({ ok: true }),
-    );
-
-    expect(res.status).toBe(500);
-    await expect(res.json()).resolves.toEqual({
-      error: "AI_GATEWAY_API_KEY required for Gemini image edit",
-    });
-  });
-
   it("passes parsed body and authenticated client to the handler", async () => {
     const fakeClient = { tag: "convex-client" };
     requireAdminPipelineClient.mockResolvedValue({
@@ -115,7 +93,6 @@ describe("handleAdminIllustrationRoute", () => {
         schema,
         invalidBodyMessage: "token required",
         fallbackErrorMessage: "boom",
-        requireAiGateway: true,
       },
       run,
     );

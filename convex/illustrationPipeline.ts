@@ -10,6 +10,7 @@ import {
   planClearForGeneration,
   planFailIllustrationPose,
   planStageIllustrationPose,
+  selectPosesToGenerate,
 } from "./lib/illustration";
 import { selectSpeciesForGeneration, explainEmptyGenerationSelection } from "./lib/selectForGeneration";
 import {
@@ -162,11 +163,6 @@ export const prepareIllustrationGenerate = mutation({
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
 
-    const posesToGenerate: IllustrationPose[] =
-      args.poses && args.poses.length > 0
-        ? [...new Set(args.poses)]
-        : ["perch", "flight"];
-
     // This Guide species set is bounded (~130), so the inventory is intentional.
     const all = await ctx.db.query("species").collect();
     const candidates = all.map((sp) => ({
@@ -181,6 +177,8 @@ export const prepareIllustrationGenerate = mutation({
       comNameEn: sp.comNameEn,
       anatomyRef: sp.anatomyRef,
       anatomyRefFlight: sp.anatomyRefFlight,
+      illustrationPerch: sp.illustrationPerch,
+      illustrationFlight: sp.illustrationFlight,
     }));
 
     const selected = selectSpeciesForGeneration(candidates, {
@@ -236,7 +234,15 @@ export const prepareIllustrationGenerate = mutation({
         continue;
       }
 
-      // Clear only the poses we are regenerating; keep the other cutout.
+      // Generate only missing pose(s) unless caller requested explicit poses;
+      // preserve any already-staged cutout.
+      const posesToGenerate = selectPosesToGenerate(
+        {
+          illustrationPerch: sp.illustrationPerch,
+          illustrationFlight: sp.illustrationFlight,
+        },
+        args.poses,
+      );
       const clearPose =
         posesToGenerate.length === 2 ? undefined : posesToGenerate[0];
       await ctx.db.patch(sp._id, planClearForGeneration(clearPose));
@@ -278,6 +284,7 @@ export const stageIllustrationPose = mutation({
   returns: v.union(
     v.literal("generating"),
     v.literal("pendingReview"),
+    v.literal("failed"),
   ),
   handler: async (ctx, args) => {
     requirePipelineSecret(args.secret);
@@ -292,6 +299,7 @@ export const stageIllustrationPose = mutation({
       storageId: args.storageId,
       mask: args.mask,
       dims: args.dims,
+      currentStatus: sp.illustrationStatus,
       existing: {
         illustrationPerch: sp.illustrationPerch,
         illustrationFlight: sp.illustrationFlight,

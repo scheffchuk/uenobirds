@@ -84,7 +84,7 @@ export function IllustrationPipelinePanel({
       const json = await callGenerateIllustrations(authToken, limit);
       return (
         json.message ??
-        `Gemini generate: ${json.started ?? 0} started, ${json.failed ?? 0} failed of ${json.requestCount ?? 0} (${json.model ?? "gemini"}). Skipped: ${(json.skipped ?? []).join(", ") || "none"}.`
+        `Gemini generate: ${json.started ?? 0} started, ${json.failed ?? 0} failed of ${json.requestCount ?? 0} (${json.model ?? "gemini"}). Skipped: ${(json.skipped ?? []).join(", ") || "none"}.${formatSeedFailures(json.failures ?? [])}`
       );
     }, "Generate failed");
   }
@@ -139,7 +139,7 @@ export function IllustrationPipelinePanel({
     return runAction(async (authToken) => {
       const json = await callRejectAndRegenerate(authToken, speciesId, pose);
       const which = pose ? `${pose} only` : "both poses";
-      return `Rejected (${which}); Gemini regenerate: ${json.started ?? 0} started, ${json.failed ?? 0} failed of ${json.requestCount ?? 0}.`;
+      return `Rejected (${which}); Gemini regenerate: ${json.started ?? 0} started, ${json.failed ?? 0} failed of ${json.requestCount ?? 0}.${formatSeedFailures(json.failures ?? [])}`;
     }, "Reject failed");
   }
 
@@ -175,7 +175,7 @@ export function IllustrationPipelinePanel({
         <div>
           <h2 className="font-display text-xl">Illustration pipeline</h2>
           <p className="text-sm text-muted-foreground">
-            Sync Gemini Flash Image (AI Gateway) → Workflow mat/verify →
+            Sync Gemini Flash Image (Convex AI Gateway) → Workflow mat/verify →
             pendingReview
           </p>
         </div>

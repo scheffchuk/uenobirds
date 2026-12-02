@@ -2,7 +2,6 @@ import { revalidateTag } from "next/cache";
 import { start } from "workflow/api";
 import { processIllustrationPose } from "../../../workflows/generate-illustration-pose";
 import type { Id } from "../../../convex/_generated/dataModel";
-import { geminiImageEdit } from "./gemini-image-edit";
 import type {
   IllustrationAnatomySeedAdapters,
   IllustrationGenerateAdapters,
@@ -68,9 +67,13 @@ export function createIllustrationGenerateAdapters(
         slugs: input.slugs,
         poses: input.poses,
       }),
-    edit: async ({ prompt, imageUrls }) =>
-      geminiImageEdit({ prompt, imageUrls }),
-    uploadPng: async (pngBytes) => storage.uploadPngForUrl(pngBytes),
+    generateImage: async ({ slug, pose, prompt }) => {
+      const { imageUrl } = await client.action(
+        api.illustrationGenerate.generateIllustrationPoseImage,
+        { slug, pose, prompt },
+      );
+      return { imageUrl };
+    },
     startWorkflow: async (input) => {
       await start(processIllustrationPose, [input]);
     },

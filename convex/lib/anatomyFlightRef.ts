@@ -46,31 +46,63 @@ export function inatLargePhotoUrl(squareOrMediumUrl: string): string {
     .replace("/thumb.", "/large.");
 }
 
+async function resolveInatTaxonId(query: string): Promise<number | null> {
+  const params = new URLSearchParams({ q: query, per_page: "3" });
+  const res = await fetch(
+    `https://api.inaturalist.org/v1/taxa?${params.toString()}`,
+    {
+      headers: {
+        Accept: "application/json",
+        "User-Agent": USER_AGENT,
+      },
+    },
+  );
+  if (!res.ok) return null;
+  const json = (await res.json()) as {
+    results?: Array<{ id?: number; rank?: string }>;
+  };
+  const speciesHit = (json.results ?? []).find(
+    (t) => typeof t.id === "number" && (t.rank === "species" || t.rank === "subspecies"),
+  );
+  return speciesHit?.id ?? json.results?.[0]?.id ?? null;
+}
+
 async function inatFlightPhotos(input: {
   sciName: string;
   comNameEn: string;
 }): Promise<{ imageUrl: string; source: string } | null> {
   const queries = ["flying", "in flight", "flight"];
   for (const q of queries) {
-    const hit = await inatSearch(input.sciName, q);
+    const hit = await inatSearch({ taxonName: input.sciName }, q);
     if (hit) return hit;
     await sleep(200);
   }
   // Common-name pass (helps when sci name is obscure / recently split).
   for (const q of queries) {
-    const hit = await inatSearch(input.comNameEn, q);
+    const hit = await inatSearch({ taxonName: input.comNameEn }, q);
     if (hit) return hit;
     await sleep(200);
+  }
+  // Active taxon-ID pass (catches genus renames / splits like Emberiza → Schoeniclus).
+  const taxonId = await resolveInatTaxonId(input.sciName);
+  if (taxonId !== null) {
+    for (const q of queries) {
+      const hit = await inatSearch({ taxonId }, q);
+      if (hit) return hit;
+      await sleep(200);
+    }
   }
   return null;
 }
 
 async function inatSearch(
-  taxonName: string,
+  target: { taxonName: string } | { taxonId: number },
   q: string,
 ): Promise<{ imageUrl: string; source: string } | null> {
   const params = new URLSearchParams({
-    taxon_name: taxonName,
+    ...("taxonId" in target
+      ? { taxon_id: String(target.taxonId) }
+      : { taxon_name: target.taxonName }),
     q,
     photos: "true",
     quality_grade: "research",
@@ -95,6 +127,7 @@ async function inatSearch(
       photos?: Array<{ url?: string; license_code?: string }>;
     }>;
   };
+  const label = "taxonId" in target ? `taxon_id=${target.taxonId}` : target.taxonName;
   for (const obs of json.results ?? []) {
     const photo = obs.photos?.[0];
     const url = photo?.url;
@@ -103,7 +136,7 @@ async function inatSearch(
     if (/\.(webm|mp4|pdf)(\?|$)/i.test(url)) continue;
     return {
       imageUrl: inatLargePhotoUrl(url),
-      source: `inat:${taxonName} q=${q} obs=${obs.id}`,
+      source: `inat:${label} q=${q} obs=${obs.id}`,
     };
   }
   return null;

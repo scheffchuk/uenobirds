@@ -95,7 +95,10 @@ export type StagedPoseFields = {
 };
 
 /**
- * Stage one verified pose. pendingReview only when both poses are present.
+ * Stage one verified pose.
+ * - `pendingReview` when both poses are present.
+ * - Preserves `failed` if the sibling pose already failed, preventing a
+ *   concurrent success from stranding the species in `generating`.
  */
 export function planStageIllustrationPose(input: {
   pose: IllustrationPose;
@@ -103,8 +106,9 @@ export function planStageIllustrationPose(input: {
   mask: MaskBits;
   dims: number[];
   existing: StagedPoseFields;
+  currentStatus?: Doc<"species">["illustrationStatus"];
 }): StagedPoseFields & {
-  illustrationStatus: "generating" | "pendingReview";
+  illustrationStatus: "generating" | "pendingReview" | "failed";
 } {
   const next: StagedPoseFields = { ...input.existing };
   if (input.pose === "perch") {
@@ -119,21 +123,47 @@ export function planStageIllustrationPose(input: {
 
   const both =
     Boolean(next.illustrationPerch) && Boolean(next.illustrationFlight);
+  const illustrationStatus = both
+    ? "pendingReview"
+    : input.currentStatus === "failed"
+      ? "failed"
+      : "generating";
 
   if (input.pose === "perch") {
     return {
       illustrationPerch: next.illustrationPerch,
       maskPerch: next.maskPerch,
       dimsPerch: next.dimsPerch,
-      illustrationStatus: both ? "pendingReview" : "generating",
+      illustrationStatus,
     };
   }
   return {
     illustrationFlight: next.illustrationFlight,
     maskFlight: next.maskFlight,
     dimsFlight: next.dimsFlight,
-    illustrationStatus: both ? "pendingReview" : "generating",
+    illustrationStatus,
   };
+}
+
+/**
+ * Determine which poses to generate for a species.
+ * Explicit `poses` (e.g. single-pose reject/regen) always win; otherwise,
+ * generate only the missing pose(s) so an already-staged cutout is preserved.
+ */
+export function selectPosesToGenerate(
+  existing: {
+    illustrationPerch?: string;
+    illustrationFlight?: string;
+  },
+  explicitPoses?: IllustrationPose[],
+): IllustrationPose[] {
+  if (explicitPoses && explicitPoses.length > 0) {
+    return [...new Set(explicitPoses)];
+  }
+  const missing: IllustrationPose[] = [];
+  if (!existing.illustrationPerch) missing.push("perch");
+  if (!existing.illustrationFlight) missing.push("flight");
+  return missing.length > 0 ? missing : ["perch", "flight"];
 }
 
 /** Fail closed when a pose fails verify after retry. */
