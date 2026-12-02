@@ -94,74 +94,95 @@ export const listSpecies = query({
   handler: async (ctx) => {
     await requireAdmin(ctx);
 
-    const all = await ctx.db.query("species").collect();
-    const out = [];
+    // Both tables are bounded (~65–130 Guide species, 4 seasons each).
+    const [all, allPrevalence] = await Promise.all([
+      ctx.db.query("species").collect(),
+      ctx.db.query("prevalence").collect(),
+    ]);
 
-    for (const sp of all) {
-      const prevalence = {
-        winter: 0,
-        spring: 0,
-        summer: 0,
-        autumn: 0,
-      };
-      const prevalenceCurated = {
-        winter: false,
-        spring: false,
-        summer: false,
-        autumn: false,
-      };
-
-      for (const season of SEASONS) {
-        const row = await ctx.db
-          .query("prevalence")
-          .withIndex("by_species_and_season", (q) =>
-            q.eq("speciesId", sp._id).eq("season", season),
-          )
-          .unique();
-        if (row) {
-          prevalence[season] = row.value;
-          prevalenceCurated[season] = row.curated;
-        }
+    const prevalenceBySpecies = new Map<
+      Id<"species">,
+      {
+        values: Record<Season, number>;
+        curated: Record<Season, boolean>;
       }
-
-      out.push({
-        _id: sp._id,
-        slug: sp.slug,
-        sciName: sp.sciName,
-        comNameEn: sp.comNameEn,
-        comNameJa: sp.comNameJa,
-        comNameZhTw: sp.comNameZhTw,
-        listed: sp.listed,
-        curatedFields: sp.curatedFields,
-        illustrationStatus: sp.illustrationStatus,
-        prevalence,
-        prevalenceCurated,
-        descriptionEn: sp.descriptionEn,
-        descriptionJa: sp.descriptionJa,
-        descriptionZhTw: sp.descriptionZhTw,
-        spottingTipsEn: sp.spottingTipsEn,
-        spottingTipsJa: sp.spottingTipsJa,
-        spottingTipsZhTw: sp.spottingTipsZhTw,
-        illustrationPerch: sp.illustrationPerch,
-        illustrationFlight: sp.illustrationFlight,
-        perchUrl: sp.illustrationPerch
-          ? ((await ctx.storage.getUrl(sp.illustrationPerch)) ?? undefined)
-          : undefined,
-        flightUrl: sp.illustrationFlight
-          ? ((await ctx.storage.getUrl(sp.illustrationFlight)) ?? undefined)
-          : undefined,
-        dimsPerch: sp.dimsPerch,
-        dimsFlight: sp.dimsFlight,
-        anatomyRef: sp.anatomyRef,
-        anatomyRefFlight: sp.anatomyRefFlight,
-        anatomyPerchUrl: sp.anatomyRef
-          ? ((await ctx.storage.getUrl(sp.anatomyRef)) ?? undefined)
-          : undefined,
-        anatomyFlightUrl: sp.anatomyRefFlight
-          ? ((await ctx.storage.getUrl(sp.anatomyRefFlight)) ?? undefined)
-          : undefined,
-      });
+    >();
+    for (const row of allPrevalence) {
+      let entry = prevalenceBySpecies.get(row.speciesId);
+      if (!entry) {
+        entry = {
+          values: { winter: 0, spring: 0, summer: 0, autumn: 0 },
+          curated: {
+            winter: false,
+            spring: false,
+            summer: false,
+            autumn: false,
+          },
+        };
+        prevalenceBySpecies.set(row.speciesId, entry);
+      }
+      entry.values[row.season] = row.value;
+      entry.curated[row.season] = row.curated;
     }
+
+    const out = await Promise.all(
+      all.map(async (sp) => {
+        const entry = prevalenceBySpecies.get(sp._id);
+        const [perchUrl, flightUrl, anatomyPerchUrl, anatomyFlightUrl] =
+          await Promise.all([
+            sp.illustrationPerch
+              ? ctx.storage.getUrl(sp.illustrationPerch)
+              : null,
+            sp.illustrationFlight
+              ? ctx.storage.getUrl(sp.illustrationFlight)
+              : null,
+            sp.anatomyRef ? ctx.storage.getUrl(sp.anatomyRef) : null,
+            sp.anatomyRefFlight
+              ? ctx.storage.getUrl(sp.anatomyRefFlight)
+              : null,
+          ]);
+
+        return {
+          _id: sp._id,
+          slug: sp.slug,
+          sciName: sp.sciName,
+          comNameEn: sp.comNameEn,
+          comNameJa: sp.comNameJa,
+          comNameZhTw: sp.comNameZhTw,
+          listed: sp.listed,
+          curatedFields: sp.curatedFields,
+          illustrationStatus: sp.illustrationStatus,
+          prevalence: entry?.values ?? {
+            winter: 0,
+            spring: 0,
+            summer: 0,
+            autumn: 0,
+          },
+          prevalenceCurated: entry?.curated ?? {
+            winter: false,
+            spring: false,
+            summer: false,
+            autumn: false,
+          },
+          descriptionEn: sp.descriptionEn,
+          descriptionJa: sp.descriptionJa,
+          descriptionZhTw: sp.descriptionZhTw,
+          spottingTipsEn: sp.spottingTipsEn,
+          spottingTipsJa: sp.spottingTipsJa,
+          spottingTipsZhTw: sp.spottingTipsZhTw,
+          illustrationPerch: sp.illustrationPerch,
+          illustrationFlight: sp.illustrationFlight,
+          perchUrl: perchUrl ?? undefined,
+          flightUrl: flightUrl ?? undefined,
+          dimsPerch: sp.dimsPerch,
+          dimsFlight: sp.dimsFlight,
+          anatomyRef: sp.anatomyRef,
+          anatomyRefFlight: sp.anatomyRefFlight,
+          anatomyPerchUrl: anatomyPerchUrl ?? undefined,
+          anatomyFlightUrl: anatomyFlightUrl ?? undefined,
+        };
+      }),
+    );
 
     out.sort((a, b) => a.comNameEn.localeCompare(b.comNameEn));
     return out;
@@ -297,22 +318,7 @@ export const updatePrevalence = mutation({
     const sp = await ctx.db.get(args.speciesId);
     if (!sp) throw new Error("Species not found");
 
-    const existingPrevalence = {
-      winter: 0,
-      spring: 0,
-      summer: 0,
-      autumn: 0,
-    };
-    for (const season of SEASONS) {
-      const row = await ctx.db
-        .query("prevalence")
-        .withIndex("by_species_and_season", (q) =>
-          q.eq("speciesId", args.speciesId).eq("season", season),
-        )
-        .unique();
-      if (row) existingPrevalence[season] = row.value;
-    }
-
+    const existingPrevalence = await loadSpeciesPrevalence(ctx, args.speciesId);
     const upserts = planAdminPrevalenceEdit({
       existing: existingPrevalence,
       patch: {
@@ -326,6 +332,92 @@ export const updatePrevalence = mutation({
     for (const row of upserts) {
       await writeCuratedPrevalence(ctx, args.speciesId, row.season, row.value);
     }
+    return null;
+  },
+});
+
+/** Atomic edit of names, copy, and Prevalence in one mutation and one cache invalidation. */
+export const updateSpecies = mutation({
+  args: {
+    speciesId: v.id("species"),
+    comNameEn: v.optional(v.string()),
+    comNameJa: v.optional(v.string()),
+    comNameZhTw: v.optional(v.string()),
+    descriptionEn: v.optional(v.string()),
+    descriptionJa: v.optional(v.string()),
+    descriptionZhTw: v.optional(v.string()),
+    spottingTipsEn: v.optional(v.string()),
+    spottingTipsJa: v.optional(v.string()),
+    spottingTipsZhTw: v.optional(v.string()),
+    prevalence: v.optional(
+      v.object({
+        winter: v.optional(v.number()),
+        spring: v.optional(v.number()),
+        summer: v.optional(v.number()),
+        autumn: v.optional(v.number()),
+      }),
+    ),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx);
+
+    const sp = await ctx.db.get(args.speciesId);
+    if (!sp) throw new Error("Species not found");
+
+    const { speciesPatch: namePatch } = planAdminNameEdit({
+      existing: {
+        comNameEn: sp.comNameEn,
+        comNameJa: sp.comNameJa,
+        comNameZhTw: sp.comNameZhTw,
+        curatedFields: sp.curatedFields,
+      },
+      patch: {
+        comNameEn: args.comNameEn,
+        comNameJa: args.comNameJa,
+        comNameZhTw: args.comNameZhTw,
+      },
+    });
+
+    const { speciesPatch: copyPatch } = planAdminCopyEdit({
+      existing: {
+        curatedFields: namePatch.curatedFields ?? sp.curatedFields,
+        descriptionEn: sp.descriptionEn,
+        descriptionJa: sp.descriptionJa,
+        descriptionZhTw: sp.descriptionZhTw,
+        spottingTipsEn: sp.spottingTipsEn,
+        spottingTipsJa: sp.spottingTipsJa,
+        spottingTipsZhTw: sp.spottingTipsZhTw,
+      },
+      patch: {
+        descriptionEn: args.descriptionEn,
+        descriptionJa: args.descriptionJa,
+        descriptionZhTw: args.descriptionZhTw,
+        spottingTipsEn: args.spottingTipsEn,
+        spottingTipsJa: args.spottingTipsJa,
+        spottingTipsZhTw: args.spottingTipsZhTw,
+      },
+    });
+
+    const mergedPatch = { ...namePatch, ...copyPatch };
+    if (Object.keys(mergedPatch).length > 0) {
+      await ctx.db.patch(args.speciesId, mergedPatch);
+    }
+
+    if (args.prevalence) {
+      const existingPrevalence = await loadSpeciesPrevalence(
+        ctx,
+        args.speciesId,
+      );
+      const upserts = planAdminPrevalenceEdit({
+        existing: existingPrevalence,
+        patch: args.prevalence,
+      });
+      for (const row of upserts) {
+        await writeCuratedPrevalence(ctx, args.speciesId, row.season, row.value);
+      }
+    }
+
     return null;
   },
 });
@@ -495,6 +587,28 @@ async function deferIncompleteIllustrationsInternal(
     slugs.push(sp.slug);
   }
   return { deferred: slugs.length, slugs };
+}
+
+async function loadSpeciesPrevalence(
+  ctx: MutationCtx,
+  speciesId: Id<"species">,
+): Promise<Record<Season, number>> {
+  const existingPrevalence: Record<Season, number> = {
+    winter: 0,
+    spring: 0,
+    summer: 0,
+    autumn: 0,
+  };
+  for (const season of SEASONS) {
+    const row = await ctx.db
+      .query("prevalence")
+      .withIndex("by_species_and_season", (q) =>
+        q.eq("speciesId", speciesId).eq("season", season),
+      )
+      .unique();
+    if (row) existingPrevalence[season] = row.value;
+  }
+  return existingPrevalence;
 }
 
 async function writeCuratedPrevalence(

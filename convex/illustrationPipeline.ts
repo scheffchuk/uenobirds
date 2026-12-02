@@ -101,27 +101,33 @@ export const listPendingReview = query({
       )
       .collect();
 
-    const out = [];
-    for (const sp of pending) {
-      out.push({
-        _id: sp._id,
-        slug: sp.slug,
-        sciName: sp.sciName,
-        comNameEn: sp.comNameEn,
-        perchUrl: sp.illustrationPerch
-          ? ((await ctx.storage.getUrl(sp.illustrationPerch)) ?? undefined)
-          : undefined,
-        flightUrl: sp.illustrationFlight
-          ? ((await ctx.storage.getUrl(sp.illustrationFlight)) ?? undefined)
-          : undefined,
-        anatomyUrl: sp.anatomyRef
-          ? ((await ctx.storage.getUrl(sp.anatomyRef)) ?? undefined)
-          : undefined,
-        anatomyFlightUrl: sp.anatomyRefFlight
-          ? ((await ctx.storage.getUrl(sp.anatomyRefFlight)) ?? undefined)
-          : undefined,
-      });
-    }
+    const out = await Promise.all(
+      pending.map(async (sp) => {
+        const [perchUrl, flightUrl, anatomyUrl, anatomyFlightUrl] =
+          await Promise.all([
+            sp.illustrationPerch
+              ? ctx.storage.getUrl(sp.illustrationPerch)
+              : null,
+            sp.illustrationFlight
+              ? ctx.storage.getUrl(sp.illustrationFlight)
+              : null,
+            sp.anatomyRef ? ctx.storage.getUrl(sp.anatomyRef) : null,
+            sp.anatomyRefFlight
+              ? ctx.storage.getUrl(sp.anatomyRefFlight)
+              : null,
+          ]);
+        return {
+          _id: sp._id,
+          slug: sp.slug,
+          sciName: sp.sciName,
+          comNameEn: sp.comNameEn,
+          perchUrl: perchUrl ?? undefined,
+          flightUrl: flightUrl ?? undefined,
+          anatomyUrl: anatomyUrl ?? undefined,
+          anatomyFlightUrl: anatomyFlightUrl ?? undefined,
+        };
+      }),
+    );
     out.sort((a, b) => a.comNameEn.localeCompare(b.comNameEn));
     return out;
   },
@@ -361,6 +367,25 @@ export const getPipelineStorageUrl = mutation({
   },
 });
 
+async function patchAnatomyRef(
+  ctx: MutationCtx,
+  sp: {
+    _id: import("./_generated/dataModel").Id<"species">;
+    anatomyRef?: import("./_generated/dataModel").Id<"_storage">;
+    anatomyRefFlight?: import("./_generated/dataModel").Id<"_storage">;
+  },
+  pose: IllustrationPose | undefined,
+  storageId: import("./_generated/dataModel").Id<"_storage">,
+): Promise<void> {
+  if (pose === "flight") {
+    await deleteReplacedStorage(ctx, sp.anatomyRefFlight, storageId);
+    await ctx.db.patch(sp._id, { anatomyRefFlight: storageId });
+  } else {
+    await deleteReplacedStorage(ctx, sp.anatomyRef, storageId);
+    await ctx.db.patch(sp._id, { anatomyRef: storageId });
+  }
+}
+
 export const attachAnatomyRef = mutation({
   args: {
     speciesId: v.id("species"),
@@ -372,13 +397,7 @@ export const attachAnatomyRef = mutation({
     await requireAdmin(ctx);
     const sp = await ctx.db.get(args.speciesId);
     if (!sp) throw new Error("Species not found");
-    if (args.pose === "flight") {
-      await deleteReplacedStorage(ctx, sp.anatomyRefFlight, args.storageId);
-      await ctx.db.patch(args.speciesId, { anatomyRefFlight: args.storageId });
-    } else {
-      await deleteReplacedStorage(ctx, sp.anatomyRef, args.storageId);
-      await ctx.db.patch(args.speciesId, { anatomyRef: args.storageId });
-    }
+    await patchAnatomyRef(ctx, sp, args.pose, args.storageId);
     return null;
   },
 });
@@ -441,25 +460,6 @@ async function upsertStylePrintInternal(
     storageId: args.storageId,
   });
 }
-
-export const getSpeciesForVerify = internalQuery({
-  args: { slug: v.string() },
-  returns: v.union(
-    v.object({
-      sciName: v.string(),
-      comNameEn: v.string(),
-    }),
-    v.null(),
-  ),
-  handler: async (ctx, args) => {
-    const sp = await ctx.db
-      .query("species")
-      .withIndex("by_slug", (q) => q.eq("slug", args.slug))
-      .unique();
-    if (!sp) return null;
-    return { sciName: sp.sciName, comNameEn: sp.comNameEn };
-  },
-});
 
 /** Reject pair and clear art so the next generate pass can re-submit.
  * Pass `pose` to clear/regenerate only that cutout; omit to clear both.
@@ -611,13 +611,7 @@ export const setAnatomyRefInternal = internalMutation({
       .withIndex("by_slug", (q) => q.eq("slug", args.slug))
       .unique();
     if (!sp) throw new Error(`Species not found: ${args.slug}`);
-    if (args.pose === "flight") {
-      await deleteReplacedStorage(ctx, sp.anatomyRefFlight, args.storageId);
-      await ctx.db.patch(sp._id, { anatomyRefFlight: args.storageId });
-    } else {
-      await deleteReplacedStorage(ctx, sp.anatomyRef, args.storageId);
-      await ctx.db.patch(sp._id, { anatomyRef: args.storageId });
-    }
+    await patchAnatomyRef(ctx, sp, args.pose, args.storageId);
     return null;
   },
 });
