@@ -1,15 +1,25 @@
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-import { generateSpeciesCopy, type GenerateCopyInput } from "../src/lib/histogram/generate-copy";
+import type { SpeciesHabitat } from "../convex/lib/habitat";
+import {
+  generateSpeciesCopy,
+  type GenerateCopyInput,
+} from "../src/lib/histogram/generate-copy";
 import { selectSpeciesForCopy } from "../src/lib/histogram/select-for-copy";
 import type { SpeciesCopy } from "../src/lib/histogram/copy-plan";
 
 const root = resolve(import.meta.dirname, "..");
 
-function parseArgs(argv: string[]): { limit?: number; slug?: string; dryRun: boolean } {
+function parseArgs(argv: string[]): {
+  limit?: number;
+  slug?: string;
+  habitat?: SpeciesHabitat;
+  dryRun: boolean;
+} {
   let limit: number | undefined;
   let slug: string | undefined;
+  let habitat: SpeciesHabitat | undefined;
   let dryRun = false;
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -43,35 +53,91 @@ function parseArgs(argv: string[]): { limit?: number; slug?: string; dryRun: boo
     }
     if (arg?.startsWith("--slug=")) {
       slug = arg.slice("--slug=".length);
+      continue;
+    }
+    if (arg === "--habitat") {
+      const raw = argv[i + 1];
+      if (raw !== "wild" && raw !== "zoo") {
+        throw new Error(`Invalid --habitat: ${raw ?? ""}`);
+      }
+      habitat = raw;
+      i += 1;
+      continue;
+    }
+    if (arg?.startsWith("--habitat=")) {
+      const raw = arg.slice("--habitat=".length);
+      if (raw !== "wild" && raw !== "zoo") {
+        throw new Error(`Invalid --habitat: ${arg}`);
+      }
+      habitat = raw;
     }
   }
 
-  return { limit, slug, dryRun };
+  return { limit, slug, habitat, dryRun };
+}
+
+type CopyCatalogEntry = GenerateCopyInput & { slug: string; habitat: SpeciesHabitat };
+
+function loadCatalog(habitatFilter?: SpeciesHabitat): CopyCatalogEntry[] {
+  const entries: CopyCatalogEntry[] = [];
+  const seenSlugs = new Set<string>();
+
+  const guidePath = resolve(root, "data/guide-species.json");
+  if (existsSync(guidePath)) {
+    const wild = JSON.parse(readFileSync(guidePath, "utf8")) as Array<
+      GenerateCopyInput & { slug: string }
+    >;
+    for (const sp of wild) {
+      seenSlugs.add(sp.slug);
+      if (!habitatFilter || habitatFilter === "wild") {
+        entries.push({ ...sp, habitat: "wild" });
+      }
+    }
+  }
+
+  const zooPath = resolve(root, "data/zoo-species.json");
+  if (existsSync(zooPath)) {
+    const zoo = JSON.parse(readFileSync(zooPath, "utf8")) as Array<
+      GenerateCopyInput & { slug: string }
+    >;
+    for (const sp of zoo) {
+      // Wild takes precedence on overlap species.
+      if (seenSlugs.has(sp.slug)) continue;
+      seenSlugs.add(sp.slug);
+      if (!habitatFilter || habitatFilter === "zoo") {
+        entries.push({ ...sp, habitat: "zoo" });
+      }
+    }
+  }
+
+  return entries;
 }
 
 async function main() {
-  const { limit, slug, dryRun } = parseArgs(process.argv.slice(2));
+  const { limit, slug, habitat, dryRun } = parseArgs(process.argv.slice(2));
 
-  if (!process.env.NEXT_PUBLIC_CONVEX_URL && !process.env.CONVEX_DEPLOYMENT && !dryRun) {
+  if (
+    !process.env.NEXT_PUBLIC_CONVEX_URL &&
+    !process.env.CONVEX_DEPLOYMENT &&
+    !dryRun
+  ) {
     console.error(
       "CONVEX_DEPLOYMENT or NEXT_PUBLIC_CONVEX_URL is required (runs via Convex AI Gateway). Add it to .env.local.",
     );
     process.exit(1);
   }
 
-  const guidePath = resolve(root, "data/guide-species.json");
-  const guide = JSON.parse(readFileSync(guidePath, "utf8")) as Array<
-    GenerateCopyInput & { slug: string }
-  >;
-  const selected = selectSpeciesForCopy(guide, { limit, slug });
+  const catalog = loadCatalog(habitat);
+  const selected = selectSpeciesForCopy(catalog, { limit, slug });
 
   if (selected.length === 0) {
-    console.error("No species selected. Check --slug / guide-species.json.");
+    console.error("No species selected. Check --slug / --habitat / data/*.json.");
     process.exit(1);
   }
 
   console.log(
     `Copy generation: ${selected.length} species` +
+      (habitat ? ` (habitat ${habitat})` : "") +
       (limit ? ` (limit ${limit})` : "") +
       (slug ? ` (slug ${slug})` : "") +
       (dryRun ? " [dry-run]" : ""),
@@ -79,7 +145,7 @@ async function main() {
 
   if (dryRun) {
     for (const s of selected) {
-      console.log(`- ${s.slug} (${s.comNameEn})`);
+      console.log(`- ${s.slug} (${s.comNameEn}) [${s.habitat}]`);
     }
     return;
   }
