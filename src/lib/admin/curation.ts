@@ -1,6 +1,7 @@
 export {
   planAdminCopyEdit,
   planAdminCreateSpecies,
+  planAdminMetadataEdit,
   planAdminNameEdit,
   planAdminPrevalenceEdit,
   planAdminSetListed,
@@ -8,6 +9,8 @@ export {
   type AdminCopyEditPlan,
   type AdminCreateInput,
   type AdminCreatePlan,
+  type AdminMetadataEditInput,
+  type AdminMetadataEditPlan,
   type AdminNameEditInput,
   type AdminNameEditPlan,
   type NameField,

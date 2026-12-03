@@ -6,6 +6,7 @@ import {
   speciesEbirdValidator,
   speciesWikipediaValidator,
 } from "./lib/audio";
+import { storedHabitatFieldsValidator } from "./lib/habitat";
 import { maskValidator } from "./lib/maskValidator";
 
 export default defineSchema({
@@ -50,6 +51,8 @@ export default defineSchema({
     ebird: v.optional(speciesEbirdValidator),
     /** Generated EN / JA / ZH-TW Wikipedia destinations. */
     wikipedia: v.optional(speciesWikipediaValidator),
+    /** Wild vs. Ueno Zoo habitat, optional exhibit metadata, and flightless flag. */
+    ...storedHabitatFieldsValidator.fields,
     slug: v.string(),
     listed: v.boolean(),
     curatedFields: v.array(v.string()),

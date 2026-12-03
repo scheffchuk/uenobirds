@@ -15,9 +15,12 @@ export type AudioCredit = {
 /** Project stored manifest entries into the attribution fields shown to visitors. */
 export function audioCreditsForManifest(
   manifest: AudioManifest,
+  listedSlugs?: Iterable<string>,
 ): AudioCredit[] {
+  const allowed = listedSlugs ? new Set(listedSlugs) : null;
   return manifest.species.flatMap((entry) => {
     if (entry.audio.status !== "available") return [];
+    if (allowed && !allowed.has(entry.slug)) return [];
 
     return [
       {

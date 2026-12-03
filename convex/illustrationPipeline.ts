@@ -7,6 +7,7 @@ import {
 import { mutation, internalMutation } from "./functions";
 import { requireAdmin } from "./lib/auth";
 import {
+  hasRequiredCutouts,
   planClearForGeneration,
   planFailIllustrationPose,
   planStageIllustrationPose,
@@ -69,16 +70,17 @@ export const illustrationStatusSummary = query({
       missingFlightAnatomy: 0,
     };
     for (const sp of all) {
-      if (!sp.listed) continue;
       summary[sp.illustrationStatus] += 1;
       if (!sp.anatomyRef) summary.missingAnatomy += 1;
-      if (!sp.anatomyRefFlight) summary.missingFlightAnatomy += 1;
+      if (!sp.flightless && !sp.anatomyRefFlight) {
+        summary.missingFlightAnatomy += 1;
+      }
     }
     return summary;
   },
 });
 
-/** Species awaiting pair review (with anatomy URL when present). */
+/** Species awaiting illustration review (with anatomy URLs when present). */
 export const listPendingReview = query({
   args: {},
   returns: v.array(
@@ -87,6 +89,8 @@ export const listPendingReview = query({
       slug: v.string(),
       sciName: v.string(),
       comNameEn: v.string(),
+      listed: v.boolean(),
+      flightless: v.boolean(),
       perchUrl: v.optional(v.string()),
       flightUrl: v.optional(v.string()),
       anatomyUrl: v.optional(v.string()),
@@ -104,16 +108,17 @@ export const listPendingReview = query({
 
     const out = await Promise.all(
       pending.map(async (sp) => {
+        const flightless = Boolean(sp.flightless);
         const [perchUrl, flightUrl, anatomyUrl, anatomyFlightUrl] =
           await Promise.all([
             sp.illustrationPerch
               ? ctx.storage.getUrl(sp.illustrationPerch)
               : null,
-            sp.illustrationFlight
+            !flightless && sp.illustrationFlight
               ? ctx.storage.getUrl(sp.illustrationFlight)
               : null,
             sp.anatomyRef ? ctx.storage.getUrl(sp.anatomyRef) : null,
-            sp.anatomyRefFlight
+            !flightless && sp.anatomyRefFlight
               ? ctx.storage.getUrl(sp.anatomyRefFlight)
               : null,
           ]);
@@ -122,6 +127,8 @@ export const listPendingReview = query({
           slug: sp.slug,
           sciName: sp.sciName,
           comNameEn: sp.comNameEn,
+          listed: sp.listed,
+          flightless,
           perchUrl: perchUrl ?? undefined,
           flightUrl: flightUrl ?? undefined,
           anatomyUrl: anatomyUrl ?? undefined,
@@ -168,10 +175,15 @@ export const prepareIllustrationGenerate = mutation({
     const candidates = all.map((sp) => ({
       slug: sp.slug,
       listed: sp.listed,
+      flightless: Boolean(sp.flightless),
       illustrationStatus: sp.illustrationStatus,
       hasAnatomyRef: Boolean(sp.anatomyRef),
       hasFlightAnatomyRef: Boolean(sp.anatomyRefFlight),
-      hasCutoutPair: Boolean(sp.illustrationPerch && sp.illustrationFlight),
+      hasCutoutPair: hasRequiredCutouts({
+        illustrationPerch: sp.illustrationPerch,
+        illustrationFlight: sp.illustrationFlight,
+        flightless: sp.flightless,
+      }),
       _id: sp._id,
       sciName: sp.sciName,
       comNameEn: sp.comNameEn,
@@ -228,8 +240,11 @@ export const prepareIllustrationGenerate = mutation({
 
     for (const c of selected) {
       const sp = candidates.find((x) => x.slug === c.slug);
-      // Both pose anatomies required — no flight→perch fallback.
-      if (!sp?.anatomyRef || !sp.anatomyRefFlight) {
+      // Flightless species only need perch anatomy; flying species require both.
+      const hasAnat = sp?.flightless
+        ? Boolean(sp.anatomyRef)
+        : Boolean(sp?.anatomyRef && sp.anatomyRefFlight);
+      if (!sp || !hasAnat) {
         skipped.push(c.slug);
         continue;
       }
@@ -240,6 +255,7 @@ export const prepareIllustrationGenerate = mutation({
         {
           illustrationPerch: sp.illustrationPerch,
           illustrationFlight: sp.illustrationFlight,
+          flightless: sp.flightless,
         },
         args.poses,
       );
@@ -300,6 +316,7 @@ export const stageIllustrationPose = mutation({
       mask: args.mask,
       dims: args.dims,
       currentStatus: sp.illustrationStatus,
+      flightless: sp.flightless,
       existing: {
         illustrationPerch: sp.illustrationPerch,
         illustrationFlight: sp.illustrationFlight,
@@ -379,6 +396,7 @@ async function patchAnatomyRef(
   ctx: MutationCtx,
   sp: {
     _id: import("./_generated/dataModel").Id<"species">;
+    flightless?: boolean;
     anatomyRef?: import("./_generated/dataModel").Id<"_storage">;
     anatomyRefFlight?: import("./_generated/dataModel").Id<"_storage">;
   },
@@ -386,11 +404,15 @@ async function patchAnatomyRef(
   storageId: import("./_generated/dataModel").Id<"_storage">,
 ): Promise<void> {
   if (pose === "flight") {
+    if (sp.flightless) {
+      await ctx.storage.delete(storageId);
+      return;
+    }
     await deleteReplacedStorage(ctx, sp.anatomyRefFlight, storageId);
-    await ctx.db.patch(sp._id, { anatomyRefFlight: storageId });
+    await ctx.db.patch("species", sp._id, { anatomyRefFlight: storageId });
   } else {
     await deleteReplacedStorage(ctx, sp.anatomyRef, storageId);
-    await ctx.db.patch(sp._id, { anatomyRef: storageId });
+    await ctx.db.patch("species", sp._id, { anatomyRef: storageId });
   }
 }
 
@@ -485,10 +507,11 @@ export const rejectAndRegenerate = mutation({
     await requireAdmin(ctx);
     const sp = await ctx.db.get(args.speciesId);
     if (!sp) throw new Error("Species not found");
-    const poses: IllustrationPose[] = args.pose
-      ? [args.pose]
+    const effectivePose = sp.flightless ? "perch" : args.pose;
+    const poses: IllustrationPose[] = effectivePose
+      ? [effectivePose]
       : ["perch", "flight"];
-    await ctx.db.patch(args.speciesId, planClearForGeneration(args.pose));
+    await ctx.db.patch(args.speciesId, planClearForGeneration(effectivePose));
     return { slug: sp.slug, poses };
   },
 });
@@ -521,8 +544,12 @@ async function resetApprovedWithoutCutoutsInternal(
   const all = await ctx.db.query("species").collect();
   let reset = 0;
   for (const sp of all) {
-    const hasPair = Boolean(sp.illustrationPerch && sp.illustrationFlight);
-    if (hasPair) continue;
+    const hasCutouts = hasRequiredCutouts({
+      illustrationPerch: sp.illustrationPerch,
+      illustrationFlight: sp.illustrationFlight,
+      flightless: sp.flightless,
+    });
+    if (hasCutouts) continue;
     if (
       sp.illustrationStatus !== "approved" &&
       sp.illustrationStatus !== "pendingReview"
@@ -570,7 +597,6 @@ export const listAnatomyRefsInternal = internalQuery({
     const all = await ctx.db.query("species").collect();
     const out = [];
     for (const sp of all) {
-      if (!sp.listed) continue;
       if (sp.anatomyRef) {
         out.push({
           slug: sp.slug,
@@ -580,7 +606,7 @@ export const listAnatomyRefsInternal = internalQuery({
           storageId: sp.anatomyRef,
         });
       }
-      if (sp.anatomyRefFlight) {
+      if (!sp.flightless && sp.anatomyRefFlight) {
         out.push({
           slug: sp.slug,
           sciName: sp.sciName,

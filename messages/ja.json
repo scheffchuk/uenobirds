@@ -1,7 +1,7 @@
 {
   "Meta": {
     "title": "上野の鳥たち",
-    "description": "上野公園と不忍池で出会える野鳥の季節ガイド。"
+    "description": "上野公園・不忍池の野鳥と上野動物園で出会える鳥たちの図鑑。"
   },
   "Nav": {
     "atlas": "図鑑",
@@ -17,8 +17,11 @@
       "autumn": "秋に出会える鳥たち",
       "all": "一年を通して出会える鳥たち"
     },
+    "subtitleZoo": "上野動物園で一年中出会える鳥たち",
     "emptyTitle": "この季節に見られる鳥はまだ登録されていません",
     "emptyDescription": "ほかの季節を選ぶか、「通年」からすべての鳥を見てみてください。",
+    "emptyZooTitle": "上野動物園の鳥はまだ公開されていません",
+    "emptyZooDescription": "上野動物園の鳥たちは順次追加・公開予定です。",
     "playAudio": "鳴き声を再生",
     "pauseAudio": "鳴き声を一時停止",
     "loadingAudio": "鳴き声を読み込み中",
@@ -26,12 +29,14 @@
     "audioUnavailable": "鳴き声の録音なし",
     "wikipedia": "Wikipedia",
     "ebird": "eBird",
+    "uenoZoo": "上野動物園",
     "opensNewTab": "新しいタブで開きます",
     "results": "{count} 種",
     "sortLabel": "並び替え",
     "sortPrevalence": "見かけやすさ順",
     "sortAlpha": "名前順",
-    "sortPeak": "通年ピーク順"
+    "sortPeak": "通年ピーク順",
+    "sortZooArea": "園内エリア順"
   },
   "AtlasDetail": {
     "about": "どんな鳥？",
@@ -39,6 +44,11 @@
     "prevalence": "季節ごとの見かけやすさ",
     "viewOnWikipedia": "Wikipedia で見る",
     "viewOnEbird": "eBird で見る",
+    "viewOnUenoZoo": "東京ズーネットで見る",
+    "zooResidency": "展示エリア",
+    "zooYearRound": "通年",
+    "zooGardenEast": "東園",
+    "zooGardenWest": "西園",
     "perched": "止まり姿",
     "flight": "飛ぶ姿",
     "illustrations": "イラスト",
@@ -52,6 +62,12 @@
     "dragToClose": "下にスワイプまたはタップして閉じる",
     "quickViewLabel": "鳥のポストカード",
     "notFound": "お探しの鳥が見つかりません"
+  },
+  "Place": {
+    "all": "すべて",
+    "wild": "野鳥",
+    "zoo": "上野動物園",
+    "ariaLabel": "場所"
   },
   "Season": {
     "winter": "冬",
@@ -81,15 +97,15 @@
   },
   "About": {
     "title": "このサイトについて",
-    "place": "上野公園 · 不忍池",
+    "place": "上野公園 · 不忍池 · 上野動物園",
     "sections": {
       "about": {
         "title": "このサイトを作ったきっかけ",
-        "body": "上野公園をよく散歩していて、そのたびにいろいろな鳥に出会います。「あの可愛らしい鳥はなんて名前なんだろう」とずっと気になっていたので、この図鑑を作りました。全体の構成やデザインの着想は AvianVisitors（theodore.net）から得ています。"
+        "body": "上野公園や上野動物園をよく散歩していて、そのたびにいろいろな鳥に出会います。「あの可愛らしい鳥はなんて名前なんだろう」とずっと気になっていたので、この図鑑を作りました。全体の構成やデザインの着想は AvianVisitors（theodore.net）から得ています。"
       },
       "data": {
         "title": "観察データについて",
-        "body": "載せている鳥の種類や季節ごとの見かけやすさは、eBird に寄せられた観察記録をもとにまとめています。図鑑の各ページからは eBird の公式ページにも移動できます。"
+        "body": "上野公園と不忍池の野鳥リストや季節ごとの見かけやすさは、eBird に寄せられた観察記録をもとにまとめています。上野動物園で展示されている鳥たちは、東京ズーネットの公式情報をもとに整理して通年で掲載しています。"
       },
       "art": {
         "title": "イラストについて",

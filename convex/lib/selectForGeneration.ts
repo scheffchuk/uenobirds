@@ -5,11 +5,12 @@ export type IllustrationStatus = Doc<"species">["illustrationStatus"];
 export type GenerationCandidate = {
   slug: string;
   listed: boolean;
+  flightless?: boolean;
   illustrationStatus: IllustrationStatus;
   hasAnatomyRef: boolean;
-  /** Flight-pose anatomy photo required for generate. */
+  /** Flight-pose anatomy photo required for flying species. */
   hasFlightAnatomyRef: boolean;
-  /** True when both perch + flight cutouts are stored. */
+  /** True when required cutouts (perch-only if flightless, else pair) are stored. */
   hasCutoutPair?: boolean;
 };
 
@@ -20,15 +21,17 @@ const NEEDS_ART = new Set<IllustrationStatus>([
   "generating",
 ]);
 
-function hasBothAnatomyRefs(c: GenerationCandidate): boolean {
+function hasRequiredAnatomyRefs(c: GenerationCandidate): boolean {
+  if (c.flightless) return c.hasAnatomyRef;
   return c.hasAnatomyRef && c.hasFlightAnatomyRef;
 }
 
 /**
- * Listed species missing approved art, with both perch + flight anatomy refs.
+ * Guide species (listed first, then unlisted) missing approved art, with required anatomy refs.
+ * Flightless species only require perch anatomy; flying species require both perch + flight.
  * Default limit 20 for the validation slice.
  *
- * "approved" without a cutout pair is treated as needing generation
+ * "approved" without required cutouts is treated as needing generation
  * (status was stamped wrongly / placeholders).
  */
 export function selectSpeciesForGeneration(
@@ -39,8 +42,7 @@ export function selectSpeciesForGeneration(
   const limit = opts.limit ?? 20;
 
   const selected = candidates.filter((c) => {
-    if (!c.listed) return false;
-    if (!hasBothAnatomyRefs(c)) return false;
+    if (!hasRequiredAnatomyRefs(c)) return false;
     if (slugFilter && !slugFilter.has(c.slug)) return false;
 
     const trulyApproved =
@@ -61,6 +63,9 @@ export function selectSpeciesForGeneration(
     return false;
   });
 
+  // Prioritize Listed species ahead of Unlisted ones while preserving order within each group.
+  selected.sort((a, b) => Number(b.listed) - Number(a.listed));
+
   return selected.slice(0, limit);
 }
 
@@ -68,8 +73,9 @@ export function selectSpeciesForGeneration(
 export function explainEmptyGenerationSelection(
   candidates: GenerationCandidate[],
 ): string {
-  const listed = candidates.filter((c) => c.listed);
-  const withAnatomy = listed.filter((c) => hasBothAnatomyRefs(c));
+  const listedCount = candidates.filter((c) => c.listed).length;
+  const unlistedCount = candidates.length - listedCount;
+  const withAnatomy = candidates.filter((c) => hasRequiredAnatomyRefs(c));
   const withCutouts = withAnatomy.filter((c) => c.hasCutoutPair === true);
   const queuedOrFailed = withAnatomy.filter(
     (c) =>
@@ -85,15 +91,15 @@ export function explainEmptyGenerationSelection(
     (c) => c.illustrationStatus === "approved",
   );
   const approvedNoArt = approved.filter((c) => c.hasCutoutPair !== true);
-  const missingPerchAnatomy = listed.filter((c) => !c.hasAnatomyRef).length;
-  const missingFlightAnatomy = listed.filter(
-    (c) => c.hasAnatomyRef && !c.hasFlightAnatomyRef,
+  const missingPerchAnatomy = candidates.filter((c) => !c.hasAnatomyRef).length;
+  const missingFlightAnatomy = candidates.filter(
+    (c) => !c.flightless && c.hasAnatomyRef && !c.hasFlightAnatomyRef,
   ).length;
 
   return [
     `No species selected.`,
-    `Listed ${listed.length}; with perch+flight anatomy ${withAnatomy.length}; missing perch anatomy ${missingPerchAnatomy}; missing flight anatomy ${missingFlightAnatomy};`,
-    `cutout pairs ${withCutouts.length}; queued/failed ${queuedOrFailed.length}; generating ${generating.length};`,
+    `Total ${candidates.length} (listed ${listedCount}, unlisted ${unlistedCount}); ready anatomy ${withAnatomy.length}; missing perch anatomy ${missingPerchAnatomy}; missing flight anatomy ${missingFlightAnatomy};`,
+    `cutouts ready ${withCutouts.length}; queued/failed ${queuedOrFailed.length}; generating ${generating.length};`,
     `pendingReview ${pending.length}; approved ${approved.length} (${approvedNoArt.length} without cutouts).`,
     approvedNoArt.length > 0
       ? `Approved-without-cutouts should be selectable — refresh and retry Generate.`

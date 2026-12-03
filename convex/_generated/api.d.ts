@@ -27,6 +27,7 @@ import type * as lib_convexGatewayImage from "../lib/convexGatewayImage.js";
 import type * as lib_copyPlan from "../lib/copyPlan.js";
 import type * as lib_curation from "../lib/curation.js";
 import type * as lib_deleteReplacedStorage from "../lib/deleteReplacedStorage.js";
+import type * as lib_habitat from "../lib/habitat.js";
 import type * as lib_illustration from "../lib/illustration.js";
 import type * as lib_illustrationCustomId from "../lib/illustrationCustomId.js";
 import type * as lib_illustrationPrompt from "../lib/illustrationPrompt.js";
@@ -37,6 +38,8 @@ import type * as lib_retireReplacedStorage from "../lib/retireReplacedStorage.js
 import type * as lib_seedPlan from "../lib/seedPlan.js";
 import type * as lib_selectForGeneration from "../lib/selectForGeneration.js";
 import type * as lib_slug from "../lib/slug.js";
+import type * as lib_speciesCopyPrompt from "../lib/speciesCopyPrompt.js";
+import type * as lib_zooSeedPlan from "../lib/zooSeedPlan.js";
 import type * as species from "../species.js";
 import type * as speciesCopy from "../speciesCopy.js";
 import type * as storageGc from "../storageGc.js";
@@ -67,6 +70,7 @@ declare const fullApi: ApiFromModules<{
   "lib/copyPlan": typeof lib_copyPlan;
   "lib/curation": typeof lib_curation;
   "lib/deleteReplacedStorage": typeof lib_deleteReplacedStorage;
+  "lib/habitat": typeof lib_habitat;
   "lib/illustration": typeof lib_illustration;
   "lib/illustrationCustomId": typeof lib_illustrationCustomId;
   "lib/illustrationPrompt": typeof lib_illustrationPrompt;
@@ -77,6 +81,8 @@ declare const fullApi: ApiFromModules<{
   "lib/seedPlan": typeof lib_seedPlan;
   "lib/selectForGeneration": typeof lib_selectForGeneration;
   "lib/slug": typeof lib_slug;
+  "lib/speciesCopyPrompt": typeof lib_speciesCopyPrompt;
+  "lib/zooSeedPlan": typeof lib_zooSeedPlan;
   species: typeof species;
   speciesCopy: typeof speciesCopy;
   storageGc: typeof storageGc;

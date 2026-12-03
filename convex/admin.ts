@@ -14,11 +14,20 @@ import {
 import {
   planAdminCopyEdit,
   planAdminCreateSpecies,
+  planAdminMetadataEdit,
   planAdminNameEdit,
   planAdminPrevalenceEdit,
   planAdminSetListed,
   type Season,
 } from "./lib/curation";
+import {
+  habitatValidator,
+  isFlightlessSpecies,
+  resolveHabitat,
+  storedHabitatFieldsValidator,
+  zooExhibitMetadataValidator,
+  zooGardenValidator,
+} from "./lib/habitat";
 import { SEASONS } from "./lib/seedPlan";
 
 const prevalenceValidator = v.object({
@@ -35,13 +44,15 @@ const prevalenceCuratedValidator = v.object({
   autumn: v.boolean(),
 });
 
-const adminSpeciesValidator = v.object({
+const adminSpeciesValidator = zooExhibitMetadataValidator.extend({
   _id: v.id("species"),
   slug: v.string(),
   sciName: v.string(),
   comNameEn: v.string(),
   comNameJa: v.string(),
   comNameZhTw: v.string(),
+  habitat: habitatValidator,
+  flightless: v.boolean(),
   listed: v.boolean(),
   curatedFields: v.array(v.string()),
   illustrationStatus: v.union(
@@ -149,6 +160,13 @@ export const listSpecies = query({
           comNameEn: sp.comNameEn,
           comNameJa: sp.comNameJa,
           comNameZhTw: sp.comNameZhTw,
+          habitat: resolveHabitat(sp.habitat),
+          zooGarden: sp.zooGarden,
+          zooAreaEn: sp.zooAreaEn,
+          zooAreaJa: sp.zooAreaJa,
+          zooAreaZhTw: sp.zooAreaZhTw,
+          zooUrl: sp.zooUrl,
+          flightless: isFlightlessSpecies(sp),
           listed: sp.listed,
           curatedFields: sp.curatedFields,
           illustrationStatus: sp.illustrationStatus,
@@ -195,6 +213,7 @@ export const createSpecies = mutation({
     comNameEn: v.string(),
     comNameJa: v.string(),
     comNameZhTw: v.string(),
+    ...storedHabitatFieldsValidator.fields,
     prevalence: prevalenceValidator,
   },
   returns: v.id("species"),
@@ -336,13 +355,17 @@ export const updatePrevalence = mutation({
   },
 });
 
-/** Atomic edit of names, copy, and Prevalence in one mutation and one cache invalidation. */
+/** Atomic edit of names, copy, habitat/zoo metadata, and Prevalence in one mutation and one cache invalidation. */
 export const updateSpecies = mutation({
   args: {
     speciesId: v.id("species"),
     comNameEn: v.optional(v.string()),
     comNameJa: v.optional(v.string()),
     comNameZhTw: v.optional(v.string()),
+    habitat: v.optional(habitatValidator),
+    zooGarden: v.optional(v.union(zooGardenValidator, v.null())),
+    ...zooExhibitMetadataValidator.omit("zooGarden").fields,
+    flightless: v.optional(v.boolean()),
     descriptionEn: v.optional(v.string()),
     descriptionJa: v.optional(v.string()),
     descriptionZhTw: v.optional(v.string()),
@@ -399,7 +422,32 @@ export const updateSpecies = mutation({
       },
     });
 
-    const mergedPatch = { ...namePatch, ...copyPatch };
+    const { speciesPatch: metaPatch } = planAdminMetadataEdit({
+      existing: {
+        habitat: sp.habitat,
+        zooGarden: sp.zooGarden,
+        zooAreaEn: sp.zooAreaEn,
+        zooAreaJa: sp.zooAreaJa,
+        zooAreaZhTw: sp.zooAreaZhTw,
+        zooUrl: sp.zooUrl,
+        flightless: sp.flightless,
+        curatedFields:
+          copyPatch.curatedFields ??
+          namePatch.curatedFields ??
+          sp.curatedFields,
+      },
+      patch: {
+        habitat: args.habitat,
+        zooGarden: args.zooGarden,
+        zooAreaEn: args.zooAreaEn,
+        zooAreaJa: args.zooAreaJa,
+        zooAreaZhTw: args.zooAreaZhTw,
+        zooUrl: args.zooUrl,
+        flightless: args.flightless,
+      },
+    });
+
+    const mergedPatch = { ...namePatch, ...copyPatch, ...metaPatch };
     if (Object.keys(mergedPatch).length > 0) {
       await ctx.db.patch(args.speciesId, mergedPatch);
     }
@@ -456,12 +504,12 @@ export const generateUploadUrl = mutation({
   },
 });
 
-/** Attach perched + flight cutouts (and optional mask/dims) as one pair. */
+/** Attach perched (+ flight for flying species) cutouts as one submission. */
 export const attachIllustrations = mutation({
   args: {
     speciesId: v.id("species"),
     illustrationPerch: v.id("_storage"),
-    illustrationFlight: v.id("_storage"),
+    illustrationFlight: v.optional(v.id("_storage")),
     maskPerch: v.optional(maskArg),
     maskFlight: v.optional(maskArg),
     dimsPerch: v.optional(v.array(v.number())),
@@ -481,16 +529,27 @@ export const attachIllustrations = mutation({
       maskFlight: args.maskFlight,
       dimsPerch: args.dimsPerch,
       dimsFlight: args.dimsFlight,
+      flightless: sp.flightless,
     });
 
-    await ctx.db.patch(args.speciesId, {
+    await ctx.db.patch("species", args.speciesId, {
       illustrationPerch: args.illustrationPerch,
-      illustrationFlight: args.illustrationFlight,
+      ...(sp.flightless
+        ? {
+            illustrationFlight: undefined,
+            maskFlight: undefined,
+            dimsFlight: undefined,
+          }
+        : args.illustrationFlight
+          ? {
+              illustrationFlight: args.illustrationFlight,
+              ...(patch.maskFlight ? { maskFlight: patch.maskFlight } : {}),
+              ...(patch.dimsFlight ? { dimsFlight: patch.dimsFlight } : {}),
+            }
+          : {}),
       illustrationStatus: patch.illustrationStatus,
       ...(patch.maskPerch ? { maskPerch: patch.maskPerch } : {}),
-      ...(patch.maskFlight ? { maskFlight: patch.maskFlight } : {}),
       ...(patch.dimsPerch ? { dimsPerch: patch.dimsPerch } : {}),
-      ...(patch.dimsFlight ? { dimsFlight: patch.dimsFlight } : {}),
     });
     return null;
   },
@@ -508,6 +567,7 @@ export const approveIllustrations = mutation({
     const patch = planApproveIllustrations({
       illustrationPerch: sp.illustrationPerch,
       illustrationFlight: sp.illustrationFlight,
+      flightless: sp.flightless,
     });
     await ctx.db.patch(args.speciesId, patch);
     return null;
@@ -581,6 +641,7 @@ async function deferIncompleteIllustrationsInternal(
       illustrationStatus: sp.illustrationStatus,
       illustrationPerch: sp.illustrationPerch,
       illustrationFlight: sp.illustrationFlight,
+      flightless: sp.flightless,
     });
     if (!patch) continue;
     await ctx.db.patch(sp._id, patch);

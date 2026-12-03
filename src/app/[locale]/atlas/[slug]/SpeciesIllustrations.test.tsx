@@ -57,8 +57,10 @@ function renderPlate() {
               labels={{
                 wikipedia: "Wikipedia",
                 ebird: "eBird",
+                uenoZoo: "Ueno Zoo",
                 viewOnWikipedia: "View on Wikipedia",
                 viewOnEbird: "View on eBird",
+                viewOnUenoZoo: "View on Tokyo Zoo Net",
                 opensNewTab: "opens in a new tab",
               }}
             />

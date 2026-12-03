@@ -6,11 +6,13 @@ import { useState } from "react";
 import { ChevronDownIcon, ChevronRightIcon, PlusIcon } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { AdminSpecies } from "../../../../convex/admin";
+import type { SpeciesHabitat, ZooGarden } from "../../../../convex/lib/habitat";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   filterAdminSpecies,
   type AdminSpeciesFilter,
@@ -21,6 +23,8 @@ import { SpeciesEditor } from "./SpeciesEditor";
 
 const FILTER_OPTIONS: Array<{ value: AdminSpeciesFilter; label: string }> = [
   { value: "all", label: "All" },
+  { value: "wild", label: "Wild" },
+  { value: "zoo", label: "Ueno Zoo" },
   { value: "pendingReview", label: "Pending review" },
   { value: "queued", label: "Queued" },
   { value: "generating", label: "Generating" },
@@ -116,7 +120,9 @@ export function SpeciesManager({
         <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
           {visible.map((sp) => {
             const isExpanded = expandedId === sp._id;
-            const missingAnatomy = !sp.anatomyRef || !sp.anatomyRefFlight;
+            const missingPerch = !sp.anatomyRef;
+            const missingFlight = !sp.flightless && !sp.anatomyRefFlight;
+            const missingAnatomy = missingPerch || missingFlight;
             return (
               <li key={sp._id} id={`species-row-${sp._id}`}>
                 <div className="flex items-center gap-3 px-4 py-3">
@@ -165,11 +171,21 @@ export function SpeciesManager({
                     </div>
 
                     <div className="hidden flex-wrap items-center gap-1.5 sm:flex">
+                      {sp.habitat === "zoo" ? (
+                        <span className="rounded bg-amber-100/80 px-1.5 py-0.5 text-[11px] font-medium text-amber-900">
+                          Ueno Zoo
+                        </span>
+                      ) : null}
+                      {sp.flightless ? (
+                        <span className="rounded bg-secondary px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                          flightless
+                        </span>
+                      ) : null}
                       {missingAnatomy ? (
                         <span className="rounded px-1.5 py-0.5 text-[11px] bg-secondary text-muted-foreground">
-                          {!sp.anatomyRef && !sp.anatomyRefFlight
+                          {missingPerch && missingFlight
                             ? "no anatomy"
-                            : !sp.anatomyRef
+                            : missingPerch
                               ? "no perch ref"
                               : "no flight ref"}
                         </span>
@@ -215,6 +231,13 @@ function CreateSpeciesForm({ onDone }: { onDone: () => void }) {
   const [en, setEn] = useState("");
   const [ja, setJa] = useState("");
   const [zh, setZh] = useState("");
+  const [habitat, setHabitat] = useState<SpeciesHabitat>("wild");
+  const [zooGarden, setZooGarden] = useState<ZooGarden | "">("");
+  const [zooAreaEn, setZooAreaEn] = useState("");
+  const [zooAreaJa, setZooAreaJa] = useState("");
+  const [zooAreaZhTw, setZooAreaZhTw] = useState("");
+  const [zooUrl, setZooUrl] = useState("");
+  const [flightless, setFlightless] = useState(false);
   const [prev, setPrev] = useState({
     winter: 0,
     spring: 0,
@@ -233,6 +256,21 @@ function CreateSpeciesForm({ onDone }: { onDone: () => void }) {
         comNameEn: en,
         comNameJa: ja,
         comNameZhTw: zh,
+        habitat,
+        ...(habitat === "zoo" && zooGarden ? { zooGarden } : {}),
+        ...(habitat === "zoo" && zooAreaEn.trim()
+          ? { zooAreaEn: zooAreaEn.trim() }
+          : {}),
+        ...(habitat === "zoo" && zooAreaJa.trim()
+          ? { zooAreaJa: zooAreaJa.trim() }
+          : {}),
+        ...(habitat === "zoo" && zooAreaZhTw.trim()
+          ? { zooAreaZhTw: zooAreaZhTw.trim() }
+          : {}),
+        ...(habitat === "zoo" && zooUrl.trim()
+          ? { zooUrl: zooUrl.trim() }
+          : {}),
+        flightless,
         prevalence: prev,
       });
       onDone();
@@ -246,6 +284,34 @@ function CreateSpeciesForm({ onDone }: { onDone: () => void }) {
   return (
     <section className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
       <p className="font-display text-lg">New Guide species</p>
+      <div className="flex flex-wrap items-center gap-4">
+        <ToggleGroup
+          variant="outline"
+          size="sm"
+          spacing={0}
+          value={[habitat]}
+          onValueChange={(next) => {
+            const chosen = next[0] as SpeciesHabitat | undefined;
+            if (chosen) setHabitat(chosen);
+          }}
+          aria-label="New species habitat"
+        >
+          <ToggleGroupItem value="wild">Wild</ToggleGroupItem>
+          <ToggleGroupItem value="zoo">Ueno Zoo</ToggleGroupItem>
+        </ToggleGroup>
+        <label className="flex items-center gap-2 text-xs">
+          <Checkbox
+            checked={flightless}
+            onCheckedChange={(checked) => setFlightless(checked === true)}
+          />
+          Flightless (single pose)
+        </label>
+        {habitat === "zoo" ? (
+          <span className="text-xs text-muted-foreground">
+            Starts Unlisted until artwork &amp; copy are approved
+          </span>
+        ) : null}
+      </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1 sm:col-span-2">
           <Label>Scientific name (Slug derived once)</Label>
@@ -264,22 +330,77 @@ function CreateSpeciesForm({ onDone }: { onDone: () => void }) {
           <Input value={zh} onChange={(e) => setZh(e.target.value)} />
         </div>
       </div>
-      <div className="grid gap-3 sm:grid-cols-4">
-        {SEASONS.map((season) => (
-          <div key={season} className="flex flex-col gap-1">
-            <Label className="capitalize">{season}</Label>
-            <Input
-              type="number"
-              min={0}
-              max={100}
-              value={prev[season]}
-              onChange={(e) =>
-                setPrev((p) => ({ ...p, [season]: Number(e.target.value) }))
-              }
-            />
+      {habitat === "zoo" ? (
+        <div className="flex flex-col gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="flex flex-col gap-1">
+              <Label>Zoo garden</Label>
+              <ToggleGroup
+                variant="outline"
+                size="sm"
+                spacing={0}
+                value={zooGarden ? [zooGarden] : [""]}
+                onValueChange={(next) => {
+                  setZooGarden((next[0] ?? "") as ZooGarden | "");
+                }}
+                aria-label="New species zoo garden"
+              >
+                <ToggleGroupItem value="">Unspecified</ToggleGroupItem>
+                <ToggleGroupItem value="east">East (東園)</ToggleGroupItem>
+                <ToggleGroupItem value="west">West (西園)</ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label>Tokyo Zoo Net URL</Label>
+              <Input
+                value={zooUrl}
+                onChange={(e) => setZooUrl(e.target.value)}
+                placeholder="https://www.tokyo-zoo.net/zoo/ueno/…"
+              />
+            </div>
           </div>
-        ))}
-      </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="flex flex-col gap-1">
+              <Label>Exhibit area EN</Label>
+              <Input
+                value={zooAreaEn}
+                onChange={(e) => setZooAreaEn(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label>Exhibit area JA</Label>
+              <Input
+                value={zooAreaJa}
+                onChange={(e) => setZooAreaJa(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label>Exhibit area ZH-TW</Label>
+              <Input
+                value={zooAreaZhTw}
+                onChange={(e) => setZooAreaZhTw(e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-4">
+          {SEASONS.map((season) => (
+            <div key={season} className="flex flex-col gap-1">
+              <Label className="capitalize">{season}</Label>
+              <Input
+                type="number"
+                min={0}
+                max={100}
+                value={prev[season]}
+                onChange={(e) =>
+                  setPrev((p) => ({ ...p, [season]: Number(e.target.value) }))
+                }
+              />
+            </div>
+          ))}
+        </div>
+      )}
       <div className="flex items-center gap-2">
         <Button
           disabled={saving || !sciName || !en}

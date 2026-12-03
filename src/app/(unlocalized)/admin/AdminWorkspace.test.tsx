@@ -59,6 +59,8 @@ function makeSpecies(overrides: Partial<AdminSpecies> = {}): AdminSpecies {
     comNameEn: "Warbling White-eye",
     comNameJa: "メジロ",
     comNameZhTw: "綠繡眼",
+    habitat: "wild",
+    flightless: false,
     listed: true,
     curatedFields: [],
     illustrationStatus: "queued",

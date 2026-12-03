@@ -6,22 +6,33 @@ export type MaskBits = NonNullable<Doc<"species">["maskPerch"]>;
 
 export type AttachIllustrationsInput = {
   illustrationPerch: string;
-  illustrationFlight: string;
+  illustrationFlight?: string;
   maskPerch?: MaskBits;
   maskFlight?: MaskBits;
   dimsPerch?: number[];
   dimsFlight?: number[];
+  flightless?: boolean;
 };
 
 export type AttachIllustrationsPlan = {
   illustrationPerch: string;
-  illustrationFlight: string;
+  illustrationFlight?: string;
   maskPerch?: MaskBits;
   maskFlight?: MaskBits;
   dimsPerch?: number[];
   dimsFlight?: number[];
   illustrationStatus: "pendingReview";
 };
+
+/** Whether a species has all required illustration cutouts for its flight capability. */
+export function hasRequiredCutouts(input: {
+  illustrationPerch?: string;
+  illustrationFlight?: string;
+  flightless?: boolean;
+}): boolean {
+  if (input.flightless) return Boolean(input.illustrationPerch);
+  return Boolean(input.illustrationPerch && input.illustrationFlight);
+}
 
 /** 1-bit filled silhouette from dims (placeholder until workflow matting). */
 export function opaqueMaskFromDims(dims: number[]): MaskBits {
@@ -33,35 +44,50 @@ export function opaqueMaskFromDims(dims: number[]): MaskBits {
   return { w, h, bits: btoa(binary) };
 }
 
-/** Stage perched + flight cutouts together → pendingReview. */
+/** Stage perched (+ flight for flying species) cutouts → pendingReview. */
 export function planAttachIllustrations(
   input: AttachIllustrationsInput,
 ): AttachIllustrationsPlan {
-  if (!input.illustrationPerch || !input.illustrationFlight) {
+  if (input.flightless) {
+    if (!input.illustrationPerch) {
+      throw new Error("Perch pose is required to attach illustrations");
+    }
+  } else if (!input.illustrationPerch || !input.illustrationFlight) {
     throw new Error("Both poses are required to attach illustrations");
   }
   const dimsPerch = input.dimsPerch;
-  const dimsFlight = input.dimsFlight;
+  const dimsFlight = input.flightless ? undefined : input.dimsFlight;
+  const illustrationFlight = input.flightless
+    ? undefined
+    : input.illustrationFlight;
   return {
     illustrationPerch: input.illustrationPerch,
-    illustrationFlight: input.illustrationFlight,
+    illustrationFlight,
     maskPerch:
       input.maskPerch ??
       (dimsPerch ? opaqueMaskFromDims(dimsPerch) : undefined),
-    maskFlight:
-      input.maskFlight ??
-      (dimsFlight ? opaqueMaskFromDims(dimsFlight) : undefined),
+    maskFlight: input.flightless
+      ? undefined
+      : (input.maskFlight ??
+        (dimsFlight ? opaqueMaskFromDims(dimsFlight) : undefined)),
     dimsPerch,
     dimsFlight,
     illustrationStatus: "pendingReview",
   };
 }
 
-/** Approve the perched+flight pair as one. */
+/** Approve staged cutouts (perch-only for flightless species; pair for flying species). */
 export function planApproveIllustrations(existing: {
   illustrationPerch?: string;
   illustrationFlight?: string;
+  flightless?: boolean;
 }): { illustrationStatus: "approved" } {
+  if (existing.flightless) {
+    if (!existing.illustrationPerch) {
+      throw new Error("Perch pose is required to approve illustrations");
+    }
+    return { illustrationStatus: "approved" };
+  }
   if (!existing.illustrationPerch || !existing.illustrationFlight) {
     throw new Error("Both poses are required to approve illustrations");
   }
@@ -76,7 +102,7 @@ export function planRejectIllustrations(): {
 }
 
 /**
- * Start regen: generating immediately so collage omits the species
+ * Start regen: generating immediately so public surfaces omit the species
  * until re-approval (art files may remain staged).
  */
 export function planStartIllustrationRegen(): {
@@ -96,7 +122,7 @@ export type StagedPoseFields = {
 
 /**
  * Stage one verified pose.
- * - `pendingReview` when both poses are present.
+ * - `pendingReview` when required poses are present (perch-only if flightless).
  * - Preserves `failed` if the sibling pose already failed, preventing a
  *   concurrent success from stranding the species in `generating`.
  */
@@ -107,6 +133,7 @@ export function planStageIllustrationPose(input: {
   dims: number[];
   existing: StagedPoseFields;
   currentStatus?: Doc<"species">["illustrationStatus"];
+  flightless?: boolean;
 }): StagedPoseFields & {
   illustrationStatus: "generating" | "pendingReview" | "failed";
 } {
@@ -121,9 +148,12 @@ export function planStageIllustrationPose(input: {
     next.dimsFlight = input.dims;
   }
 
-  const both =
-    Boolean(next.illustrationPerch) && Boolean(next.illustrationFlight);
-  const illustrationStatus = both
+  const complete = hasRequiredCutouts({
+    illustrationPerch: next.illustrationPerch,
+    illustrationFlight: next.illustrationFlight,
+    flightless: input.flightless,
+  });
+  const illustrationStatus = complete
     ? "pendingReview"
     : input.currentStatus === "failed"
       ? "failed"
@@ -147,16 +177,21 @@ export function planStageIllustrationPose(input: {
 
 /**
  * Determine which poses to generate for a species.
- * Explicit `poses` (e.g. single-pose reject/regen) always win; otherwise,
- * generate only the missing pose(s) so an already-staged cutout is preserved.
+ * Flightless species always generate `["perch"]` only.
+ * Otherwise, explicit `poses` (e.g. single-pose reject/regen) always win;
+ * else generate only the missing pose(s) so an already-staged cutout is preserved.
  */
 export function selectPosesToGenerate(
   existing: {
     illustrationPerch?: string;
     illustrationFlight?: string;
+    flightless?: boolean;
   },
   explicitPoses?: IllustrationPose[],
 ): IllustrationPose[] {
+  if (existing.flightless) {
+    return ["perch"];
+  }
   if (explicitPoses && explicitPoses.length > 0) {
     return [...new Set(explicitPoses)];
   }
@@ -220,17 +255,15 @@ export function planClearForGeneration(
 
 /**
  * Park incomplete pairs as queued for later manual attach (no auto-regen).
- * Leaves complete pairs and already-queued incompletes unchanged.
+ * Leaves complete species and already-queued incompletes unchanged.
  */
 export function planDeferIncompleteIllustrations(input: {
   illustrationStatus: Doc<"species">["illustrationStatus"];
   illustrationPerch?: string;
   illustrationFlight?: string;
+  flightless?: boolean;
 }): { illustrationStatus: "queued" } | null {
-  const complete = Boolean(
-    input.illustrationPerch && input.illustrationFlight,
-  );
-  if (complete) return null;
+  if (hasRequiredCutouts(input)) return null;
   if (input.illustrationStatus === "queued") return null;
   return { illustrationStatus: "queued" };
 }

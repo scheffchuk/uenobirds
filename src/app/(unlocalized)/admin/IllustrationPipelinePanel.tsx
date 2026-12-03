@@ -267,6 +267,16 @@ export function IllustrationPipelinePanel({
                     <span className="italic text-muted-foreground">
                       {sp.sciName}
                     </span>
+                    {!sp.listed ? (
+                      <span className="ml-2 rounded bg-secondary px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                        unlisted
+                      </span>
+                    ) : null}
+                    {sp.flightless ? (
+                      <span className="ml-1.5 rounded bg-secondary px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                        flightless
+                      </span>
+                    ) : null}
                   </p>
                   <button
                     type="button"
@@ -281,12 +291,16 @@ export function IllustrationPipelinePanel({
                     label="Anatomy perch"
                     src={sp.anatomyPerchUrl}
                   />
-                  <PreviewFigure
-                    label="Anatomy flight"
-                    src={sp.anatomyFlightUrl}
-                  />
+                  {!sp.flightless ? (
+                    <PreviewFigure
+                      label="Anatomy flight"
+                      src={sp.anatomyFlightUrl}
+                    />
+                  ) : null}
                   <PreviewFigure label="Illust perch" src={sp.perchUrl} />
-                  <PreviewFigure label="Illust flight" src={sp.flightUrl} />
+                  {!sp.flightless ? (
+                    <PreviewFigure label="Illust flight" src={sp.flightUrl} />
+                  ) : null}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button
@@ -306,22 +320,26 @@ export function IllustrationPipelinePanel({
                   >
                     Regen perch
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={busy}
-                    onClick={() => void rejectOne(sp._id, "flight")}
-                  >
-                    Regen flight
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={busy}
-                    onClick={() => void rejectOne(sp._id)}
-                  >
-                    Regen both
-                  </Button>
+                  {!sp.flightless ? (
+                    <>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() => void rejectOne(sp._id, "flight")}
+                      >
+                        Regen flight
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() => void rejectOne(sp._id)}
+                      >
+                        Regen both
+                      </Button>
+                    </>
+                  ) : null}
                 </div>
               </li>
             ))}

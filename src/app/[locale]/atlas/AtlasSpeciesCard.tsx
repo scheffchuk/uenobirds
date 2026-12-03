@@ -6,7 +6,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { HoverPrefetchLink } from "@/components/ui/hover-prefetch-link";
-import { hrefWithSeason } from "@/lib/season/url";
+import { hrefWithSeason, type PlaceFilter } from "@/lib/season/url";
 import type { SeasonFilter } from "@/lib/season/types";
 import {
   AtlasAudioControl,
@@ -22,6 +22,8 @@ export function AtlasSpeciesCard({
   imageUrl,
   index,
   season,
+  place,
+  zooBadge,
   audio,
   labels,
 }: {
@@ -31,6 +33,8 @@ export function AtlasSpeciesCard({
   imageUrl?: string;
   index: number;
   season: SeasonFilter;
+  place?: PlaceFilter;
+  zooBadge?: string;
   audio?: PublicAudio;
   labels: AtlasAudioLabels;
 }) {
@@ -43,7 +47,7 @@ export function AtlasSpeciesCard({
     >
       <HoverPrefetchLink
         eager={eager}
-        href={hrefWithSeason(`/atlas/${slug}`, season)}
+        href={hrefWithSeason(`/atlas/${slug}`, season, place)}
         className="atlas-card-detail flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:flex sm:flex-col sm:items-stretch sm:gap-0"
       >
         <div className="w-24 shrink-0 pl-2 sm:w-auto sm:p-0">
@@ -72,8 +76,13 @@ export function AtlasSpeciesCard({
           <CardTitle className="atlas-card-title line-clamp-2 font-heading text-base leading-snug underline-offset-4 decoration-hairline">
             {comName}
           </CardTitle>
-          <CardDescription className="truncate font-mono text-[10.5px] tracking-[0.03em] text-ink-soft italic">
-            {sciName}
+          <CardDescription className="flex min-w-0 items-center gap-1.5 font-mono text-[10.5px] tracking-[0.03em] text-ink-soft">
+            <span className="truncate italic">{sciName}</span>
+            {zooBadge ? (
+              <span className="inline-flex shrink-0 items-center rounded-sm border border-hairline/80 bg-paper-2/80 px-1.5 py-px font-mono text-[9px] tracking-[0.08em] text-ink-2 not-italic uppercase">
+                {zooBadge}
+              </span>
+            ) : null}
           </CardDescription>
         </CardHeader>
       </HoverPrefetchLink>

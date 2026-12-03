@@ -7,6 +7,7 @@ import {
 describe("pickClientMessages", () => {
   it("keeps only client namespaces", () => {
     const picked = pickClientMessages({
+      Place: { all: "All" },
       Season: { winter: "Winter" },
       Atlas: { title: "Atlas" },
       AtlasDetail: { prevalence: "Prevalence" },

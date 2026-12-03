@@ -299,4 +299,214 @@ describe("generateAudioManifest", () => {
       },
     });
   });
+
+  it("falls back to binomial species for trinomial zoo subspecies across xeno-canto, eBird, and Wikipedia", async () => {
+    const subspecies: GuideSpeciesForAudio[] = [
+      {
+        slug: "columba-janthina-nitens",
+        sciName: "Columba janthina nitens",
+        comNameEn: "Red-headed Wood-Pigeon",
+        comNameJa: "アカガシラカラスバト",
+        comNameZhTw: "赤頭黑林鴿",
+      },
+      {
+        slug: "balaeniceps-rex",
+        sciName: "Balaeniceps rex",
+        comNameEn: "Shoebill",
+        comNameJa: "ハシビロコウ",
+        comNameZhTw: "鯨頭鸛",
+      },
+    ];
+
+    const result = await generateAudioManifest(
+      subspecies,
+      adapters({
+        searchXenoCanto: async (sciName) =>
+          sciName.startsWith("Columba janthina")
+            ? [
+                {
+                  id: "888",
+                  gen: "Columba",
+                  sp: "janthina",
+                  type: "call",
+                  length: "0:12",
+                  rec: "Field Recordist",
+                  q: "A",
+                  file: "https://xeno-canto.org/888/download",
+                  "file-name": "XC888.mp3",
+                  lic: "https://creativecommons.org/licenses/by/4.0/",
+                },
+              ]
+            : [],
+        loadEbirdTaxonomy: async () => [
+          {
+            scientificName: "Columba janthina",
+            speciesCode: "jawpig1",
+            category: "species",
+          },
+        ],
+        lookupWikipedia: async (sciName) => {
+          if (sciName === "Columba janthina") {
+            return {
+              taxonId: "Q100",
+              en: "Japanese wood pigeon",
+              ja: "カラスバト",
+              zh: "黑林鴿",
+            };
+          }
+          return null;
+        },
+      }),
+      { generatedAt: "now" },
+    );
+
+    const pigeon = result.manifest.species.find(
+      (s) => s.slug === "columba-janthina-nitens",
+    );
+    const shoebill = result.manifest.species.find(
+      (s) => s.slug === "balaeniceps-rex",
+    );
+
+    expect(pigeon?.audio.status).toBe("available");
+    expect(pigeon?.ebird).toEqual({
+      speciesCode: "jawpig1",
+      url: "https://ebird.org/species/jawpig1",
+    });
+    expect(pigeon?.wikipedia?.en).toBe(
+      "https://en.wikipedia.org/wiki/Japanese_wood_pigeon",
+    );
+    expect(shoebill?.audio.status).toBe("unavailable");
+    expect(shoebill?.wikipedia).toBeUndefined();
+    expect(shoebill?.ebird).toBeUndefined();
+  });
+
+  it("falls back to known genus-split synonyms and reports progress", async () => {
+    const aliasSpecies: GuideSpeciesForAudio[] = [
+      {
+        slug: "ketupa-nipalensis",
+        sciName: "Ketupa nipalensis",
+        comNameEn: "Spot-bellied Eagle-Owl",
+        comNameJa: "ネパールワシミミズク",
+        comNameZhTw: "林鵰鴞",
+      },
+      {
+        slug: "grus-carunculata",
+        sciName: "Grus carunculata",
+        comNameEn: "Wattled Crane",
+        comNameJa: "ホオカザリヅル",
+        comNameZhTw: "肉垂鶴",
+      },
+    ];
+    const progress: string[] = [];
+
+    const result = await generateAudioManifest(
+      aliasSpecies,
+      adapters({
+        searchXenoCanto: async (sciName) =>
+          sciName === "Bubo nipalensis"
+            ? [
+                {
+                  id: "404",
+                  gen: "Bubo",
+                  sp: "nipalensis",
+                  type: "call",
+                  length: "0:15",
+                  rec: "Owl Recordist",
+                  q: "A",
+                  file: "https://xeno-canto.org/404/download",
+                  "file-name": "XC404.mp3",
+                  lic: "https://creativecommons.org/licenses/by/4.0/",
+                },
+              ]
+            : [],
+        loadEbirdTaxonomy: undefined,
+        lookupWikipedia: async (sciName) => {
+          if (sciName === "Bubo nipalensis") {
+            return {
+              taxonId: "Q1",
+              en: "Spot-bellied eagle-owl",
+              ja: "ネパールワシミミズク",
+            };
+          }
+          if (sciName === "Bugeranus carunculatus") {
+            return {
+              taxonId: "Q2",
+              en: "Wattled crane",
+              ja: "ホオカザリヅル",
+            };
+          }
+          return null;
+        },
+      }),
+      {
+        generatedAt: "now",
+        onProgress: (event) => {
+          progress.push(`${event.index}/${event.total}:${event.slug}:${event.audioStatus}:${event.wikipediaFound}`);
+        },
+      },
+    );
+
+    const owl = result.manifest.species.find((s) => s.slug === "ketupa-nipalensis");
+    const crane = result.manifest.species.find((s) => s.slug === "grus-carunculata");
+    expect(owl?.audio.status).toBe("available");
+    expect(owl?.wikipedia?.en).toBe(
+      "https://en.wikipedia.org/wiki/Spot-bellied_eagle-owl",
+    );
+    expect(crane?.wikipedia?.en).toBe(
+      "https://en.wikipedia.org/wiki/Wattled_crane",
+    );
+    expect(progress).toEqual([
+      "1/2:ketupa-nipalensis:available:true",
+      "2/2:grus-carunculata:unavailable:true",
+    ]);
+  });
+
+  it("skips redundant Wikidata lookups on non-refresh runs when wikipedia is cached", async () => {
+    let wikiCalls = 0;
+    const previous: AudioManifest = {
+      version: 1,
+      generatedAt: "before",
+      species: species.map((entry) => ({
+        ...entry,
+        audio: {
+          status: "available",
+          file: `data/audio/${entry.slug}.mp3`,
+          sourceUrl: `https://xeno-canto.org/${entry.slug}`,
+          catalogueNumber: "1",
+          recordist: "Pinned",
+          soundType: "song",
+          quality: "A",
+          originalFilename: "pinned.mp3",
+          licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+          license: "CC BY",
+          nonCommercial: false,
+          durationSeconds: 10,
+          sha256: "hash",
+          bytes: 10,
+        },
+        wikipedia: {
+          en: `https://en.wikipedia.org/wiki/${entry.slug}`,
+          ja: `https://ja.wikipedia.org/wiki/${entry.slug}`,
+          zhTw: `https://zh.wikipedia.org/zh-tw/${entry.slug}`,
+        },
+      })),
+    };
+
+    const result = await generateAudioManifest(
+      species,
+      adapters({
+        loadEbirdTaxonomy: undefined,
+        lookupWikipedia: async () => {
+          wikiCalls += 1;
+          return null;
+        },
+      }),
+      { generatedAt: "after", previous },
+    );
+
+    expect(wikiCalls).toBe(0);
+    expect(result.manifest.species[0]?.wikipedia).toEqual(
+      previous.species[0]?.wikipedia,
+    );
+  });
 });
