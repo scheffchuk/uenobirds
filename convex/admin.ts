@@ -504,54 +504,78 @@ export const generateUploadUrl = mutation({
   },
 });
 
+const attachIllustrationsArgs = {
+  speciesId: v.id("species"),
+  illustrationPerch: v.id("_storage"),
+  illustrationFlight: v.optional(v.id("_storage")),
+  maskPerch: v.optional(maskArg),
+  maskFlight: v.optional(maskArg),
+  dimsPerch: v.optional(v.array(v.number())),
+  dimsFlight: v.optional(v.array(v.number())),
+};
+
+async function attachIllustrationsCore(
+  ctx: MutationCtx,
+  args: {
+    speciesId: Id<"species">;
+    illustrationPerch: Id<"_storage">;
+    illustrationFlight?: Id<"_storage">;
+    maskPerch?: { w: number; h: number; bits: string };
+    maskFlight?: { w: number; h: number; bits: string };
+    dimsPerch?: number[];
+    dimsFlight?: number[];
+  },
+): Promise<null> {
+  const sp = await ctx.db.get(args.speciesId);
+  if (!sp) throw new Error("Species not found");
+
+  const patch = planAttachIllustrations({
+    illustrationPerch: args.illustrationPerch,
+    illustrationFlight: args.illustrationFlight,
+    maskPerch: args.maskPerch,
+    maskFlight: args.maskFlight,
+    dimsPerch: args.dimsPerch,
+    dimsFlight: args.dimsFlight,
+    flightless: sp.flightless,
+  });
+
+  await ctx.db.patch("species", args.speciesId, {
+    illustrationPerch: args.illustrationPerch,
+    ...(sp.flightless
+      ? {
+          illustrationFlight: undefined,
+          maskFlight: undefined,
+          dimsFlight: undefined,
+        }
+      : args.illustrationFlight
+        ? {
+            illustrationFlight: args.illustrationFlight,
+            ...(patch.maskFlight ? { maskFlight: patch.maskFlight } : {}),
+            ...(patch.dimsFlight ? { dimsFlight: patch.dimsFlight } : {}),
+          }
+        : {}),
+    illustrationStatus: patch.illustrationStatus,
+    ...(patch.maskPerch ? { maskPerch: patch.maskPerch } : {}),
+    ...(patch.dimsPerch ? { dimsPerch: patch.dimsPerch } : {}),
+  });
+  return null;
+}
+
 /** Attach perched (+ flight for flying species) cutouts as one submission. */
 export const attachIllustrations = mutation({
-  args: {
-    speciesId: v.id("species"),
-    illustrationPerch: v.id("_storage"),
-    illustrationFlight: v.optional(v.id("_storage")),
-    maskPerch: v.optional(maskArg),
-    maskFlight: v.optional(maskArg),
-    dimsPerch: v.optional(v.array(v.number())),
-    dimsFlight: v.optional(v.array(v.number())),
-  },
+  args: attachIllustrationsArgs,
   returns: v.null(),
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
+    return await attachIllustrationsCore(ctx, args);
+  },
+});
 
-    const sp = await ctx.db.get(args.speciesId);
-    if (!sp) throw new Error("Species not found");
-
-    const patch = planAttachIllustrations({
-      illustrationPerch: args.illustrationPerch,
-      illustrationFlight: args.illustrationFlight,
-      maskPerch: args.maskPerch,
-      maskFlight: args.maskFlight,
-      dimsPerch: args.dimsPerch,
-      dimsFlight: args.dimsFlight,
-      flightless: sp.flightless,
-    });
-
-    await ctx.db.patch("species", args.speciesId, {
-      illustrationPerch: args.illustrationPerch,
-      ...(sp.flightless
-        ? {
-            illustrationFlight: undefined,
-            maskFlight: undefined,
-            dimsFlight: undefined,
-          }
-        : args.illustrationFlight
-          ? {
-              illustrationFlight: args.illustrationFlight,
-              ...(patch.maskFlight ? { maskFlight: patch.maskFlight } : {}),
-              ...(patch.dimsFlight ? { dimsFlight: patch.dimsFlight } : {}),
-            }
-          : {}),
-      illustrationStatus: patch.illustrationStatus,
-      ...(patch.maskPerch ? { maskPerch: patch.maskPerch } : {}),
-      ...(patch.dimsPerch ? { dimsPerch: patch.dimsPerch } : {}),
-    });
-    return null;
+export const attachIllustrationsInternal = internalMutation({
+  args: attachIllustrationsArgs,
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    return await attachIllustrationsCore(ctx, args);
   },
 });
 

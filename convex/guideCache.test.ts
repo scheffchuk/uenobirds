@@ -326,4 +326,65 @@ describe("cached media retention", () => {
       }),
     ).toBe(0);
   });
+
+  it("retires replaced cutouts via attachIllustrationsInternal and deletes replaced anatomy via attachAnatomyRefByIdInternal", async () => {
+    const t = newBackend();
+    const { speciesId } = await seed(t);
+    const { oldPerch, oldFlight, oldAnatomy, nextPerch, nextFlight, nextAnatomy } =
+      await t.run(async (ctx) => {
+        const oldPerch = await ctx.storage.store(new Blob(["old-perch"]));
+        const oldFlight = await ctx.storage.store(new Blob(["old-flight"]));
+        const oldAnatomy = await ctx.storage.store(new Blob(["old-anatomy"]));
+        await ctx.db.patch(speciesId, {
+          illustrationPerch: oldPerch,
+          illustrationFlight: oldFlight,
+          anatomyRef: oldAnatomy,
+        });
+        const nextPerch = await ctx.storage.store(new Blob(["next-perch"]));
+        const nextFlight = await ctx.storage.store(new Blob(["next-flight"]));
+        const nextAnatomy = await ctx.storage.store(new Blob(["next-anatomy"]));
+        return {
+          oldPerch,
+          oldFlight,
+          oldAnatomy,
+          nextPerch,
+          nextFlight,
+          nextAnatomy,
+        };
+      });
+
+    await t.mutation(internal.admin.attachIllustrationsInternal, {
+      speciesId,
+      illustrationPerch: nextPerch,
+      illustrationFlight: nextFlight,
+      maskPerch: { w: 8, h: 1, bits: "/w==" },
+      maskFlight: { w: 8, h: 1, bits: "/w==" },
+      dimsPerch: [560, 400],
+      dimsFlight: [560, 280],
+    });
+    await t.mutation(internal.illustrationPipeline.attachAnatomyRefByIdInternal, {
+      speciesId,
+      storageId: nextAnatomy,
+      pose: "perch",
+    });
+
+    const sp = await t.run(async (ctx) => ctx.db.get(speciesId));
+    expect(sp?.illustrationPerch).toBe(nextPerch);
+    expect(sp?.illustrationFlight).toBe(nextFlight);
+    expect(sp?.maskPerch).toEqual({ w: 8, h: 1, bits: "/w==" });
+    expect(sp?.maskFlight).toEqual({ w: 8, h: 1, bits: "/w==" });
+    expect(sp?.illustrationStatus).toBe("pendingReview");
+    expect(sp?.anatomyRef).toBe(nextAnatomy);
+
+    const retired = await t.run(async (ctx) =>
+      ctx.db.query("retiredStorage").collect(),
+    );
+    expect(retired.map((r) => r.storageId).sort()).toEqual(
+      [oldPerch, oldFlight].sort(),
+    );
+    expect(
+      await t.run(async (ctx) => (await ctx.storage.get(oldAnatomy)) === null),
+    ).toBe(true);
+    await flush(t);
+  });
 });

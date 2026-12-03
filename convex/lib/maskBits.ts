@@ -9,6 +9,40 @@ export function scaleDims(width: number, height: number): number[] {
   return [Math.round(width * scale), Math.round(height * scale)];
 }
 
+/** Target dimensions for a 1-bit silhouette mask (long side <= MASK_MAX). */
+export function maskDimensions(
+  width: number,
+  height: number,
+): { w: number; h: number } {
+  const scale = Math.min(1, MASK_MAX / Math.max(width, height));
+  return {
+    w: Math.max(1, Math.round(width * scale)),
+    h: Math.max(1, Math.round(height * scale)),
+  };
+}
+
+/**
+ * Pack an already-sized `width × height` alpha grid into a 1-bit MSB-first
+ * row-major base64 mask (used after native sharp downsampling).
+ */
+export function packMaskGrid(
+  alpha: Uint8Array,
+  width: number,
+  height: number,
+): { w: number; h: number; bits: string } {
+  const bits = new Uint8Array(Math.ceil((width * height) / 8));
+  const total = Math.min(alpha.length, width * height);
+  for (let i = 0; i < total; i += 1) {
+    if ((alpha[i] ?? 0) > ALPHA_ON) {
+      bits[i >> 3]! |= 1 << (7 - (i & 7));
+    }
+  }
+
+  let binary = "";
+  for (const byte of bits) binary += String.fromCharCode(byte);
+  return { w: width, h: height, bits: btoa(binary) };
+}
+
 /**
  * Pack alpha channel into 1-bit MSB-first row-major base64 mask.
  * Downscales so the long side is <= 93.
@@ -18,9 +52,7 @@ export function packMaskBits(
   width: number,
   height: number,
 ): { w: number; h: number; bits: string } {
-  const scale = Math.min(1, MASK_MAX / Math.max(width, height));
-  const mw = Math.max(1, Math.round(width * scale));
-  const mh = Math.max(1, Math.round(height * scale));
+  const { w: mw, h: mh } = maskDimensions(width, height);
 
   // Nearest-neighbor downsample of alpha into mw×mh
   const down = new Uint8Array(mw * mh);
@@ -32,16 +64,7 @@ export function packMaskBits(
     }
   }
 
-  const bits = new Uint8Array(Math.ceil((mw * mh) / 8));
-  for (let i = 0; i < down.length; i += 1) {
-    if ((down[i] ?? 0) > ALPHA_ON) {
-      bits[i >> 3]! |= 1 << (7 - (i & 7));
-    }
-  }
-
-  let binary = "";
-  for (const byte of bits) binary += String.fromCharCode(byte);
-  return { w: mw, h: mh, bits: btoa(binary) };
+  return packMaskGrid(down, mw, mh);
 }
 
 export { DIM_MAX, MASK_MAX, ALPHA_ON };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuthToken } from "@convex-dev/auth/react";
-import { useMutation } from "convex/react";
+import { useAction, useMutation } from "convex/react";
 import Image from "next/image";
 import { useState } from "react";
 import { api } from "../../../../convex/_generated/api";
@@ -23,7 +23,6 @@ import { SEASONS } from "@/lib/season/types";
 import { cn } from "@/lib/utils";
 import {
   callRejectAndRegenerate,
-  readScaledImageDims,
   uploadFileToConvex,
 } from "./admin-api";
 
@@ -298,8 +297,8 @@ export function SpeciesEditor({ species }: { species: AdminSpecies }) {
 
 function AnatomyControls({ species }: { species: AdminSpecies }) {
   const generateUploadUrl = useMutation(api.admin.generateUploadUrl);
-  const attachAnatomyRef = useMutation(
-    api.illustrationPipeline.attachAnatomyRef,
+  const attachUploadedAnatomyRef = useAction(
+    api.illustrationUploads.attachUploadedAnatomyRef,
   );
 
   const [perchFile, setPerchFile] = useState<File | null>(null);
@@ -318,7 +317,7 @@ function AnatomyControls({ species }: { species: AdminSpecies }) {
     setMessage(null);
     try {
       const storageId = await uploadFileToConvex(generateUploadUrl, file);
-      await attachAnatomyRef({
+      await attachUploadedAnatomyRef({
         speciesId: species._id,
         storageId,
         pose,
@@ -417,7 +416,9 @@ function AnatomyControls({ species }: { species: AdminSpecies }) {
 
 function IllustrationControls({ species }: { species: AdminSpecies }) {
   const generateUploadUrl = useMutation(api.admin.generateUploadUrl);
-  const attachIllustrations = useMutation(api.admin.attachIllustrations);
+  const attachUploadedIllustrations = useAction(
+    api.illustrationUploads.attachUploadedIllustrations,
+  );
   const approveIllustrations = useMutation(api.admin.approveIllustrations);
   const token = useAuthToken();
 
@@ -438,27 +439,16 @@ function IllustrationControls({ species }: { species: AdminSpecies }) {
     setBusy(true);
     setError(null);
     try {
-      const [perchId, perchDims] = await Promise.all([
+      const [rawPerchStorageId, rawFlightStorageId] = await Promise.all([
         uploadFileToConvex(generateUploadUrl, perchFile),
-        readScaledImageDims(perchFile),
-      ]);
-      const flightUpload =
         !species.flightless && flightFile
-          ? await Promise.all([
-              uploadFileToConvex(generateUploadUrl, flightFile),
-              readScaledImageDims(flightFile),
-            ])
-          : null;
-      await attachIllustrations({
+          ? uploadFileToConvex(generateUploadUrl, flightFile)
+          : Promise.resolve(undefined),
+      ]);
+      await attachUploadedIllustrations({
         speciesId: species._id,
-        illustrationPerch: perchId,
-        dimsPerch: perchDims,
-        ...(flightUpload
-          ? {
-              illustrationFlight: flightUpload[0],
-              dimsFlight: flightUpload[1],
-            }
-          : {}),
+        rawPerchStorageId,
+        ...(rawFlightStorageId ? { rawFlightStorageId } : {}),
       });
       setPerchFile(null);
       setFlightFile(null);
