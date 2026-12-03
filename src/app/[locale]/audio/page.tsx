@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
+import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeftIcon } from "lucide-react";
 import { AudioCredits } from "@/components/site/AudioCredits";
@@ -31,6 +32,9 @@ async function loadScopedAudioCredits() {
   if (!process.env.NEXT_PUBLIC_CONVEX_URL) {
     return audioCreditsForManifest(audioManifest, wildGuideSlugs);
   }
+  // Defer Convex lookup to request time so `convex deploy --cmd 'pnpm build'`
+  // on fresh preview deployments doesn't fail prerendering before functions push.
+  await connection();
   try {
     const listed = await loadAtlasList();
     const listedWithAudio = listed
@@ -83,7 +87,19 @@ async function AudioChrome() {
   );
 }
 
-async function AudioBody() {
+async function AudioHeader() {
+  const t = await getTranslations("Audio");
+  return (
+    <header className="flex flex-col gap-3">
+      <h1 className="font-heading text-[clamp(26px,4vw,42px)] leading-none tracking-tight text-ink">
+        {t("title")}
+      </h1>
+      <p className="text-base leading-relaxed text-ink-2">{t("body")}</p>
+    </header>
+  );
+}
+
+async function AudioCreditsSection() {
   const [localeRaw, t, audioCredits] = await Promise.all([
     getLocale(),
     getTranslations("Audio"),
@@ -91,25 +107,17 @@ async function AudioBody() {
   ]);
 
   return (
-    <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-3">
-        <h1 className="font-heading text-[clamp(26px,4vw,42px)] leading-none tracking-tight text-ink">
-          {t("title")}
-        </h1>
-        <p className="text-base leading-relaxed text-ink-2">{t("body")}</p>
-      </header>
-      <AudioCredits
-        locale={localeRaw as AppLocale}
-        credits={audioCredits}
-        labels={{
-          recordist: t("recordist"),
-          catalogue: t("catalogue"),
-          source: t("source"),
-          license: t("license"),
-          none: t("none"),
-        }}
-      />
-    </div>
+    <AudioCredits
+      locale={localeRaw as AppLocale}
+      credits={audioCredits}
+      labels={{
+        recordist: t("recordist"),
+        catalogue: t("catalogue"),
+        source: t("source"),
+        license: t("license"),
+        none: t("none"),
+      }}
+    />
   );
 }
 
@@ -120,9 +128,12 @@ export default function AudioPage() {
         <AnimatedSuspense fallback={<LocaleChromeBarFallback showTrailing={false} />}>
           <AudioChrome />
         </AnimatedSuspense>
-        <AnimatedSuspense fallback={<div className="min-h-[40vh]" aria-hidden />}>
-          <AudioBody />
-        </AnimatedSuspense>
+        <div className="flex flex-col gap-8">
+          <AudioHeader />
+          <AnimatedSuspense fallback={<div className="min-h-[40vh]" aria-hidden />}>
+            <AudioCreditsSection />
+          </AnimatedSuspense>
+        </div>
       </article>
       <Suspense fallback={<SiteFooterFallback />}>
         <LocaleSiteFooter />
