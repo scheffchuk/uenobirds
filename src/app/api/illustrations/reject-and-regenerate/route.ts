@@ -12,7 +12,7 @@ const rejectRegenBodySchema = z.object({
 });
 
 /**
- * Admin reject-and-regenerate (pair or single pose).
+ * Admin reject-and-regenerate (pair or single pose) on the Pro model tier.
  * Thin adapter over Illustration pipeline ops — same generate family as /generate.
  */
 export async function POST(request: Request) {

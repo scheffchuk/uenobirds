@@ -15,7 +15,7 @@ const generateBodySchema = z.object({
 });
 
 /**
- * Admin-triggered Gemini Flash Image generates for missing poses (default 20).
+ * Admin-triggered Gemini 3.1 Flash Image generates for missing poses (default 20).
  * Thin adapter over Illustration pipeline ops.
  */
 export async function POST(request: Request) {

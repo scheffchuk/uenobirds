@@ -161,7 +161,7 @@ export function IllustrationPipelinePanel({
     return runAction(async (authToken) => {
       const json = await callRejectAndRegenerate(authToken, speciesId, pose);
       const which = pose ? `${pose} only` : "both poses";
-      return `Rejected (${which}); Gemini regenerate: ${json.started ?? 0} started, ${json.failed ?? 0} failed of ${json.requestCount ?? 0}.${formatSeedFailures(json.failures ?? [])}`;
+      return `Rejected (${which}); Gemini regenerate: ${json.started ?? 0} started, ${json.failed ?? 0} failed of ${json.requestCount ?? 0} (${json.model ?? "gemini"}).${formatSeedFailures(json.failures ?? [])}`;
     }, "Reject failed");
   }
 
@@ -197,8 +197,8 @@ export function IllustrationPipelinePanel({
         <div>
           <h2 className="font-display text-xl">Illustration pipeline</h2>
           <p className="text-sm text-muted-foreground">
-            Sync Gemini Flash Image (Convex AI Gateway) → Workflow mat/verify →
-            pendingReview
+            Sync Gemini 3.1 Flash Image (3 Pro on regen) via Convex AI Gateway →
+            Workflow mat/verify → pendingReview
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

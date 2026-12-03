@@ -67,10 +67,10 @@ export function createIllustrationGenerateAdapters(
         slugs: input.slugs,
         poses: input.poses,
       }),
-    generateImage: async ({ slug, pose, prompt }) => {
+    generateImage: async ({ slug, pose, prompt, model }) => {
       const { imageUrl } = await client.action(
         api.illustrationGenerate.generateIllustrationPoseImage,
-        { slug, pose, prompt },
+        { slug, pose, prompt, model },
       );
       return { imageUrl };
     },

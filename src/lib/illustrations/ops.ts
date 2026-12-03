@@ -1,18 +1,23 @@
 import { GUIDE_SPECIES_TAG, speciesCacheTag } from "@/lib/guide/cache-tags";
 import { mapPool } from "./map-pool";
 import type { IllustrationPose } from "../../../convex/lib/illustrationCustomId";
+import {
+  GEMINI_ILLUSTRATION_MODEL,
+  GEMINI_ILLUSTRATION_PRO_MODEL,
+} from "../../../convex/lib/convexGatewayImage";
 
 export type { IllustrationPose };
+export { GEMINI_ILLUSTRATION_MODEL, GEMINI_ILLUSTRATION_PRO_MODEL };
 
-export const GEMINI_ILLUSTRATION_MODEL = "google/gemini-2.5-flash-image";
-
-/** Concurrent Gemini Flash Image calls. */
+/** Concurrent Gemini image generation calls. */
 const EDIT_CONCURRENCY = 3;
 
 export type GenerateIllustrationsInput = {
   limit?: number;
   slugs?: string[];
   poses?: IllustrationPose[];
+  /** Override Convex AI Gateway model id (defaults to GEMINI_ILLUSTRATION_MODEL). */
+  model?: string;
 };
 
 export type PreparedGenerateRequest = {
@@ -47,6 +52,7 @@ export type IllustrationGenerateAdapters = {
     slug: string;
     pose: IllustrationPose;
     prompt: string;
+    model: string;
   }) => Promise<{ imageUrl: string }>;
   startWorkflow: (input: {
     customId: string;
@@ -62,6 +68,8 @@ export type IllustrationGenerateAdapters = {
 export type RejectAndRegenerateInput = {
   speciesId: string;
   pose?: IllustrationPose;
+  /** Override Convex AI Gateway model id (defaults to GEMINI_ILLUSTRATION_PRO_MODEL). */
+  model?: string;
 };
 
 export type IllustrationRejectRegenAdapters = IllustrationGenerateAdapters & {
@@ -104,6 +112,7 @@ export async function generateIllustrations(
   input: GenerateIllustrationsInput,
   adapters: IllustrationGenerateAdapters,
 ): Promise<GenerateIllustrationsResult> {
+  const model = input.model ?? GEMINI_ILLUSTRATION_MODEL;
   const prepared = await adapters.prepare(input);
   const requests = prepared.requests;
 
@@ -111,7 +120,7 @@ export async function generateIllustrations(
     return {
       ok: true,
       mode: "gemini",
-      model: GEMINI_ILLUSTRATION_MODEL,
+      model,
       requestCount: 0,
       started: 0,
       failed: 0,
@@ -133,6 +142,7 @@ export async function generateIllustrations(
         slug: r.slug,
         pose: r.pose,
         prompt: r.prompt,
+        model,
       });
       await adapters.startWorkflow({
         customId: r.customId,
@@ -149,6 +159,7 @@ export async function generateIllustrations(
       failures.push(`${r.customId}: ${reason}`);
       console.error("Illustration Gemini edit failed", {
         customId: r.customId,
+        model,
         reason,
       });
       await adapters.failPose({ slug: r.slug, reason });
@@ -165,7 +176,7 @@ export async function generateIllustrations(
   return {
     ok: true,
     mode: "gemini",
-    model: GEMINI_ILLUSTRATION_MODEL,
+    model,
     requestCount: requests.length,
     started,
     failed,
@@ -176,7 +187,8 @@ export async function generateIllustrations(
 
 /**
  * Flip Illustration status / clear art, then regenerate through the same
- * generate path (pair or single pose). Regen cannot drift from generate.
+ * generate path (pair or single pose) using the Pro tier by default.
+ * Regen cannot drift from generate.
  */
 export async function rejectAndRegenerateIllustrations(
   input: RejectAndRegenerateInput,
@@ -184,7 +196,12 @@ export async function rejectAndRegenerateIllustrations(
 ): Promise<GenerateIllustrationsResult> {
   const { slug, poses } = await adapters.reject(input);
   return generateIllustrations(
-    { slugs: [slug], poses, limit: 1 },
+    {
+      slugs: [slug],
+      poses,
+      limit: 1,
+      model: input.model ?? GEMINI_ILLUSTRATION_PRO_MODEL,
+    },
     adapters,
   );
 }

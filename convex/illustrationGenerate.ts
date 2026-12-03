@@ -8,10 +8,10 @@ import type { Id } from "./_generated/dataModel";
 import {
   decodeImageDataUrl,
   extractGatewayImageUrl,
+  GEMINI_ILLUSTRATION_MODEL,
 } from "./lib/convexGatewayImage";
 
-export const DEFAULT_CONVEX_GATEWAY_IMAGE_MODEL =
-  "google/gemini-2.5-flash-image";
+export const DEFAULT_CONVEX_GATEWAY_IMAGE_MODEL = GEMINI_ILLUSTRATION_MODEL;
 
 const PRODUCTION_GATEWAY_HOST = "https://ai-gateway.convex.dev";
 /** Match AvianVisitors: shrink anatomy/style refs so photo style doesn't dominate. */
@@ -60,7 +60,8 @@ function formatGatewayError(status: number, bodyText: string): string {
 }
 
 /**
- * Generate a single illustration pose via Convex AI Gateway (Gemini Flash Image)
+ * Generate a single illustration pose via Convex AI Gateway (defaults to Gemini
+ * 3.1 Flash Image; callers may pass Gemini 3 Pro Image for regeneration)
  * using the species' stored anatomy ref + style print, store the raw image in
  * Convex Storage, and return its signed URL for the Workflow post-pipeline.
  */
