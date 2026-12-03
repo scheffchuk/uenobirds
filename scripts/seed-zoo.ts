@@ -11,6 +11,7 @@ const root = resolve(import.meta.dirname, "..");
 
 function main() {
   const dryRun = process.argv.includes("--dry-run");
+  const prod = process.argv.includes("--prod");
 
   const wild = JSON.parse(
     readFileSync(resolve(root, "data/guide-species.json"), "utf8"),
@@ -35,6 +36,7 @@ function main() {
   console.log(
     `Ueno Zoo species: ${zoo.length}` +
       (skippedOverlap > 0 ? ` (${skippedOverlap} wild-overlap skipped)` : "") +
+      (prod ? " [prod]" : "") +
       (dryRun ? " [dry-run]" : ""),
   );
 
@@ -48,18 +50,23 @@ function main() {
 
   if (process.env.NEXT_PUBLIC_CONVEX_URL || process.env.CONVEX_DEPLOYMENT) {
     const argsJson = JSON.stringify({ species: zoo });
-    const result = spawnSync(
-      "pnpm",
-      ["exec", "convex", "run", "species:seedZooSpecies", argsJson],
-      {
-        cwd: root,
-        encoding: "utf8",
-        env: process.env,
-        maxBuffer: 10 * 1024 * 1024,
-      },
-    );
-    if (result.status !== 0) {
-      console.error(result.stderr || result.stdout);
+    const convexArgs = ["exec", "convex", "run"];
+    if (prod) convexArgs.push("--prod");
+    convexArgs.push("species:seedZooSpecies", argsJson);
+
+    const result = spawnSync("pnpm", convexArgs, {
+      cwd: root,
+      encoding: "utf8",
+      env: process.env,
+      maxBuffer: 10 * 1024 * 1024,
+    });
+    if (result.error || result.status !== 0) {
+      console.error(
+        result.error?.message ||
+          result.stderr ||
+          result.stdout ||
+          "convex run failed",
+      );
       process.exit(result.status ?? 1);
     }
     console.log("Convex zoo seed:", result.stdout.trim());
