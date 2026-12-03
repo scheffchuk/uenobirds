@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  GEMINI_ILLUSTRATION_MODEL,
+  GEMINI_ILLUSTRATION_PRO_MODEL,
   generateIllustrations,
   rejectAndRegenerateIllustrations,
   seedAnatomyReferences,
@@ -29,14 +31,17 @@ const sampleRequest = (
 function stubAdapters(
   overrides: Partial<IllustrationGenerateAdapters> = {},
 ): IllustrationGenerateAdapters & {
+  generatedModels: string[];
   failPoseCalls: Array<{ slug: string; reason: string }>;
   startedWorkflows: string[];
   revalidatedTags: string[];
 } {
+  const generatedModels: string[] = [];
   const failPoseCalls: Array<{ slug: string; reason: string }> = [];
   const startedWorkflows: string[] = [];
   const revalidatedTags: string[] = [];
   return {
+    generatedModels,
     failPoseCalls,
     startedWorkflows,
     revalidatedTags,
@@ -44,9 +49,12 @@ function stubAdapters(
       requests: [sampleRequest()],
       skipped: [] as string[],
     })),
-    generateImage: vi.fn(async () => ({
-      imageUrl: "https://storage.example/interim.png",
-    })),
+    generateImage: vi.fn(async ({ model }) => {
+      generatedModels.push(model);
+      return {
+        imageUrl: "https://storage.example/interim.png",
+      };
+    }),
     startWorkflow: vi.fn(async (input) => {
       startedWorkflows.push(input.customId);
     }),
@@ -75,7 +83,7 @@ describe("generateIllustrations", () => {
     expect(result).toEqual({
       ok: true,
       mode: "gemini",
-      model: "google/gemini-2.5-flash-image",
+      model: GEMINI_ILLUSTRATION_MODEL,
       requestCount: 0,
       started: 0,
       failed: 0,
@@ -87,7 +95,7 @@ describe("generateIllustrations", () => {
     expect(adapters.revalidatedTags).toEqual([]);
   });
 
-  it("starts Workflow for each successful Gemini edit", async () => {
+  it("starts Workflow for each successful Gemini edit on the default Flash tier", async () => {
     const adapters = stubAdapters({
       prepare: async () => ({
         requests: [
@@ -114,7 +122,11 @@ describe("generateIllustrations", () => {
     expect(result.failed).toBe(0);
     expect(result.requestCount).toBe(2);
     expect(result.mode).toBe("gemini");
-    expect(result.model).toBe("google/gemini-2.5-flash-image");
+    expect(result.model).toBe("google/gemini-3.1-flash-image");
+    expect(adapters.generatedModels).toEqual([
+      GEMINI_ILLUSTRATION_MODEL,
+      GEMINI_ILLUSTRATION_MODEL,
+    ]);
     expect(adapters.startedWorkflows.sort()).toEqual([
       "mejiro:flight",
       "mejiro:perch",
@@ -123,6 +135,18 @@ describe("generateIllustrations", () => {
       "guide-species",
       "species:mejiro",
     ]);
+  });
+
+  it("passes an explicit model override through to generateImage and result", async () => {
+    const adapters = stubAdapters();
+
+    const result = await generateIllustrations(
+      { slugs: ["mejiro"], model: GEMINI_ILLUSTRATION_PRO_MODEL },
+      adapters,
+    );
+
+    expect(result.model).toBe(GEMINI_ILLUSTRATION_PRO_MODEL);
+    expect(adapters.generatedModels).toEqual([GEMINI_ILLUSTRATION_PRO_MODEL]);
   });
 
   it("marks failed closed when Gemini edit throws", async () => {
@@ -231,7 +255,9 @@ function stubRejectRegenAdapters(
     slugs?: string[];
     poses?: Array<"perch" | "flight">;
     limit?: number;
+    model?: string;
   }>;
+  generatedModels: string[];
   startedWorkflows: string[];
   revalidatedTags: string[];
 } {
@@ -243,12 +269,15 @@ function stubRejectRegenAdapters(
     slugs?: string[];
     poses?: Array<"perch" | "flight">;
     limit?: number;
+    model?: string;
   }> = [];
+  const generatedModels: string[] = [];
   const startedWorkflows: string[] = [];
   const revalidatedTags: string[] = [];
   return {
     rejectCalls,
     prepareInputs,
+    generatedModels,
     startedWorkflows,
     revalidatedTags,
     reject: vi.fn(async (input) => {
@@ -272,9 +301,12 @@ function stubRejectRegenAdapters(
         skipped: [],
       };
     }),
-    generateImage: vi.fn(async () => ({
-      imageUrl: "https://storage.example/interim.png",
-    })),
+    generateImage: vi.fn(async ({ model }) => {
+      generatedModels.push(model);
+      return {
+        imageUrl: "https://storage.example/interim.png",
+      };
+    }),
     startWorkflow: vi.fn(async (input) => {
       startedWorkflows.push(input.customId);
     }),
@@ -287,7 +319,7 @@ function stubRejectRegenAdapters(
 }
 
 describe("rejectAndRegenerateIllustrations", () => {
-  it("rejects the pair then regenerates both poses via generate", async () => {
+  it("rejects the pair then regenerates both poses on the Pro tier", async () => {
     const adapters = stubRejectRegenAdapters();
 
     const result = await rejectAndRegenerateIllustrations(
@@ -297,15 +329,25 @@ describe("rejectAndRegenerateIllustrations", () => {
 
     expect(adapters.rejectCalls).toEqual([{ speciesId: "species-mejiro" }]);
     expect(adapters.prepareInputs).toEqual([
-      { slugs: ["mejiro"], poses: ["perch", "flight"], limit: 1 },
+      {
+        slugs: ["mejiro"],
+        poses: ["perch", "flight"],
+        limit: 1,
+        model: GEMINI_ILLUSTRATION_PRO_MODEL,
+      },
     ]);
     expect(result).toMatchObject({
       ok: true,
       mode: "gemini",
+      model: "google/gemini-3-pro-image",
       started: 2,
       failed: 0,
       requestCount: 2,
     });
+    expect(adapters.generatedModels).toEqual([
+      GEMINI_ILLUSTRATION_PRO_MODEL,
+      GEMINI_ILLUSTRATION_PRO_MODEL,
+    ]);
     expect(adapters.startedWorkflows.sort()).toEqual([
       "mejiro:flight",
       "mejiro:perch",
@@ -316,7 +358,7 @@ describe("rejectAndRegenerateIllustrations", () => {
     ]);
   });
 
-  it("rejects a single pose then regenerates only that pose", async () => {
+  it("rejects a single pose then regenerates only that pose on the Pro tier", async () => {
     const adapters = stubRejectRegenAdapters();
 
     const result = await rejectAndRegenerateIllustrations(
@@ -328,13 +370,20 @@ describe("rejectAndRegenerateIllustrations", () => {
       { speciesId: "species-mejiro", pose: "flight" },
     ]);
     expect(adapters.prepareInputs).toEqual([
-      { slugs: ["mejiro"], poses: ["flight"], limit: 1 },
+      {
+        slugs: ["mejiro"],
+        poses: ["flight"],
+        limit: 1,
+        model: GEMINI_ILLUSTRATION_PRO_MODEL,
+      },
     ]);
     expect(result).toMatchObject({
+      model: GEMINI_ILLUSTRATION_PRO_MODEL,
       started: 1,
       failed: 0,
       requestCount: 1,
     });
+    expect(adapters.generatedModels).toEqual([GEMINI_ILLUSTRATION_PRO_MODEL]);
     expect(adapters.startedWorkflows).toEqual(["mejiro:flight"]);
     expect(adapters.revalidatedTags).toEqual([
       "guide-species",

@@ -70,7 +70,7 @@ On Vercel / `.env.local` (Next):
 1. `NEXT_PUBLIC_CONVEX_URL`
 2. `XAI_API_KEY` — vision verify (`grok-4-fast`)
 3. `FAL_KEY` — BiRefNet matting (cream-key fallback if exhausted)
-4. `AI_GATEWAY_API_KEY` — species copy + **illustration generate** (`google/gemini-2.5-flash-image`)
+4. `AI_GATEWAY_API_KEY` — species copy (illustration generation uses Convex AI Gateway: `google/gemini-3.1-flash-image` bulk, `google/gemini-3-pro-image` regen)
 5. `ILLUSTRATION_PIPELINE_SECRET` — same as Convex
 6. `SITE_URL` / `NEXT_PUBLIC_SITE_URL` — public base for `/refs/style/{perch,flight}.jpg`
 
@@ -78,8 +78,8 @@ On Vercel / `.env.local` (Next):
 
 1. Seed anatomy for a slice: Admin → **Seed anatomy (N)** (Wikipedia → Convex; served at `CONVEX_SITE_URL/refs/anatomy/:slug`)
 2. Style placeholders live in `public/refs/style/` (replace with Koson/Yoshida prints when ready)
-3. **Generate missing (20)** runs sync Gemini Flash Image (`google/gemini-2.5-flash-image` via AI Gateway), uploads PNG, starts per-pose Workflows (mat → verify → stage)
-4. Review queue: approve pair, or **Regen perch / flight / both** (re-triggers generation; works for pending review and approved)
+3. **Generate missing (20)** runs sync Gemini 3.1 Flash Image (`google/gemini-3.1-flash-image` via Convex AI Gateway), stores PNG in Convex, starts per-pose Workflows (mat → verify → stage)
+4. Review queue: approve pair, or **Regen perch / flight / both** (re-triggers generation on `google/gemini-3-pro-image`; works for pending review and approved)
 5. Incomplete leftovers: Admin → defer incomplete (or leave queued) for later **manual attach** (#7)
 
 ### About + polish (#9)

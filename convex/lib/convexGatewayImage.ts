@@ -1,3 +1,8 @@
+/** Default Convex AI Gateway model for bulk illustration generation. */
+export const GEMINI_ILLUSTRATION_MODEL = "google/gemini-3.1-flash-image";
+/** Higher-tier Convex AI Gateway model for admin reject-and-regenerate. */
+export const GEMINI_ILLUSTRATION_PRO_MODEL = "google/gemini-3-pro-image";
+
 export type DecodedGatewayImage = {
   bytes: Uint8Array;
   contentType: string;
