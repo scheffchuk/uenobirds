@@ -81,6 +81,8 @@ function bindingValue(
   return typeof value?.value === "string" ? value.value : undefined;
 }
 
+const REQUEST_TIMEOUT_MS = 30_000;
+
 function createAdapters(
   stagingDirectory: string,
   stagedFiles: Map<string, string>,
@@ -106,7 +108,10 @@ function createAdapters(
         const url = new URL("https://api.ebird.org/v2/ref/taxonomy/ebird");
         url.searchParams.set("fmt", "json");
         const body = await jsonFromResponse(
-          await fetch(url, { headers: { "X-eBirdApiToken": apiKey } }),
+          await fetch(url, {
+            headers: { "X-eBirdApiToken": apiKey },
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+          }),
         );
         if (!Array.isArray(body)) throw new Error("eBird taxonomy response was not an array");
         return body.filter((row): row is EbirdTaxon => {
@@ -134,7 +139,9 @@ function createAdapters(
         const response = await retryForbiddenRequest(
           async () => {
             await pace();
-            return fetch(url);
+            return fetch(url, {
+              signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+            });
           },
         );
         const body = asRecord(
@@ -183,7 +190,9 @@ function createAdapters(
       url.searchParams.set("format", "json");
       const body = asRecord(
         await jsonFromResponse(
-          await fetchWikidata(url),
+          await fetchWikidata(url, {
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+          }),
           `Wikidata ${scientificName}`,
         ),
       );
@@ -206,7 +215,9 @@ function createAdapters(
 
     download: async (sourceUrl): Promise<DownloadedAudio> => {
       await pace();
-      const response = await fetch(sourceUrl);
+      const response = await fetch(sourceUrl, {
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
       if (!response.ok) throw new Error(`Audio download failed: ${response.status}`);
       return {
         bytes: new Uint8Array(await response.arrayBuffer()),
@@ -244,6 +255,7 @@ async function main() {
   const stagedFiles = new Map<string, string>();
   mkdirSync(stagingDirectory, { recursive: true });
   try {
+    let cachedCount = 0;
     const result = await generateAudioManifest(
       guideSpecies,
       createAdapters(stagingDirectory, stagedFiles),
@@ -251,8 +263,20 @@ async function main() {
         generatedAt: new Date().toISOString(),
         refresh,
         previous: readPrevious(),
+        onProgress: (event) => {
+          if (event.cached) {
+            cachedCount += 1;
+            return;
+          }
+          console.log(
+            `[${event.index}/${event.total}] ${event.slug} (${event.sciName}) — audio: ${event.audioStatus}, wiki: ${event.wikipediaFound ? "yes" : "no"}`,
+          );
+        },
       },
     );
+    if (cachedCount > 0) {
+      console.log(`Preserved ${cachedCount} cached species without upstream requests.`);
+    }
 
     commitAudioManifest({
       root,

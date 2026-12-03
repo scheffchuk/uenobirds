@@ -68,7 +68,12 @@ const manifest = audioManifestData as AudioManifest;
 const manifestCredits = audioCreditsForManifest(manifest);
 
 function renderedText(value: string): string {
-  return value.replaceAll("&", "&amp;");
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("'", "&#x27;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
 }
 
 describe("AudioCredits", () => {

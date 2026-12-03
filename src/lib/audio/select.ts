@@ -32,6 +32,50 @@ export function binomialScientificName(value: string): string {
   return parts.length >= 2 ? `${parts[0]} ${parts[1]}` : value.trim();
 }
 
+/**
+ * Exact-species taxonomic synonyms for recent IOC/Clements genus splits that
+ * upstream xeno-canto and Wikidata records still index under the older genus.
+ */
+const SCIENTIFIC_NAME_SYNONYMS: Record<string, readonly string[]> = {
+  "grus carunculata": ["Bugeranus carunculatus"],
+  "ketupa nipalensis": ["Bubo nipalensis"],
+  "ketupa sumatrana": ["Bubo sumatranus"],
+  "tachyspiza gularis": ["Accipiter gularis"],
+};
+
+/**
+ * Ordered candidate scientific names for upstream exact-species lookups:
+ * primary name first, then binomial (for trinomial subspecies), then known
+ * genus-split synonyms for the exact same species.
+ */
+export function scientificNameCandidates(scientificName: string): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  const push = (name: string) => {
+    const trimmed = name.trim().replace(/\s+/g, " ");
+    if (!trimmed) return;
+    const key = normalizeScientificName(trimmed);
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(trimmed);
+  };
+
+  push(scientificName);
+  const binomial = binomialScientificName(scientificName);
+  push(binomial);
+
+  for (const key of [
+    normalizeScientificName(scientificName),
+    normalizeScientificName(binomial),
+  ]) {
+    for (const synonym of SCIENTIFIC_NAME_SYNONYMS[key] ?? []) {
+      push(synonym);
+    }
+  }
+
+  return out;
+}
+
 function recordingScientificName(recording: XenoCantoRecording): string {
   if (recording.scientificName) return recording.scientificName;
   return [recording.gen, recording.sp].filter(Boolean).join(" ");

@@ -1,7 +1,7 @@
 import {
-  binomialScientificName,
   catalogueUrlFor,
   normalizeScientificName,
+  scientificNameCandidates,
   selectRecording,
   sourceUrlFor,
 } from "./select";
@@ -38,10 +38,21 @@ export type AudioGeneratorAdapters = {
   }) => Promise<StoredAudio>;
 };
 
+export type AudioProgressEvent = {
+  index: number;
+  total: number;
+  slug: string;
+  sciName: string;
+  cached: boolean;
+  audioStatus: "available" | "unavailable";
+  wikipediaFound: boolean;
+};
+
 export type GenerateAudioManifestOptions = {
   generatedAt: string;
   refresh?: boolean;
   previous?: AudioManifest;
+  onProgress?: (event: AudioProgressEvent) => void;
 };
 
 export type AudioGenerationReport = {
@@ -115,12 +126,9 @@ function exactTaxon(
     return matches[0];
   };
 
-  const direct = lookup(scientificName);
-  if (direct) return direct;
-
-  const binomial = binomialScientificName(scientificName);
-  if (normalizeScientificName(binomial) !== normalizeScientificName(scientificName)) {
-    return lookup(binomial);
+  for (const candidate of scientificNameCandidates(scientificName)) {
+    const match = lookup(candidate);
+    if (match) return match;
   }
   return undefined;
 }
@@ -261,18 +269,27 @@ export async function generateAudioManifest(
   const failed: AudioGenerationFailure[] = [];
   let firstFailureCause: unknown;
 
-  for (const species of guideSpecies) {
+  for (const [index, species] of guideSpecies.entries()) {
     let stage: AudioGenerationFailure["stage"] = "xeno-canto";
     try {
       const old = previous.get(species.slug);
       const pinned = audioFromPrevious(old, species.sciName, refresh);
+      const cachedWikipedia =
+        !refresh && old?.sciName === species.sciName && old.wikipedia
+          ? old.wikipedia
+          : undefined;
+      const candidates = scientificNameCandidates(species.sciName);
       let audio: AudioManifestEntry["audio"];
 
       if (pinned) {
         audio = pinned;
       } else {
-        const recordings = await adapters.searchXenoCanto(species.sciName);
-        const selection = selectRecording(species.sciName, recordings);
+        let selection: ReturnType<typeof selectRecording>;
+        for (const candidate of candidates) {
+          const recordings = await adapters.searchXenoCanto(candidate);
+          selection = selectRecording(candidate, recordings);
+          if (selection) break;
+        }
         if (!selection) {
           audio = { status: "unavailable", reason: UNAVAILABLE_REASON };
           unavailable += 1;
@@ -317,17 +334,15 @@ export async function generateAudioManifest(
         ? exactTaxon(species.sciName, ebirdTaxonomy)
         : undefined;
       stage = "wikipedia";
-      let wikipedia = await adapters.lookupWikipedia(species.sciName);
-      if (!wikipedia) {
-        const binomial = binomialScientificName(species.sciName);
-        if (
-          normalizeScientificName(binomial) !==
-          normalizeScientificName(species.sciName)
-        ) {
-          wikipedia = await adapters.lookupWikipedia(binomial);
+      let wikipediaUrls = cachedWikipedia;
+      if (!wikipediaUrls) {
+        let wikipedia: WikipediaTaxon | null = null;
+        for (const candidate of candidates) {
+          wikipedia = await adapters.lookupWikipedia(candidate);
+          if (wikipedia) break;
         }
+        wikipediaUrls = wikipedia ? wikipediaUrlsForTaxon(wikipedia) : undefined;
       }
-      const wikipediaUrls = wikipedia ? wikipediaUrlsForTaxon(wikipedia) : undefined;
       const preservedEbird =
         old?.ebird && (!refresh || ebirdTaxonomy === undefined)
           ? old.ebird
@@ -343,14 +358,19 @@ export async function generateAudioManifest(
           : preservedEbird
             ? { ebird: preservedEbird }
             : {}),
-        ...(wikipediaUrls
-          ? { wikipedia: wikipediaUrls }
-          : !refresh && old?.wikipedia
-            ? { wikipedia: old.wikipedia }
-            : {}),
+        ...(wikipediaUrls ? { wikipedia: wikipediaUrls } : {}),
       };
 
       entries.push({ ...species, audio, ...links });
+      options.onProgress?.({
+        index: index + 1,
+        total: guideSpecies.length,
+        slug: species.slug,
+        sciName: species.sciName,
+        cached: Boolean(pinned && cachedWikipedia),
+        audioStatus: audio.status,
+        wikipediaFound: Boolean(wikipediaUrls),
+      });
     } catch (error) {
       if (failed.length === 0) firstFailureCause = error;
       failed.push({
