@@ -8,9 +8,12 @@ import { api } from "../../../../convex/_generated/api";
 import type { AdminSpecies } from "../../../../convex/admin";
 import type { IllustrationPose } from "../../../../convex/lib/illustrationCustomId";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import type { SpeciesHabitat, ZooGarden } from "../../../../convex/lib/habitat";
 import {
   buildSpeciesUpdatePatch,
   createSpeciesDraft,
@@ -94,28 +97,123 @@ export function SpeciesEditor({ species }: { species: AdminSpecies }) {
           />
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-4">
-          {SEASONS.map((season) => (
-            <div key={season} className="flex flex-col gap-1">
-              <Label className="capitalize">
-                {season}
-                <ProvenanceMark curated={species.prevalenceCurated[season]} />
+        {/* Habitat & Zoo exhibit metadata */}
+        <div className="flex flex-col gap-3 rounded-md border border-border/70 bg-card/50 p-3">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-2">
+              <Label>
+                Habitat
+                <ProvenanceMark curated={curated.has("habitat")} />
               </Label>
-              <Input
-                type="number"
-                min={0}
-                max={100}
-                value={draft.prevalence[season]}
-                onChange={(e) =>
-                  updateField("prevalence", {
-                    ...draft.prevalence,
-                    [season]: Number(e.target.value),
-                  })
+              <ToggleGroup
+                variant="outline"
+                size="sm"
+                spacing={0}
+                value={[draft.habitat]}
+                onValueChange={(next) => {
+                  const chosen = next[0] as SpeciesHabitat | undefined;
+                  if (chosen) updateField("habitat", chosen);
+                }}
+                aria-label="Habitat"
+              >
+                <ToggleGroupItem value="wild">Wild</ToggleGroupItem>
+                <ToggleGroupItem value="zoo">Ueno Zoo</ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+
+            <label className="flex items-center gap-2 text-xs">
+              <Checkbox
+                checked={draft.flightless}
+                onCheckedChange={(checked) =>
+                  updateField("flightless", checked === true)
                 }
               />
+              <span>
+                Flightless (single pose)
+                <ProvenanceMark curated={curated.has("flightless")} />
+              </span>
+            </label>
+          </div>
+
+          {draft.habitat === "zoo" ? (
+            <div className="flex flex-col gap-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex flex-col gap-1">
+                  <Label>
+                    Zoo garden
+                    <ProvenanceMark curated={curated.has("zooGarden")} />
+                  </Label>
+                  <ToggleGroup
+                    variant="outline"
+                    size="sm"
+                    spacing={0}
+                    value={draft.zooGarden ? [draft.zooGarden] : [""]}
+                    onValueChange={(next) => {
+                      const chosen = (next[0] ?? "") as ZooGarden | "";
+                      updateField("zooGarden", chosen);
+                    }}
+                    aria-label="Zoo garden"
+                  >
+                    <ToggleGroupItem value="">Unspecified</ToggleGroupItem>
+                    <ToggleGroupItem value="east">East (東園)</ToggleGroupItem>
+                    <ToggleGroupItem value="west">West (西園)</ToggleGroupItem>
+                  </ToggleGroup>
+                </div>
+                <Field
+                  label="Tokyo Zoo Net URL"
+                  curated={curated.has("zooUrl")}
+                  value={draft.zooUrl}
+                  onChange={(v) => updateField("zooUrl", v)}
+                />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <Field
+                  label="Exhibit area EN"
+                  curated={curated.has("zooAreaEn")}
+                  value={draft.zooAreaEn}
+                  onChange={(v) => updateField("zooAreaEn", v)}
+                />
+                <Field
+                  label="Exhibit area JA"
+                  curated={curated.has("zooAreaJa")}
+                  value={draft.zooAreaJa}
+                  onChange={(v) => updateField("zooAreaJa", v)}
+                />
+                <Field
+                  label="Exhibit area ZH-TW"
+                  curated={curated.has("zooAreaZhTw")}
+                  value={draft.zooAreaZhTw}
+                  onChange={(v) => updateField("zooAreaZhTw", v)}
+                />
+              </div>
             </div>
-          ))}
+          ) : null}
         </div>
+
+        {draft.habitat === "wild" ? (
+          <div className="grid gap-3 sm:grid-cols-4">
+            {SEASONS.map((season) => (
+              <div key={season} className="flex flex-col gap-1">
+                <Label className="capitalize">
+                  {season}
+                  <ProvenanceMark curated={species.prevalenceCurated[season]} />
+                </Label>
+                <Input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={draft.prevalence[season]}
+                  onChange={(e) =>
+                    updateField("prevalence", {
+                      ...draft.prevalence,
+                      [season]: Number(e.target.value),
+                    })
+                  }
+                />
+              </div>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       {/* Localized copy grouped by language */}
@@ -238,7 +336,11 @@ function AnatomyControls({ species }: { species: AdminSpecies }) {
   return (
     <section className="flex flex-col gap-3">
       <div>
-        <p className="text-sm font-medium">Anatomy refs (pair)</p>
+        <p className="text-sm font-medium">
+          {species.flightless
+            ? "Anatomy ref (standing / perch)"
+            : "Anatomy refs (pair)"}
+        </p>
         <p className="text-xs text-muted-foreground">
           Reference photos used as IMAGE 1 for generate. Replace blurry or wrong
           shots here.
@@ -274,34 +376,36 @@ function AnatomyControls({ species }: { species: AdminSpecies }) {
           </Button>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <span className="text-xs text-muted-foreground">Flight</span>
-          {species.anatomyFlightUrl ? (
-            <Image
-              src={species.anatomyFlightUrl}
-              alt="Flight anatomy"
-              width={192}
-              height={112}
-              className="h-24 w-auto max-w-[12rem] object-contain"
-              unoptimized
+        {!species.flightless ? (
+          <div className="flex flex-col gap-2">
+            <span className="text-xs text-muted-foreground">Flight</span>
+            {species.anatomyFlightUrl ? (
+              <Image
+                src={species.anatomyFlightUrl}
+                alt="Flight anatomy"
+                width={192}
+                height={112}
+                className="h-24 w-auto max-w-[12rem] object-contain"
+                unoptimized
+              />
+            ) : (
+              <p className="text-xs text-muted-foreground">Missing</p>
+            )}
+            <Input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => setFlightFile(e.target.files?.[0] ?? null)}
             />
-          ) : (
-            <p className="text-xs text-muted-foreground">Missing</p>
-          )}
-          <Input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(e) => setFlightFile(e.target.files?.[0] ?? null)}
-          />
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={busy || !flightFile}
-            onClick={() => void savePose("flight", flightFile)}
-          >
-            Upload flight
-          </Button>
-        </div>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy || !flightFile}
+              onClick={() => void savePose("flight", flightFile)}
+            >
+              Upload flight
+            </Button>
+          </div>
+        ) : null}
       </div>
       {message ? (
         <p className="text-xs text-muted-foreground">{message}</p>
@@ -323,25 +427,38 @@ function IllustrationControls({ species }: { species: AdminSpecies }) {
   const [error, setError] = useState<string | null>(null);
 
   async function attach() {
-    if (!perchFile || !flightFile) {
-      setError("Choose both perched and flight cutouts");
+    if (!perchFile || (!species.flightless && !flightFile)) {
+      setError(
+        species.flightless
+          ? "Choose a perched cutout"
+          : "Choose both perched and flight cutouts",
+      );
       return;
     }
     setBusy(true);
     setError(null);
     try {
-      const [perchId, perchDims, flightId, flightDims] = await Promise.all([
+      const [perchId, perchDims] = await Promise.all([
         uploadFileToConvex(generateUploadUrl, perchFile),
         readScaledImageDims(perchFile),
-        uploadFileToConvex(generateUploadUrl, flightFile),
-        readScaledImageDims(flightFile),
       ]);
+      const flightUpload =
+        !species.flightless && flightFile
+          ? await Promise.all([
+              uploadFileToConvex(generateUploadUrl, flightFile),
+              readScaledImageDims(flightFile),
+            ])
+          : null;
       await attachIllustrations({
         speciesId: species._id,
         illustrationPerch: perchId,
-        illustrationFlight: flightId,
         dimsPerch: perchDims,
-        dimsFlight: flightDims,
+        ...(flightUpload
+          ? {
+              illustrationFlight: flightUpload[0],
+              dimsFlight: flightUpload[1],
+            }
+          : {}),
       });
       setPerchFile(null);
       setFlightFile(null);
@@ -376,7 +493,11 @@ function IllustrationControls({ species }: { species: AdminSpecies }) {
   return (
     <section className="flex flex-col gap-3">
       <div>
-        <p className="text-sm font-medium">Illustrations (pair)</p>
+        <p className="text-sm font-medium">
+          {species.flightless
+            ? "Illustration (single pose)"
+            : "Illustrations (pair)"}
+        </p>
         <p className="text-xs text-muted-foreground">
           Status: {species.illustrationStatus}
         </p>
@@ -403,31 +524,33 @@ function IllustrationControls({ species }: { species: AdminSpecies }) {
           />
         </div>
 
-        <div className="flex flex-col gap-2">
-          <span className="text-xs text-muted-foreground">Flight cutout</span>
-          {species.flightUrl ? (
-            <Image
-              src={species.flightUrl}
-              alt="Flight preview"
-              width={192}
-              height={96}
-              className="h-24 w-auto object-contain"
-              unoptimized
+        {!species.flightless ? (
+          <div className="flex flex-col gap-2">
+            <span className="text-xs text-muted-foreground">Flight cutout</span>
+            {species.flightUrl ? (
+              <Image
+                src={species.flightUrl}
+                alt="Flight preview"
+                width={192}
+                height={96}
+                className="h-24 w-auto object-contain"
+                unoptimized
+              />
+            ) : (
+              <p className="text-xs text-muted-foreground">None</p>
+            )}
+            <Input
+              type="file"
+              accept="image/png,image/webp"
+              onChange={(e) => setFlightFile(e.target.files?.[0] ?? null)}
             />
-          ) : (
-            <p className="text-xs text-muted-foreground">None</p>
-          )}
-          <Input
-            type="file"
-            accept="image/png,image/webp"
-            onChange={(e) => setFlightFile(e.target.files?.[0] ?? null)}
-          />
-        </div>
+          </div>
+        ) : null}
       </div>
 
       <div className="flex flex-wrap gap-2">
         <Button size="sm" disabled={busy} onClick={() => void attach()}>
-          Attach pair
+          {species.flightless ? "Attach cutout" : "Attach pair"}
         </Button>
         <Button
           size="sm"
@@ -445,22 +568,26 @@ function IllustrationControls({ species }: { species: AdminSpecies }) {
         >
           Regen perch
         </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={busy || !canRegenPose}
-          onClick={() => void rejectPose("flight")}
-        >
-          Regen flight
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={busy || !canRegenPose}
-          onClick={() => void rejectPose()}
-        >
-          Regen both
-        </Button>
+        {!species.flightless ? (
+          <>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy || !canRegenPose}
+              onClick={() => void rejectPose("flight")}
+            >
+              Regen flight
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy || !canRegenPose}
+              onClick={() => void rejectPose()}
+            >
+              Regen both
+            </Button>
+          </>
+        ) : null}
       </div>
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
     </section>

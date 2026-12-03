@@ -96,6 +96,38 @@ describe("audio credits", () => {
     ]);
   });
 
+  it("scopes credits to listed slugs when provided", () => {
+    const withUnlisted: AudioManifest = {
+      ...manifest,
+      species: [
+        ...manifest.species,
+        {
+          slug: "balaeniceps-rex",
+          sciName: "Balaeniceps rex",
+          comNameEn: "Shoebill",
+          comNameJa: "ハシビロコウ",
+          comNameZhTw: "鯨頭鸛",
+          audio: {
+            status: "available",
+            file: "data/audio/balaeniceps-rex.mp3",
+            sourceUrl: "https://xeno-canto.org/999999",
+            catalogueNumber: "999999",
+            recordist: "Zoo Recordist",
+            licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+            license: "CC BY",
+            nonCommercial: false,
+            durationSeconds: 10,
+            sha256: "hash2",
+            bytes: 10,
+          },
+        },
+      ],
+    };
+
+    const credits = audioCreditsForManifest(withUnlisted, ["parus-major"]);
+    expect(credits.map((c) => c.slug)).toEqual(["parus-major"]);
+  });
+
   it("accepts HTTPS links and rejects unsafe external URL schemes", () => {
     expect(safeExternalUrl("https://xeno-canto.org/123456")).toBe(
       "https://xeno-canto.org/123456",

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
+import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeftIcon } from "lucide-react";
 import { AudioCredits } from "@/components/site/AudioCredits";
@@ -16,12 +17,34 @@ import { AnimatedSuspense } from "@/components/ui/animated-suspense";
 import { loadMessages } from "@/i18n/load-messages";
 import type { AppLocale } from "@/i18n/routing";
 import audioManifestData from "../../../../data/audio-manifest.json";
+import wildGuideSpeciesData from "../../../../data/guide-species.json";
 import { audioCreditsForManifest } from "@/lib/audio/credits";
 import type { AudioManifest } from "@/lib/audio/types";
+import { loadAtlasList } from "@/lib/guide/load-atlas-list";
 import { cn } from "@/lib/utils";
 
 const audioManifest = audioManifestData as AudioManifest;
-const audioCredits = audioCreditsForManifest(audioManifest);
+const wildGuideSlugs = (wildGuideSpeciesData as Array<{ slug: string }>).map(
+  (sp) => sp.slug,
+);
+
+async function loadScopedAudioCredits() {
+  if (!process.env.NEXT_PUBLIC_CONVEX_URL) {
+    return audioCreditsForManifest(audioManifest, wildGuideSlugs);
+  }
+  // Defer Convex lookup to request time so `convex deploy --cmd 'pnpm build'`
+  // on fresh preview deployments doesn't fail prerendering before functions push.
+  await connection();
+  try {
+    const listed = await loadAtlasList();
+    const listedWithAudio = listed
+      .filter((sp) => sp.audio?.status === "available")
+      .map((sp) => sp.slug);
+    return audioCreditsForManifest(audioManifest, listedWithAudio);
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const tMeta = await getTranslations("Meta");
@@ -64,32 +87,37 @@ async function AudioChrome() {
   );
 }
 
-async function AudioBody() {
-  const [localeRaw, t] = await Promise.all([
+async function AudioHeader() {
+  const t = await getTranslations("Audio");
+  return (
+    <header className="flex flex-col gap-3">
+      <h1 className="font-heading text-[clamp(26px,4vw,42px)] leading-none tracking-tight text-ink">
+        {t("title")}
+      </h1>
+      <p className="text-base leading-relaxed text-ink-2">{t("body")}</p>
+    </header>
+  );
+}
+
+async function AudioCreditsSection() {
+  const [localeRaw, t, audioCredits] = await Promise.all([
     getLocale(),
     getTranslations("Audio"),
+    loadScopedAudioCredits(),
   ]);
 
   return (
-    <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-3">
-        <h1 className="font-heading text-[clamp(26px,4vw,42px)] leading-none tracking-tight text-ink">
-          {t("title")}
-        </h1>
-        <p className="text-base leading-relaxed text-ink-2">{t("body")}</p>
-      </header>
-      <AudioCredits
-        locale={localeRaw as AppLocale}
-        credits={audioCredits}
-        labels={{
-          recordist: t("recordist"),
-          catalogue: t("catalogue"),
-          source: t("source"),
-          license: t("license"),
-          none: t("none"),
-        }}
-      />
-    </div>
+    <AudioCredits
+      locale={localeRaw as AppLocale}
+      credits={audioCredits}
+      labels={{
+        recordist: t("recordist"),
+        catalogue: t("catalogue"),
+        source: t("source"),
+        license: t("license"),
+        none: t("none"),
+      }}
+    />
   );
 }
 
@@ -100,9 +128,12 @@ export default function AudioPage() {
         <AnimatedSuspense fallback={<LocaleChromeBarFallback showTrailing={false} />}>
           <AudioChrome />
         </AnimatedSuspense>
-        <AnimatedSuspense fallback={<div className="min-h-[40vh]" aria-hidden />}>
-          <AudioBody />
-        </AnimatedSuspense>
+        <div className="flex flex-col gap-8">
+          <AudioHeader />
+          <AnimatedSuspense fallback={<div className="min-h-[40vh]" aria-hidden />}>
+            <AudioCreditsSection />
+          </AnimatedSuspense>
+        </div>
       </article>
       <Suspense fallback={<SiteFooterFallback />}>
         <LocaleSiteFooter />

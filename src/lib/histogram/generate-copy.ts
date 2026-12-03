@@ -1,11 +1,18 @@
 import { spawnSync } from "node:child_process";
+import type { SpeciesHabitat, ZooGarden } from "../../../convex/lib/habitat";
 import type { SpeciesCopy } from "./copy-plan";
 import type { GuideSpeciesSeed } from "./seed-plan";
 
 export type GenerateCopyInput = Pick<
   GuideSpeciesSeed,
   "sciName" | "comNameEn" | "comNameJa" | "comNameZhTw"
->;
+> & {
+  habitat?: SpeciesHabitat;
+  zooGarden?: ZooGarden;
+  zooAreaEn?: string;
+  zooAreaJa?: string;
+  zooAreaZhTw?: string;
+};
 
 /** Call Convex AI Gateway (`speciesCopy:generateSpeciesCopy`) for trilingual copy. */
 export async function generateSpeciesCopy(
@@ -16,6 +23,11 @@ export async function generateSpeciesCopy(
     comNameEn: input.comNameEn,
     comNameJa: input.comNameJa,
     comNameZhTw: input.comNameZhTw,
+    ...(input.habitat ? { habitat: input.habitat } : {}),
+    ...(input.zooGarden ? { zooGarden: input.zooGarden } : {}),
+    ...(input.zooAreaEn ? { zooAreaEn: input.zooAreaEn } : {}),
+    ...(input.zooAreaJa ? { zooAreaJa: input.zooAreaJa } : {}),
+    ...(input.zooAreaZhTw ? { zooAreaZhTw: input.zooAreaZhTw } : {}),
   });
   const result = spawnSync(
     "pnpm",

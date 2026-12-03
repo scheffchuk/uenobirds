@@ -7,6 +7,7 @@ import type { SeasonFilter } from "@/lib/season/types";
 import {
   hrefWithSeason,
   SEASON_FILTERS,
+  type PlaceFilter,
   type SeasonPickerPath,
 } from "@/lib/season/url";
 import { useSlidingPill } from "@/lib/ui/use-sliding-pill";
@@ -20,10 +21,12 @@ import {
 /** Season pills as FastLink navigations — prefetch all five. */
 export function SeasonPicker({
   value,
+  place,
   pathname,
   className,
 }: {
   value: SeasonFilter;
+  place?: PlaceFilter;
   pathname: SeasonPickerPath;
   className?: string;
 }) {
@@ -62,7 +65,7 @@ export function SeasonPicker({
         return (
           <FastLink
             key={id}
-            href={hrefWithSeason(pathname, id)}
+            href={hrefWithSeason(pathname, id, place)}
             replace
             prefetch={true}
             aria-label={t(id)}

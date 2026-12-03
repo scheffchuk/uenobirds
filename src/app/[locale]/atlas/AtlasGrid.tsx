@@ -1,6 +1,11 @@
 "use client";
 
-import { ArrowDownAZIcon, BarChart3Icon, CalendarRangeIcon } from "lucide-react";
+import {
+  ArrowDownAZIcon,
+  BarChart3Icon,
+  CalendarRangeIcon,
+  MapPinIcon,
+} from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -14,6 +19,7 @@ import {
   type AtlasSortKey,
   type SortableAtlasItem,
 } from "@/lib/atlas/sort";
+import type { PlaceFilter } from "@/lib/season/url";
 import type { AppLocale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
@@ -21,24 +27,55 @@ export type AtlasGridItem = SortableAtlasItem & {
   content: ReactNode;
 };
 
-const SORT_OPTIONS: { key: AtlasSortKey; labelKey: string }[] = [
+const DEFAULT_SORT_OPTIONS: { key: AtlasSortKey; labelKey: string }[] = [
   { key: "prevalence", labelKey: "sortPrevalence" },
   { key: "alpha", labelKey: "sortAlpha" },
   { key: "peak", labelKey: "sortPeak" },
 ];
 
-export function AtlasGrid({ items }: { items: AtlasGridItem[] }) {
+const ZOO_SORT_OPTIONS: { key: AtlasSortKey; labelKey: string }[] = [
+  { key: "alpha", labelKey: "sortAlpha" },
+  { key: "area", labelKey: "sortZooArea" },
+];
+
+function SortIcon({ sortKey }: { sortKey: AtlasSortKey }) {
+  switch (sortKey) {
+    case "prevalence":
+      return <BarChart3Icon aria-hidden className="size-3.5" />;
+    case "alpha":
+      return <ArrowDownAZIcon aria-hidden className="size-3.5" />;
+    case "peak":
+      return <CalendarRangeIcon aria-hidden className="size-3.5" />;
+    case "area":
+      return <MapPinIcon aria-hidden className="size-3.5" />;
+  }
+}
+
+export function AtlasGrid({
+  items,
+  place = "all",
+}: {
+  items: AtlasGridItem[];
+  place?: PlaceFilter;
+}) {
   const t = useTranslations("Atlas");
   const locale = useLocale() as AppLocale;
-  const [sortBy, setSortBy] = useState<AtlasSortKey>("prevalence");
+  const sortOptions =
+    place === "zoo" ? ZOO_SORT_OPTIONS : DEFAULT_SORT_OPTIONS;
+  const [sortBy, setSortBy] = useState<AtlasSortKey>(
+    place === "zoo" ? "alpha" : "prevalence",
+  );
+  const effectiveSort = sortOptions.some((option) => option.key === sortBy)
+    ? sortBy
+    : sortOptions[0]!.key;
   const activeSortIndex = Math.max(
     0,
-    SORT_OPTIONS.findIndex((option) => option.key === sortBy),
+    sortOptions.findIndex((option) => option.key === effectiveSort),
   );
 
   const sorted = useMemo(
-    () => sortAtlasItems(items, sortBy, locale),
-    [items, locale, sortBy],
+    () => sortAtlasItems(items, effectiveSort, locale),
+    [items, locale, effectiveSort],
   );
 
   return (
@@ -62,8 +99,8 @@ export function AtlasGrid({ items }: { items: AtlasGridItem[] }) {
               className="pointer-events-none absolute inset-y-[3px] left-[3px] z-0 w-8 rounded-full bg-background shadow-(--raised) transition-transform duration-200 ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none"
               style={{ transform: `translateX(${activeSortIndex * 100}%)` }}
             />
-            {SORT_OPTIONS.map((option) => {
-              const active = sortBy === option.key;
+            {sortOptions.map((option) => {
+              const active = effectiveSort === option.key;
               const label = t(option.labelKey);
               return (
                 <Tooltip key={option.key}>
@@ -83,13 +120,7 @@ export function AtlasGrid({ items }: { items: AtlasGridItem[] }) {
                       />
                     }
                   >
-                    {option.key === "prevalence" ? (
-                      <BarChart3Icon aria-hidden className="size-3.5" />
-                    ) : option.key === "alpha" ? (
-                      <ArrowDownAZIcon aria-hidden className="size-3.5" />
-                    ) : (
-                      <CalendarRangeIcon aria-hidden className="size-3.5" />
-                    )}
+                    <SortIcon sortKey={option.key} />
                   </TooltipTrigger>
                   <TooltipContent side="bottom">{label}</TooltipContent>
                 </Tooltip>

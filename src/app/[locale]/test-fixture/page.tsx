@@ -3,6 +3,7 @@ import { AtlasListView } from "../atlas/AtlasListView";
 import { BROWSER_FIXTURE_SPECIES } from "@/lib/fixtures/browser-species";
 import {
   requireSeasonParam,
+  resolvePlaceParam,
   type SeasonSearch,
 } from "@/lib/season/require-param";
 import { AnimatedSuspense } from "@/components/ui/animated-suspense";
@@ -14,10 +15,12 @@ async function FixtureList({
 }) {
   const params = await searchParams;
   const season = await requireSeasonParam(params, "/test-fixture");
+  const place = resolvePlaceParam(params);
   return (
     <AtlasListView
       species={BROWSER_FIXTURE_SPECIES}
       season={season}
+      place={place}
       pickerPath="/test-fixture"
     />
   );

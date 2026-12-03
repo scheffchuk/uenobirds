@@ -13,6 +13,7 @@ import type { AppLocale } from "@/i18n/routing";
 import { loadAtlasList } from "@/lib/guide/load-atlas-list";
 import {
   requireSeasonParam,
+  resolvePlaceParam,
   type SeasonSearch,
 } from "@/lib/season/require-param";
 
@@ -23,11 +24,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const params = await searchParams;
   const season = await requireSeasonParam(params, "/");
+  const place = resolvePlaceParam(params);
   const tMeta = await getTranslations("Meta");
   const t = await getTranslations("Atlas");
   return {
     title: tMeta("title"),
-    description: t(`subtitle.${season}`),
+    description: place === "zoo" ? t("subtitleZoo") : t(`subtitle.${season}`),
   };
 }
 
@@ -58,8 +60,16 @@ async function AtlasListSection({
 }) {
   const params = await searchParams;
   const season = await requireSeasonParam(params, "/");
+  const place = resolvePlaceParam(params);
   const species = await loadAtlasList();
-  return <AtlasListView species={species} season={season} pickerPath="/" />;
+  return (
+    <AtlasListView
+      species={species}
+      season={season}
+      place={place}
+      pickerPath="/"
+    />
+  );
 }
 
 function AtlasListSkeleton() {

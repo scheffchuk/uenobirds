@@ -101,4 +101,84 @@ describe("AtlasGrid with sort pill", () => {
       "Grey Heron",
     ]);
   });
+
+  it("swaps sort controls to A to Z and By zoo area when place is zoo", () => {
+    const zooItems: AtlasGridItem[] = [
+      {
+        slug: "shoebill",
+        displayName: "Shoebill",
+        habitat: "zoo",
+        zooGarden: "west",
+        zooAreaLabel: "Shoebill Exhibit",
+        prevalence: 0,
+        peakPrevalence: 0,
+        content: <span>Shoebill</span>,
+      },
+      {
+        slug: "hornbill",
+        displayName: "Great Hornbill",
+        habitat: "zoo",
+        zooGarden: "east",
+        zooAreaLabel: "Bird House",
+        prevalence: 0,
+        peakPrevalence: 0,
+        content: <span>Great Hornbill</span>,
+      },
+      {
+        slug: "flamingo",
+        displayName: "Greater Flamingo",
+        habitat: "zoo",
+        zooGarden: "west",
+        zooAreaLabel: "Flamingo Pond",
+        prevalence: 0,
+        peakPrevalence: 0,
+        content: <span>Greater Flamingo</span>,
+      },
+    ];
+
+    const container = document.createElement("div");
+    document.body.append(container);
+    const root = createRoot(container);
+    roots.push({ root, container });
+
+    act(() => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={en}>
+          <AtlasGrid items={zooItems} place="zoo" />
+        </NextIntlClientProvider>,
+      );
+    });
+
+    expect(
+      container.querySelector('button[aria-label="Most common"]'),
+    ).toBeNull();
+    expect(
+      container.querySelector('button[aria-label="Year-round peak"]'),
+    ).toBeNull();
+
+    const listTexts = () =>
+      Array.from(container.querySelectorAll("ul li")).map(
+        (li) => li.textContent,
+      );
+
+    // Defaults to A to Z in zoo-only mode.
+    expect(listTexts()).toEqual([
+      "Great Hornbill",
+      "Greater Flamingo",
+      "Shoebill",
+    ]);
+
+    const areaBtn = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="By zoo area"]',
+    )!;
+    expect(areaBtn).not.toBeNull();
+    act(() => {
+      areaBtn.click();
+    });
+    expect(listTexts()).toEqual([
+      "Great Hornbill",
+      "Greater Flamingo",
+      "Shoebill",
+    ]);
+  });
 });

@@ -59,6 +59,8 @@ function makeSpecies(overrides: Partial<AdminSpecies> = {}): AdminSpecies {
     comNameEn: "Warbling White-eye",
     comNameJa: "メジロ",
     comNameZhTw: "綠繡眼",
+    habitat: "wild",
+    flightless: false,
     listed: true,
     curatedFields: [],
     illustrationStatus: "queued",
@@ -216,10 +218,17 @@ describe("IllustrationPipelinePanel", () => {
         illustrationPerch: "p1" as Id<"_storage">,
         illustrationFlight: "f1" as Id<"_storage">,
       });
+      const completedFlightless = makeSpecies({
+        slug: "completed-flightless",
+        flightless: true,
+        anatomyRef: "a1" as Id<"_storage">,
+        illustrationStatus: "approved",
+        illustrationPerch: "p1" as Id<"_storage">,
+      });
       const species = [
         completedSpecies,
+        completedFlightless,
         makeSpecies({ ...completedSpecies, anatomyRefFlight: undefined }),
-        makeSpecies({ ...readySpecies, listed: false }),
         makeSpecies({ ...readySpecies, anatomyRef: undefined }),
         makeSpecies({ ...readySpecies, anatomyRefFlight: undefined }),
         makeSpecies({ ...completedSpecies, illustrationStatus: "pendingReview" }),
@@ -256,6 +265,42 @@ describe("IllustrationPipelinePanel", () => {
       }
     },
   );
+
+  it("counts unlisted and perch-only flightless species as eligible", () => {
+    const species = [
+      makeSpecies({
+        slug: "unlisted-flying",
+        listed: false,
+        anatomyRef: "a1" as Id<"_storage">,
+        anatomyRefFlight: "a2" as Id<"_storage">,
+      }),
+      makeSpecies({
+        slug: "flightless-zoo",
+        flightless: true,
+        anatomyRef: "a3" as Id<"_storage">,
+      }),
+      makeSpecies({
+        slug: "flightless-done",
+        flightless: true,
+        anatomyRef: "a4" as Id<"_storage">,
+        illustrationStatus: "approved",
+        illustrationPerch: "p4" as Id<"_storage">,
+      }),
+    ];
+    const container = render(
+      <IllustrationPipelinePanel
+        species={species}
+        activeFilter="all"
+        onSelectFilter={vi.fn()}
+        onJumpToSpecies={vi.fn()}
+      />,
+    );
+    const generateBtn = [...container.querySelectorAll("button")].find(
+      (button) => button.textContent === "Generate missing (2)",
+    );
+    expect(generateBtn).toBeDefined();
+    expect(generateBtn?.disabled).toBe(false);
+  });
 });
 
 describe("SpeciesManager + SpeciesEditor", () => {

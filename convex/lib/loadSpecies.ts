@@ -1,5 +1,6 @@
 import type { QueryCtx } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
+import { projectPublicHabitatFields } from "./habitat";
 import { SEASONS, type SeasonalPrevalence } from "./seedPlan";
 
 export async function loadPrevalenceForSpecies(
@@ -100,6 +101,7 @@ export async function loadAtlasListSpecies(ctx: QueryCtx) {
         comNameEn: sp.comNameEn,
         comNameJa: sp.comNameJa,
         comNameZhTw: sp.comNameZhTw,
+        ...projectPublicHabitatFields(sp),
         listed: true,
         prevalence: await loadPrevalenceForSpecies(ctx, sp._id),
         ...(imageUrl ? { imageUrl } : {}),

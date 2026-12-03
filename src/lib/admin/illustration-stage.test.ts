@@ -62,9 +62,36 @@ describe("planStageIllustrationPose", () => {
       illustrationStatus: "pendingReview",
     });
   });
+
+  it("reaches pendingReview on perch alone for flightless species", () => {
+    expect(
+      planStageIllustrationPose({
+        pose: "perch",
+        storageId: "perch_id",
+        mask: { w: 8, h: 1, bits: "/w==" },
+        dims: [560, 400],
+        existing: {},
+        flightless: true,
+      }),
+    ).toEqual({
+      illustrationPerch: "perch_id",
+      maskPerch: { w: 8, h: 1, bits: "/w==" },
+      dimsPerch: [560, 400],
+      illustrationStatus: "pendingReview",
+    });
+  });
 });
 
 describe("selectPosesToGenerate", () => {
+  it("generates only perch for flightless species", () => {
+    expect(selectPosesToGenerate({ flightless: true })).toEqual(["perch"]);
+    expect(
+      selectPosesToGenerate(
+        { illustrationPerch: "p", flightless: true },
+        ["perch", "flight"],
+      ),
+    ).toEqual(["perch"]);
+  });
   it("generates only the missing pose when one cutout is already staged", () => {
     expect(
       selectPosesToGenerate({ illustrationFlight: "flight_id" }),

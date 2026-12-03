@@ -12,6 +12,16 @@ export function isSeasonFilter(value: string): value is SeasonFilter {
   return SEASON_FILTER_SET.has(value);
 }
 
+export const PLACE_FILTERS = ["all", "wild", "zoo"] as const;
+
+export type PlaceFilter = (typeof PLACE_FILTERS)[number];
+
+const PLACE_FILTER_SET: ReadonlySet<string> = new Set(PLACE_FILTERS);
+
+export function isPlaceFilter(value: string): value is PlaceFilter {
+  return PLACE_FILTER_SET.has(value);
+}
+
 /** `?season=` when valid; otherwise undefined (do not invent a default). */
 export function readSeasonSearchParam(
   value: string | string[] | undefined,
@@ -19,6 +29,15 @@ export function readSeasonSearchParam(
   const raw = Array.isArray(value) ? value[0] : value;
   if (typeof raw === "string" && isSeasonFilter(raw)) return raw;
   return undefined;
+}
+
+/** `?place=` when valid; defaults to `"all"` when missing or invalid. */
+export function readPlaceSearchParam(
+  value: string | string[] | undefined,
+): PlaceFilter {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (typeof raw === "string" && isPlaceFilter(raw)) return raw;
+  return "all";
 }
 
 /**
@@ -32,7 +51,7 @@ export function resolveSeasonFilter(
   return readSeasonSearchParam(value) ?? seasonAt(instant);
 }
 
-/** Paths that may carry a Season filter query. */
+/** Paths that may carry a Season/Place filter query. */
 export type SeasonHrefPath =
   | "/"
   | "/test-fixture"
@@ -41,10 +60,19 @@ export type SeasonHrefPath =
 /** Atlas home and the Atlas Playwright fixture. */
 export type SeasonPickerPath = "/" | "/test-fixture";
 
-/** Pathname, or pathname + `?season=` when a filter is present (including all). */
+export type FilterQuery = {
+  season?: SeasonFilter;
+  place?: Exclude<PlaceFilter, "all">;
+};
+
+/** Pathname, or pathname + `?season=` / non-default `?place=`. */
 export function hrefWithSeason(
   pathname: SeasonHrefPath,
   season: SeasonFilter | undefined,
-): SeasonHrefPath | { pathname: SeasonHrefPath; query: { season: SeasonFilter } } {
-  return season ? { pathname, query: { season } } : pathname;
+  place?: PlaceFilter,
+): SeasonHrefPath | { pathname: SeasonHrefPath; query: FilterQuery } {
+  const query: FilterQuery = {};
+  if (season) query.season = season;
+  if (place && place !== "all") query.place = place;
+  return Object.keys(query).length > 0 ? { pathname, query } : pathname;
 }

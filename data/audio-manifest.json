@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-09-06T01:40:52.028Z",
+  "generatedAt": "2026-12-03T06:09:45.202Z",
   "species": [
     {
       "slug": "accipiter-nisus",
@@ -732,7 +732,7 @@
       },
       "wikipedia": {
         "en": "https://en.wikipedia.org/wiki/Masked_bunting",
-        "ja": "https://en.wikipedia.org/wiki/Masked_bunting",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%AA%E3%82%B8",
         "zhTw": "https://zh.wikipedia.org/zh-tw/%E8%8A%B1%E8%84%B8%E9%B9%80"
       }
     },
@@ -1575,8 +1575,26 @@
       "comNameJa": "Japanese Sparrowhawk",
       "comNameZhTw": "Japanese Sparrowhawk",
       "audio": {
-        "status": "unavailable",
-        "reason": "No exact-name xeno-canto recording with an accepted licence was found."
+        "status": "available",
+        "file": "data/audio/tachyspiza-gularis-ad3153a0360e8d1a.mp3",
+        "sourceUrl": "https://xeno-canto.org/266716",
+        "catalogueNumber": "266716",
+        "recordist": "Albert Lastukhin",
+        "soundType": "song",
+        "quality": "C",
+        "originalFilename": "XC266716-Accipiter gularis 150502_001, Грибное,A.MP3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 5,
+        "sha256": "ad3153a0360e8d1a89b3e8bf24fc8c76100e7820f4d3d917f19542159584ad65",
+        "bytes": 138884,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Japanese_sparrowhawk",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%84%E3%83%9F",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E6%97%A5%E6%9C%AC%E6%9D%BE%E9%9B%80%E9%B7%B9"
       }
     },
     {
@@ -1733,6 +1751,1678 @@
         "en": "https://en.wikipedia.org/wiki/Warbling_white-eye",
         "ja": "https://ja.wikipedia.org/wiki/%E3%83%A1%E3%82%B8%E3%83%AD",
         "zhTw": "https://zh.wikipedia.org/zh-tw/%E6%97%A5%E8%8F%B2%E7%B9%A1%E7%9C%BC"
+      }
+    },
+    {
+      "slug": "amaurornis-phoenicurus",
+      "sciName": "Amaurornis phoenicurus",
+      "comNameEn": "White-breasted Waterhen",
+      "comNameJa": "シロハラクイナ",
+      "comNameZhTw": "白腹秧雞",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/amaurornis-phoenicurus-6adc7bd5cbe6f529.wav",
+        "sourceUrl": "https://xeno-canto.org/842521",
+        "catalogueNumber": "842521",
+        "recordist": "Sam Hambly",
+        "soundType": "song",
+        "quality": "A",
+        "originalFilename": "XC842521-WBW1236.wav",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 9,
+        "sha256": "6adc7bd5cbe6f52941d4117c3ce2e48450d138cf133588b722c8c1e7097be717",
+        "bytes": 831954,
+        "contentType": "audio/wav"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/White-breasted_waterhen",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%AD%E3%83%8F%E3%83%A9%E3%82%AF%E3%82%A4%E3%83%8A",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E7%99%BD%E8%85%B9%E7%A7%A7%E9%9B%9E"
+      }
+    },
+    {
+      "slug": "anser-cygnoides",
+      "sciName": "Anser cygnoides",
+      "comNameEn": "Swan Goose",
+      "comNameJa": "サカツラガン",
+      "comNameZhTw": "鴻雁",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/anser-cygnoides-0b39961765bd95c3.mp3",
+        "sourceUrl": "https://xeno-canto.org/61962",
+        "catalogueNumber": "61962",
+        "recordist": "Christoph Bock",
+        "soundType": "call",
+        "quality": "B",
+        "originalFilename": "100806 swan goose C 01.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/2.5/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 2,
+        "sha256": "0b39961765bd95c36f81a82dcc4348a044fd07fa708affdd4d677f7c72055020",
+        "bytes": 51419,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Swan_goose",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%B5%E3%82%AB%E3%83%84%E3%83%A9%E3%82%AC%E3%83%B3",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E9%B8%BF%E9%9B%81"
+      }
+    },
+    {
+      "slug": "argusianus-argus",
+      "sciName": "Argusianus argus",
+      "comNameEn": "Great Argus",
+      "comNameJa": "セイラン",
+      "comNameZhTw": "青鸞",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/argusianus-argus-bf47fc7a5fd07b77.mp3",
+        "sourceUrl": "https://xeno-canto.org/192449",
+        "catalogueNumber": "192449",
+        "recordist": "Mike Nelson",
+        "soundType": "song",
+        "quality": "C",
+        "originalFilename": "192449",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 2,
+        "sha256": "bf47fc7a5fd07b7761b0fc8d8efbb1b246c0a43cd34ce3c48f0a136b9715cb1d",
+        "bytes": 21312,
+        "contentType": "text/html"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Great_argus",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%BB%E3%82%A4%E3%83%A9%E3%83%B3",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E5%A4%A7%E7%9C%BC%E6%96%91%E9%9B%89"
+      }
+    },
+    {
+      "slug": "balaeniceps-rex",
+      "sciName": "Balaeniceps rex",
+      "comNameEn": "Shoebill",
+      "comNameJa": "ハシビロコウ",
+      "comNameZhTw": "鯨頭鸛",
+      "audio": {
+        "status": "unavailable",
+        "reason": "No exact-name xeno-canto recording with an accepted licence was found."
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Shoebill",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%8F%E3%82%B7%E3%83%93%E3%83%AD%E3%82%B3%E3%82%A6",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E9%B2%B8%E5%A4%B4%E9%B9%B3"
+      }
+    },
+    {
+      "slug": "bambusicola-thoracicus",
+      "sciName": "Bambusicola thoracicus",
+      "comNameEn": "Chinese Bamboo-Partridge",
+      "comNameJa": "コジュケイ",
+      "comNameZhTw": "灰胸竹雞",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/bambusicola-thoracicus-298a9b3699b14da0.mp3",
+        "sourceUrl": "https://xeno-canto.org/304198",
+        "catalogueNumber": "304198",
+        "recordist": "Qin Huang",
+        "soundType": "song",
+        "quality": "B",
+        "originalFilename": "XC304198-Chinese Bamboo Partridge_Songyang,Ruoliao_20130405_LS110194.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 4,
+        "sha256": "298a9b3699b14da032767c7fbc4642d377834785d1d39b94a8b740cb3aa48e58",
+        "bytes": 184488,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Chinese_bamboo_partridge",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%B3%E3%82%B8%E3%83%A5%E3%82%B1%E3%82%A4",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E7%81%B0%E8%83%B8%E7%AB%B9%E9%B8%A1"
+      }
+    },
+    {
+      "slug": "branta-hutchinsii",
+      "sciName": "Branta hutchinsii",
+      "comNameEn": "Cackling Goose",
+      "comNameJa": "シジュウカラガン",
+      "comNameZhTw": "小加拿大雁",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/branta-hutchinsii-dd79f66ee1f75977.wav",
+        "sourceUrl": "https://xeno-canto.org/773330",
+        "catalogueNumber": "773330",
+        "recordist": "William Whitehead",
+        "soundType": "call",
+        "quality": "D",
+        "originalFilename": "XC773330-CacklingGoose.wav",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 0,
+        "sha256": "dd79f66ee1f7597730b75440d19c27d7ae68198a59c64a6a7e688df47eb0cec3",
+        "bytes": 42286,
+        "contentType": "audio/wav"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Cackling_goose",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%82%B8%E3%83%A5%E3%82%A6%E3%82%AB%E3%83%A9%E3%82%AC%E3%83%B3",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E5%B0%8F%E5%8A%A0%E6%8B%BF%E5%A4%A7%E9%9B%81"
+      }
+    },
+    {
+      "slug": "bubo-africanus",
+      "sciName": "Bubo africanus",
+      "comNameEn": "Spotted Eagle-Owl",
+      "comNameJa": "アビシニアンワシミミズク",
+      "comNameZhTw": "點斑鵰鴞",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/bubo-africanus-b792ba88b65ff459.mp3",
+        "sourceUrl": "https://xeno-canto.org/301912",
+        "catalogueNumber": "301912",
+        "recordist": "Teet Sirotkin",
+        "soundType": "song",
+        "quality": "A",
+        "originalFilename": "XC301912-20151210 Spotted Eagle Owl Gorongosa Adventure Camp.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 6,
+        "sha256": "b792ba88b65ff459f52035416df7d4bb0876bdbbd63f95f589b1bf29271f3fc0",
+        "bytes": 185929,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Spotted_eagle-owl",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%95%E3%83%AA%E3%82%AB%E3%83%AF%E3%82%B7%E3%83%9F%E3%83%9F%E3%82%BA%E3%82%AF",
+        "zhTw": "https://en.wikipedia.org/wiki/Spotted_eagle-owl"
+      }
+    },
+    {
+      "slug": "bubo-scandiacus",
+      "sciName": "Bubo scandiacus",
+      "comNameEn": "Snowy Owl",
+      "comNameJa": "シロフクロウ",
+      "comNameZhTw": "雪鴞",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/bubo-scandiacus-bf05d70c96908a01.mp3",
+        "sourceUrl": "https://xeno-canto.org/343145",
+        "catalogueNumber": "343145",
+        "recordist": "Tero Linjama",
+        "soundType": "song",
+        "quality": "A",
+        "originalFilename": "XC343145-486_bubsca_naarassoidin2_Suomi_Ähtäri_2012-02-27.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 9,
+        "sha256": "bf05d70c96908a011a9efc2286be896dcd202031e037e99d5dcfd6f76ef9a579",
+        "bytes": 159808,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Snowy_owl",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%AD%E3%83%95%E3%82%AF%E3%83%AD%E3%82%A6",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E9%9B%AA%E9%B8%AE"
+      }
+    },
+    {
+      "slug": "cacatua-ophthalmica",
+      "sciName": "Cacatua ophthalmica",
+      "comNameEn": "Blue-eyed Cockatoo",
+      "comNameJa": "アオメキバタン",
+      "comNameZhTw": "藍眼鳳頭鸚鵡",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/cacatua-ophthalmica-9aa62f34a2a19a42.mp3",
+        "sourceUrl": "https://xeno-canto.org/24660",
+        "catalogueNumber": "24660",
+        "recordist": "Frank Lambert",
+        "soundType": "flight call",
+        "quality": "unknown",
+        "originalFilename": "COCKATOOBlueEyed_FL11Aug.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 22,
+        "sha256": "9aa62f34a2a19a423bf8095a9655f820ab93aa84551e47337cf8e054b181a948",
+        "bytes": 894902,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Blue-eyed_cockatoo",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%AB%E3%83%AA%E3%83%A1%E3%82%BF%E3%82%A4%E3%83%8F%E3%82%AF%E3%82%AA%E3%82%A6%E3%83%A0",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E8%93%9D%E7%9C%BC%E5%87%A4%E5%A4%B4%E9%B9%A6%E9%B9%89"
+      }
+    },
+    {
+      "slug": "chrysolophus-amherstiae",
+      "sciName": "Chrysolophus amherstiae",
+      "comNameEn": "Lady Amherst's Pheasant",
+      "comNameJa": "ギンケイ",
+      "comNameZhTw": "白腹錦雞",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/chrysolophus-amherstiae-41eff1591b332521.wav",
+        "sourceUrl": "https://xeno-canto.org/1015850",
+        "catalogueNumber": "1015850",
+        "recordist": "David Darrell-Lambert",
+        "soundType": "song",
+        "quality": "B",
+        "originalFilename": "XC1015850-Lady-Amherst-s-Pheasant-singing-good-2015-05-25-Lidlington_edited.wav",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 2,
+        "sha256": "41eff1591b332521465a264e004dac125cb64f8f3eebd533825ab467d98b8b7f",
+        "bytes": 856562,
+        "contentType": "audio/wav"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Lady_Amherst's_pheasant",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%AE%E3%83%B3%E3%82%B1%E3%82%A4",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E7%99%BD%E8%85%B9%E9%94%A6%E9%B8%A1"
+      }
+    },
+    {
+      "slug": "chrysolophus-pictus",
+      "sciName": "Chrysolophus pictus",
+      "comNameEn": "Golden Pheasant",
+      "comNameJa": "キンケイ",
+      "comNameZhTw": "紅腹錦雞",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/chrysolophus-pictus-ca6e703a4a3a9250.mp3",
+        "sourceUrl": "https://xeno-canto.org/40965",
+        "catalogueNumber": "40965",
+        "recordist": "Brian Cox",
+        "soundType": "song",
+        "quality": "A",
+        "originalFilename": "golden pheasant Foping.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/2.5/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 2,
+        "sha256": "ca6e703a4a3a925013554c4ffe4748de914d2bdfa99021ea718980d8f617c421",
+        "bytes": 46106,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Golden_pheasant",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%AD%E3%83%B3%E3%82%B1%E3%82%A4",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E7%BA%A2%E8%85%B9%E9%94%A6%E9%B8%A1"
+      }
+    },
+    {
+      "slug": "ciconia-boyciana",
+      "sciName": "Ciconia boyciana",
+      "comNameEn": "Oriental Stork",
+      "comNameJa": "ニホンコウノトリ",
+      "comNameZhTw": "東方白鸛",
+      "audio": {
+        "status": "unavailable",
+        "reason": "No exact-name xeno-canto recording with an accepted licence was found."
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Oriental_stork",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%B3%E3%82%A6%E3%83%8E%E3%83%88%E3%83%AA",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E4%B8%9C%E6%96%B9%E7%99%BD%E9%B9%B3"
+      }
+    },
+    {
+      "slug": "columba-janthina",
+      "sciName": "Columba janthina",
+      "comNameEn": "Japanese Wood-Pigeon",
+      "comNameJa": "カラスバト",
+      "comNameZhTw": "黑林鴿",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/columba-janthina-db20613cbf3511e4.wav",
+        "sourceUrl": "https://xeno-canto.org/797113",
+        "catalogueNumber": "797113",
+        "recordist": "Ding Li Yong",
+        "soundType": "song",
+        "quality": "A",
+        "originalFilename": "XC797113-Japanese-Wood-Pigeon_Amami1.wav",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 7,
+        "sha256": "db20613cbf3511e4924fa3450b471abf45624d2592db4613cb439cdf53c312ff",
+        "bytes": 1329446,
+        "contentType": "audio/wav"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Black_wood_pigeon",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%AB%E3%83%A9%E3%82%B9%E3%83%90%E3%83%88",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E9%BB%91%E6%9E%97%E9%B8%BD"
+      }
+    },
+    {
+      "slug": "columba-janthina-nitens",
+      "sciName": "Columba janthina nitens",
+      "comNameEn": "Red-headed Wood-Pigeon",
+      "comNameJa": "アカガシラカラスバト",
+      "comNameZhTw": "赤頭黑林鴿",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/columba-janthina-nitens-db20613cbf3511e4.wav",
+        "sourceUrl": "https://xeno-canto.org/797113",
+        "catalogueNumber": "797113",
+        "recordist": "Ding Li Yong",
+        "soundType": "song",
+        "quality": "A",
+        "originalFilename": "XC797113-Japanese-Wood-Pigeon_Amami1.wav",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 7,
+        "sha256": "db20613cbf3511e4924fa3450b471abf45624d2592db4613cb439cdf53c312ff",
+        "bytes": 1329446,
+        "contentType": "audio/wav"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Black_wood_pigeon",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%AB%E3%83%A9%E3%82%B9%E3%83%90%E3%83%88",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E9%BB%91%E6%9E%97%E9%B8%BD"
+      }
+    },
+    {
+      "slug": "crax-fasciolata",
+      "sciName": "Crax fasciolata",
+      "comNameEn": "Bare-faced Curassow",
+      "comNameJa": "ハゲガオホウカンチョウ",
+      "comNameZhTw": "裸面鳳冠雉",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/crax-fasciolata-f03cd9817cea3339.mp3",
+        "sourceUrl": "https://xeno-canto.org/432373",
+        "catalogueNumber": "432373",
+        "recordist": "JAYRSON ARAUJO DE OLIVEIRA",
+        "soundType": "song",
+        "quality": "D",
+        "originalFilename": "XC432373-Mutum Coruja preta3 (Crax fasciolata-OK-OK) 25-08-18 3e49.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 2,
+        "sha256": "f03cd9817cea3339c7c53ecdd14cccb065c2b98b4c3e02bdcef410238e7cd173",
+        "bytes": 53345,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Bare-faced_curassow",
+        "ja": "https://en.wikipedia.org/wiki/Bare-faced_curassow",
+        "zhTw": "https://en.wikipedia.org/wiki/Bare-faced_curassow"
+      }
+    },
+    {
+      "slug": "cyanoptila-cyanomelana",
+      "sciName": "Cyanoptila cyanomelana",
+      "comNameEn": "Blue-and-white Flycatcher",
+      "comNameJa": "オオルリ",
+      "comNameZhTw": "白腹藍姬鶲",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/cyanoptila-cyanomelana-63a0d1d714dff917.wav",
+        "sourceUrl": "https://xeno-canto.org/1161565",
+        "catalogueNumber": "1161565",
+        "recordist": "rostratu",
+        "soundType": "song",
+        "quality": "D",
+        "originalFilename": "XC1161565-20260606_114105.wav",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 9,
+        "sha256": "63a0d1d714dff917c42183128824959802b4cf18be060ea5b0a86c11b5acdbdd",
+        "bytes": 804344,
+        "contentType": "audio/wav"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Blue-and-white_flycatcher",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%AA%E3%82%AA%E3%83%AB%E3%83%AA",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E7%99%BD%E8%85%B9%E8%97%8D%E9%B6%B2"
+      }
+    },
+    {
+      "slug": "cygnus-columbianus",
+      "sciName": "Cygnus columbianus",
+      "comNameEn": "Tundra Swan",
+      "comNameJa": "コハクチョウ",
+      "comNameZhTw": "小天鵝",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/cygnus-columbianus-7be15894dce18cd7.mp3",
+        "sourceUrl": "https://xeno-canto.org/738706",
+        "catalogueNumber": "738706",
+        "recordist": "Seth Beaudreault (Toolik Field Station)",
+        "soundType": "call, song",
+        "quality": "C",
+        "originalFilename": "XC738706-20220520TUSW01final.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 11,
+        "sha256": "7be15894dce18cd7a188dc73b6b383d61cdabdd0d64e6f2c1ae60109861547b5",
+        "bytes": 478038,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Tundra_swan",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%B3%E3%83%8F%E3%82%AF%E3%83%81%E3%83%A7%E3%82%A6",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E5%B0%8F%E5%A4%A9%E9%B9%85"
+      }
+    },
+    {
+      "slug": "dromaius-novaehollandiae",
+      "sciName": "Dromaius novaehollandiae",
+      "comNameEn": "Emu",
+      "comNameJa": "エミュー",
+      "comNameZhTw": "鴯鶓",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/dromaius-novaehollandiae-dcb8a6e01a992f32.mp3",
+        "sourceUrl": "https://xeno-canto.org/343777",
+        "catalogueNumber": "343777",
+        "recordist": "Greg McLachlan",
+        "soundType": "call",
+        "quality": "B",
+        "originalFilename": "XC343777-GMCLAC_1892-Emu.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 3,
+        "sha256": "dcb8a6e01a992f32db68d96919db996f502a0199fd583c6155d321d35c983986",
+        "bytes": 91875,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Emu",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%A8%E3%83%9F%E3%83%A5%E3%83%BC",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E9%B8%B8%E9%B9%8B"
+      }
+    },
+    {
+      "slug": "emberiza-cioides",
+      "sciName": "Emberiza cioides",
+      "comNameEn": "Meadow Bunting",
+      "comNameJa": "ホオジロ",
+      "comNameZhTw": "草鵐",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/emberiza-cioides-d115dffc120c8dd8.mp3",
+        "sourceUrl": "https://xeno-canto.org/665056",
+        "catalogueNumber": "665056",
+        "recordist": "Zhou Zhe 周哲",
+        "soundType": "song",
+        "quality": "A",
+        "originalFilename": "XC665056-30932 三道眉草鹀.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 2,
+        "sha256": "d115dffc120c8dd87a6f2bef6e06e29c56a7d81f9fd86cc8359160400f06219c",
+        "bytes": 101004,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Meadow_bunting",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%9B%E3%82%AA%E3%82%B8%E3%83%AD",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E4%B8%89%E9%81%93%E7%9C%89%E8%8D%89%E9%B9%80"
+      }
+    },
+    {
+      "slug": "ficedula-narcissina",
+      "sciName": "Ficedula narcissina",
+      "comNameEn": "Narcissus Flycatcher",
+      "comNameJa": "キビタキ",
+      "comNameZhTw": "黃眉黃鶲",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/ficedula-narcissina-e9c0ff437db30e6e.mp3",
+        "sourceUrl": "https://xeno-canto.org/285927",
+        "catalogueNumber": "285927",
+        "recordist": "Peter Boesman",
+        "soundType": "song",
+        "quality": "A",
+        "originalFilename": "XC285927-LS_58471 Narcissus Flycatcher song A.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 22,
+        "sha256": "e9c0ff437db30e6ea7d8b4ae4e17742fdcbb978a9cdd468a4b1f207165e1606d",
+        "bytes": 550079,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Narcissus_flycatcher",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%AD%E3%83%93%E3%82%BF%E3%82%AD",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E9%BB%84%E7%9C%89%E5%A7%AC%E9%B9%9F"
+      }
+    },
+    {
+      "slug": "gallus-gallus",
+      "sciName": "Gallus gallus",
+      "comNameEn": "Domestic Chicken",
+      "comNameJa": "ニワトリ",
+      "comNameZhTw": "家雞",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/gallus-gallus-d2a917688290ca8a.mp3",
+        "sourceUrl": "https://xeno-canto.org/680226",
+        "catalogueNumber": "680226",
+        "recordist": "Jorge Leitão",
+        "soundType": "song",
+        "quality": "B",
+        "originalFilename": "XC680226-2020.09.11_10.21_01.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 0,
+        "sha256": "d2a917688290ca8afe87de341855edd23b4245a1e9bff10ca2f29cfc9494f5ee",
+        "bytes": 29619,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Red_junglefowl",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%BB%E3%82%AD%E3%82%B7%E3%83%A7%E3%82%AF%E3%83%A4%E3%82%B1%E3%82%A4",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E5%8E%9F%E9%9B%9E"
+      }
+    },
+    {
+      "slug": "garrulus-lidthi",
+      "sciName": "Garrulus lidthi",
+      "comNameEn": "Lidth's Jay",
+      "comNameJa": "ルリカケス",
+      "comNameZhTw": "琉球松鴉",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/garrulus-lidthi-1a93a09e3d741141.mp3",
+        "sourceUrl": "https://xeno-canto.org/528841",
+        "catalogueNumber": "528841",
+        "recordist": "Okamoto Keita Sin",
+        "soundType": "song",
+        "quality": "A",
+        "originalFilename": "XC528841-Jay, Lidth's_2018-05-16_1819_Japan_Amami_YachoKansatsuNoMori.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 17,
+        "sha256": "1a93a09e3d74114137fbd133076503c38df1931c244f2befb3d2d68bd180e3e4",
+        "bytes": 516039,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Lidth's_jay",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%AB%E3%83%AA%E3%82%AB%E3%82%B1%E3%82%B9",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E7%90%89%E7%90%83%E6%9D%BE%E9%B8%A6"
+      }
+    },
+    {
+      "slug": "geronticus-calvus",
+      "sciName": "Geronticus calvus",
+      "comNameEn": "Southern Bald Ibis",
+      "comNameJa": "ハゲトキ",
+      "comNameZhTw": "禿䴉",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/geronticus-calvus-6b12b8893e5cb468.wav",
+        "sourceUrl": "https://xeno-canto.org/902587",
+        "catalogueNumber": "902587",
+        "recordist": "Guilherme Melo",
+        "soundType": "call, flight call",
+        "quality": "B",
+        "originalFilename": "XC902587-MixPre-026_Southern_bald_ibis_01.wav",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 18,
+        "sha256": "6b12b8893e5cb468ce10d3ff90031de1d795297a6d3452f2a089dfbbe5f18f51",
+        "bytes": 3567760,
+        "contentType": "audio/wav"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Southern_bald_ibis",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%8F%E3%82%B2%E3%83%88%E3%82%AD",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E7%A6%BF%E4%B4%89"
+      }
+    },
+    {
+      "slug": "geronticus-eremita",
+      "sciName": "Geronticus eremita",
+      "comNameEn": "Northern Bald Ibis",
+      "comNameJa": "ホオアカトキ",
+      "comNameZhTw": "隱䴉",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/geronticus-eremita-e1d537a5380974ba.mp3",
+        "sourceUrl": "https://xeno-canto.org/361541",
+        "catalogueNumber": "361541",
+        "recordist": "José Carlos Sires y Eloisa Matheu",
+        "soundType": "call",
+        "quality": "A",
+        "originalFilename": "XC361541-geronticus eremita 37 barca de vejer 01-03-2017.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 2,
+        "sha256": "e1d537a5380974ba401f9697ef55b0b5c8bb28da9c96507f683b83e8813d2391",
+        "bytes": 43706,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Northern_bald_ibis",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%9B%E3%82%AA%E3%82%A2%E3%82%AB%E3%83%88%E3%82%AD",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E9%9A%B1%E4%B4%89"
+      }
+    },
+    {
+      "slug": "grus-carunculata",
+      "sciName": "Grus carunculata",
+      "comNameEn": "Wattled Crane",
+      "comNameJa": "ホオカザリヅル",
+      "comNameZhTw": "肉垂鶴",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/grus-carunculata-74f96a4aa46bb81c.mp3",
+        "sourceUrl": "https://xeno-canto.org/210052",
+        "catalogueNumber": "210052",
+        "recordist": "Andrew Spencer",
+        "soundType": "call",
+        "quality": "A",
+        "originalFilename": "XC210052-Wattled Crane2015-1-9-1.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 10,
+        "sha256": "74f96a4aa46bb81cbd6a7269a7d1873ef40c0b17ea8fa5dd6f636fdf0eb1780d",
+        "bytes": 418372,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Wattled_crane",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%9B%E3%82%AA%E3%82%AB%E3%82%B6%E3%83%AA%E3%83%85%E3%83%AB",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E8%82%89%E5%9E%82%E9%B9%A4"
+      }
+    },
+    {
+      "slug": "grus-japonensis",
+      "sciName": "Grus japonensis",
+      "comNameEn": "Red-crowned Crane",
+      "comNameJa": "タンチョウ",
+      "comNameZhTw": "丹頂鶴",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/grus-japonensis-16f97ff349d670ff.mp3",
+        "sourceUrl": "https://xeno-canto.org/64698",
+        "catalogueNumber": "64698",
+        "recordist": "Richard Dunn",
+        "soundType": "song",
+        "quality": "A",
+        "originalFilename": "Red-crowned Crane CIMG1303.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/2.5/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 7,
+        "sha256": "16f97ff349d670fffed041e88d4c7a51bf0d5d54d9714995c205518643e293a6",
+        "bytes": 132017,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Red-crowned_crane",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%BF%E3%83%B3%E3%83%81%E3%83%A7%E3%82%A6",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E4%B8%B9%E9%A1%B6%E9%B9%A4"
+      }
+    },
+    {
+      "slug": "grus-nigricollis",
+      "sciName": "Grus nigricollis",
+      "comNameEn": "Black-necked Crane",
+      "comNameJa": "オグロヅル",
+      "comNameZhTw": "黑頸鶴",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/grus-nigricollis-2bdc1d5a46168a83.mp3",
+        "sourceUrl": "https://xeno-canto.org/35441",
+        "catalogueNumber": "35441",
+        "recordist": "Arnold Meijer",
+        "soundType": "song",
+        "quality": "B",
+        "originalFilename": "BLUEROBIN_BlackneckedCrane_SangtiValley_ArunachalPradesh_India_ArnoldMeijer_100209_LS100144.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/2.5/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 9,
+        "sha256": "2bdc1d5a46168a83d2114f27f07cb66d26c18abf995dad9d773a39df8a1ff9e3",
+        "bytes": 194274,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Black-necked_crane",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%AA%E3%82%B0%E3%83%AD%E3%83%85%E3%83%AB",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E9%BB%91%E9%A2%88%E9%B9%A4"
+      }
+    },
+    {
+      "slug": "gyps-africanus",
+      "sciName": "Gyps africanus",
+      "comNameEn": "White-backed Vulture",
+      "comNameJa": "コシジロハゲワシ",
+      "comNameZhTw": "白背禿鷲",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/gyps-africanus-d0b36362a55e6332.mp3",
+        "sourceUrl": "https://xeno-canto.org/661236",
+        "catalogueNumber": "661236",
+        "recordist": "Derek Solomon",
+        "soundType": "call, vocalising while mating.",
+        "quality": "A",
+        "originalFilename": "XC661236-Mating vultures 210625-070027.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 15,
+        "sha256": "d0b36362a55e6332986ecb835d502e82ee28f2e7b580eddee0d8bcbc7e9f4e20",
+        "bytes": 487077,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/White-backed_vulture",
+        "ja": "https://en.wikipedia.org/wiki/White-backed_vulture",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E9%9D%9E%E6%B4%B2%E7%99%BD%E8%83%8C%E5%85%80%E9%B9%AB"
+      }
+    },
+    {
+      "slug": "haematopus-ostralegus",
+      "sciName": "Haematopus ostralegus",
+      "comNameEn": "Eurasian Oystercatcher",
+      "comNameJa": "ミヤコドリ",
+      "comNameZhTw": "蠣鷸",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/haematopus-ostralegus-8d21bcb7d05203a4.mp3",
+        "sourceUrl": "https://xeno-canto.org/680870",
+        "catalogueNumber": "680870",
+        "recordist": "brickegickel",
+        "soundType": "song",
+        "quality": "B",
+        "originalFilename": "XC680870-Austernfischer.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 9,
+        "sha256": "8d21bcb7d05203a4e02e95dd374f9714c718357dcfe68ba21b11c96dc1c1c3e7",
+        "bytes": 382939,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Eurasian_oystercatcher",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%9F%E3%83%A4%E3%82%B3%E3%83%89%E3%83%AA",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E8%9B%8E%E9%B9%AC"
+      }
+    },
+    {
+      "slug": "halcyon-coromanda",
+      "sciName": "Halcyon coromanda",
+      "comNameEn": "Ruddy Kingfisher",
+      "comNameJa": "アカショウビン",
+      "comNameZhTw": "赤翡翠",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/halcyon-coromanda-6b197a28f08cd878.mp3",
+        "sourceUrl": "https://xeno-canto.org/995417",
+        "catalogueNumber": "995417",
+        "recordist": "Adrian Trost",
+        "soundType": "song",
+        "quality": "D",
+        "originalFilename": "XC995417-Ruddy-kingsfisher.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 2,
+        "sha256": "6b197a28f08cd878408a39b577c27173534dff3adae68cdd816279f49666e7f9",
+        "bytes": 49428,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Ruddy_kingfisher",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%AB%E3%82%B7%E3%83%A7%E3%82%A6%E3%83%93%E3%83%B3",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E8%B5%A4%E7%BF%A1%E7%BF%A0"
+      }
+    },
+    {
+      "slug": "haliaeetus-albicilla",
+      "sciName": "Haliaeetus albicilla",
+      "comNameEn": "White-tailed Eagle",
+      "comNameJa": "オジロワシ",
+      "comNameZhTw": "白尾海鵰",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/haliaeetus-albicilla-1efa3fec8576c3d3.mp3",
+        "sourceUrl": "https://xeno-canto.org/283080",
+        "catalogueNumber": "283080",
+        "recordist": "Terje Kolaas",
+        "soundType": "flight call, song",
+        "quality": "B",
+        "originalFilename": "XC283080-havorn-0912_160726.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 8,
+        "sha256": "1efa3fec8576c3d36fd3578478942a06712eb9bb9a3e144f4718927d08c82360",
+        "bytes": 269680,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/White-tailed_eagle",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%AA%E3%82%B8%E3%83%AD%E3%83%AF%E3%82%B7",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E7%99%BD%E5%B0%BE%E6%B5%B7%E9%9B%95"
+      }
+    },
+    {
+      "slug": "haliaeetus-pelagicus",
+      "sciName": "Haliaeetus pelagicus",
+      "comNameEn": "Steller's Sea-Eagle",
+      "comNameJa": "オオワシ",
+      "comNameZhTw": "虎頭海鵰",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/haliaeetus-pelagicus-e49fb6e29d79ba86.mp3",
+        "sourceUrl": "https://xeno-canto.org/489765",
+        "catalogueNumber": "489765",
+        "recordist": "Albert Lastukhin",
+        "soundType": "call, song, call-song",
+        "quality": "B",
+        "originalFilename": "XC489765-Haliaeetus pelagicus 190719_002,AA+.MP3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 9,
+        "sha256": "e49fb6e29d79ba865095553f6073df40d317696297ce6a4c5a437405932a3206",
+        "bytes": 226009,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Steller's_sea_eagle",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%AA%E3%82%AA%E3%83%AF%E3%82%B7",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E8%99%8E%E5%A4%B4%E6%B5%B7%E9%9B%95"
+      }
+    },
+    {
+      "slug": "himantopus-mexicanus",
+      "sciName": "Himantopus mexicanus",
+      "comNameEn": "Black-necked Stilt",
+      "comNameJa": "クロエリセイタカシギ",
+      "comNameZhTw": "黑頸長腳鷸",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/himantopus-mexicanus-b4d3d0c57835be00.mp3",
+        "sourceUrl": "https://xeno-canto.org/1149",
+        "catalogueNumber": "1149",
+        "recordist": "Don Jones",
+        "soundType": "song",
+        "quality": "C",
+        "originalFilename": "bird051.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/2.5/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 2,
+        "sha256": "b4d3d0c57835be00710970abe66abdc39a00c92811b54f3f4b1dee392b8c8d2b",
+        "bytes": 52280,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Black-necked_stilt",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%AF%E3%83%AD%E3%82%A8%E3%83%AA%E3%82%BB%E3%82%A4%E3%82%BF%E3%82%AB%E3%82%B7%E3%82%AE",
+        "zhTw": "https://en.wikipedia.org/wiki/Black-necked_stilt"
+      }
+    },
+    {
+      "slug": "ketupa-nipalensis",
+      "sciName": "Ketupa nipalensis",
+      "comNameEn": "Spot-bellied Eagle-Owl",
+      "comNameJa": "ネパールワシミミズク",
+      "comNameZhTw": "林鵰鴞",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/ketupa-nipalensis-7dcc653a287df683.mp3",
+        "sourceUrl": "https://xeno-canto.org/534445",
+        "catalogueNumber": "534445",
+        "recordist": "KASUN CHATHURANGA",
+        "soundType": "song",
+        "quality": "B",
+        "originalFilename": "XC534445-Eagle owl.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 3,
+        "sha256": "7dcc653a287df683c407f26e66c57afcccefb4216a1dc8888d3dbbb734190e32",
+        "bytes": 33312,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Spot-bellied_eagle-owl",
+        "ja": "https://en.wikipedia.org/wiki/Spot-bellied_eagle-owl",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E6%9E%97%E9%9B%95%E9%B8%AE"
+      }
+    },
+    {
+      "slug": "ketupa-sumatrana",
+      "sciName": "Ketupa sumatrana",
+      "comNameEn": "Barred Eagle-Owl",
+      "comNameJa": "マレーワシミミズク",
+      "comNameZhTw": "馬來鵰鴞",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/ketupa-sumatrana-fb3095b91ad56e9d.mp3",
+        "sourceUrl": "https://xeno-canto.org/1067551",
+        "catalogueNumber": "1067551",
+        "recordist": "Joan Theng",
+        "soundType": "song",
+        "quality": "D",
+        "originalFilename": "XC1067551-BEO.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 1,
+        "sha256": "fb3095b91ad56e9d5b9b5bcdd0569e6797b58f13ca00823506865fe23db9b52c",
+        "bytes": 20840,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Barred_eagle-owl",
+        "ja": "https://en.wikipedia.org/wiki/Barred_eagle-owl",
+        "zhTw": "https://en.wikipedia.org/wiki/Barred_eagle-owl"
+      }
+    },
+    {
+      "slug": "lagopus-muta",
+      "sciName": "Lagopus muta",
+      "comNameEn": "Rock Ptarmigan",
+      "comNameJa": "ライチョウ",
+      "comNameZhTw": "岩雷鳥",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/lagopus-muta-e30eb71888f460f0.mp3",
+        "sourceUrl": "https://xeno-canto.org/733223",
+        "catalogueNumber": "733223",
+        "recordist": "brickegickel",
+        "soundType": "song",
+        "quality": "C",
+        "originalFilename": "XC733223-220617_004ASH.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 2,
+        "sha256": "e30eb71888f460f0f9374493f42406d44fe9440a6291e6b430bcea6155a3fa6b",
+        "bytes": 98769,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Rock_ptarmigan",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%A9%E3%82%A4%E3%83%81%E3%83%A7%E3%82%A6",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E5%B2%A9%E9%9B%B7%E9%B8%9F"
+      }
+    },
+    {
+      "slug": "larosterna-inca",
+      "sciName": "Larosterna inca",
+      "comNameEn": "Inca Tern",
+      "comNameJa": "インカアジサシ",
+      "comNameZhTw": "印加燕鷗",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/larosterna-inca-7dd2ebaf81fb7445.mp3",
+        "sourceUrl": "https://xeno-canto.org/506530",
+        "catalogueNumber": "506530",
+        "recordist": "Monica",
+        "soundType": "call, duet, song, duet courtship call",
+        "quality": "A",
+        "originalFilename": "XC506530-Larosterna inca courtship call (online-audio-converter.com).mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 11,
+        "sha256": "7dd2ebaf81fb7445f22da5f77f6e06e3f3ccdff924f245e69611866542397b88",
+        "bytes": 184501,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Inca_tern",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%A4%E3%83%B3%E3%82%AB%E3%82%A2%E3%82%B8%E3%82%B5%E3%82%B7",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E5%8D%B0%E5%8A%A0%E7%87%95%E9%B8%A5"
+      }
+    },
+    {
+      "slug": "larvivora-akahige",
+      "sciName": "Larvivora akahige",
+      "comNameEn": "Japanese Robin",
+      "comNameJa": "コマドリ",
+      "comNameZhTw": "日本歌鴝",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/larvivora-akahige-7da80e7aa4043228.mp3",
+        "sourceUrl": "https://xeno-canto.org/105269",
+        "catalogueNumber": "105269",
+        "recordist": "Lance A. M. Benner",
+        "soundType": "song",
+        "quality": "B",
+        "originalFilename": "LS100456.japanese.robin.benner.2012may24.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/2.5/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 1,
+        "sha256": "7da80e7aa4043228b6172cf1fbc0ccd926eb8a475753105eb97b007406fad361",
+        "bytes": 35644,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Japanese_robin",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%B3%E3%83%9E%E3%83%89%E3%83%AA",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E6%97%A5%E6%9C%AC%E6%AD%8C%E9%B8%B2"
+      }
+    },
+    {
+      "slug": "lophura-edwardsi",
+      "sciName": "Lophura edwardsi",
+      "comNameEn": "Edwards's Pheasant",
+      "comNameJa": "コサンケイ",
+      "comNameZhTw": "愛德華氏鷴",
+      "audio": {
+        "status": "unavailable",
+        "reason": "No exact-name xeno-canto recording with an accepted licence was found."
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Edwards's_pheasant",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%B3%E3%82%B5%E3%83%B3%E3%82%B1%E3%82%A4",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E6%84%9B%E6%B0%8F%E9%B7%B4"
+      }
+    },
+    {
+      "slug": "lophura-ignita",
+      "sciName": "Lophura ignita",
+      "comNameEn": "Bornean Crested Fireback",
+      "comNameJa": "コシアカキジ",
+      "comNameZhTw": "鳳冠火背鷴",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/lophura-ignita-85923c12116a9dce.mp3",
+        "sourceUrl": "https://xeno-canto.org/610730",
+        "catalogueNumber": "610730",
+        "recordist": "Okamoto Keita Sin",
+        "soundType": "song",
+        "quality": "B",
+        "originalFilename": "610730",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 52,
+        "sha256": "85923c12116a9dceaae068185741dd86364ea38c79e196188bf0c042ffb567bc",
+        "bytes": 21344,
+        "contentType": "text/html"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Bornean_crested_fireback",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%B3%E3%82%B7%E3%82%A2%E3%82%AB%E3%82%AD%E3%82%B8",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E9%B3%B3%E5%86%A0%E7%81%AB%E8%83%8C%E9%B7%B4"
+      }
+    },
+    {
+      "slug": "monticola-solitarius",
+      "sciName": "Monticola solitarius",
+      "comNameEn": "Blue Rock-Thrush",
+      "comNameJa": "イソヒヨドリ",
+      "comNameZhTw": "藍磯鶇",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/monticola-solitarius-d01e08683f5ce376.wav",
+        "sourceUrl": "https://xeno-canto.org/981033",
+        "catalogueNumber": "981033",
+        "recordist": "Xavier Riera",
+        "soundType": "song",
+        "quality": "A",
+        "originalFilename": "XC981033-Monticola-solitarius_SONG_Cap-de-Creus_250316_0920_XC.wav",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 3,
+        "sha256": "d01e08683f5ce376a367f1b2426050b80b08089f9dc96e0d4ba424218f2ecefb",
+        "bytes": 1002518,
+        "contentType": "audio/wav"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Blue_rock_thrush",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%A4%E3%82%BD%E3%83%92%E3%83%A8%E3%83%89%E3%83%AA",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E8%93%9D%E7%9F%B6%E9%B8%AB"
+      }
+    },
+    {
+      "slug": "nisaetus-nipalensis",
+      "sciName": "Nisaetus nipalensis",
+      "comNameEn": "Mountain Hawk-Eagle",
+      "comNameJa": "クマタカ",
+      "comNameZhTw": "熊鷹",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/nisaetus-nipalensis-f41c05ec7b644139.mp3",
+        "sourceUrl": "https://xeno-canto.org/882139",
+        "catalogueNumber": "882139",
+        "recordist": "蔡明剛",
+        "soundType": "song",
+        "quality": "B",
+        "originalFilename": "XC882139-20240313_135122_熊鷹.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 10,
+        "sha256": "f41c05ec7b644139d9dae3415642672d917e6be3879453e284a32970b86d4fd2",
+        "bytes": 408076,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Mountain_hawk-eagle",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%AF%E3%83%9E%E3%82%BF%E3%82%AB",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E9%B7%B9%E9%B5%B0"
+      }
+    },
+    {
+      "slug": "otus-semitorques",
+      "sciName": "Otus semitorques",
+      "comNameEn": "Japanese Scops-Owl",
+      "comNameJa": "オオコノハズク",
+      "comNameZhTw": "日本領角鴞",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/otus-semitorques-68daf46020094613.mp3",
+        "sourceUrl": "https://xeno-canto.org/286138",
+        "catalogueNumber": "286138",
+        "recordist": "Peter Boesman",
+        "soundType": "song",
+        "quality": "D",
+        "originalFilename": "XC286138-LS_58869 Japanese Scops Owl song D.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 5,
+        "sha256": "68daf4602009461312c07e6809efef121e3ad9cbb75ce8b95fa0e3bdda284598",
+        "bytes": 126872,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Japanese_scops_owl",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%AA%E3%82%AA%E3%82%B3%E3%83%8E%E3%83%8F%E3%82%BA%E3%82%AF",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E5%8C%97%E9%A2%86%E8%A7%92%E9%B8%AE"
+      }
+    },
+    {
+      "slug": "parabuteo-unicinctus",
+      "sciName": "Parabuteo unicinctus",
+      "comNameEn": "Harris's Hawk",
+      "comNameJa": "モモアカノスリ",
+      "comNameZhTw": "栗翅鵟",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/parabuteo-unicinctus-2cd42d2d0a2a7c41.mp3",
+        "sourceUrl": "https://xeno-canto.org/424351",
+        "catalogueNumber": "424351",
+        "recordist": "Ricardo José Mitidieri",
+        "soundType": "song",
+        "quality": "B",
+        "originalFilename": "XC424351-Voz 027 gavião-asa-de-telha.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 4,
+        "sha256": "2cd42d2d0a2a7c41bea4ffabcb9c2622ab30991a9d96593aba62f2a1a26c9562",
+        "bytes": 70371,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Harris's_hawk",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%A2%E3%83%A2%E3%82%A2%E3%82%AB%E3%83%8E%E3%82%B9%E3%83%AA",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E6%A0%97%E7%BF%85%E9%B7%B9"
+      }
+    },
+    {
+      "slug": "pavo-muticus",
+      "sciName": "Pavo muticus",
+      "comNameEn": "Green Peafowl",
+      "comNameJa": "マクジャク",
+      "comNameZhTw": "綠孔雀",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/pavo-muticus-e5cdd4b14ba5e865.mp3",
+        "sourceUrl": "https://xeno-canto.org/26264",
+        "catalogueNumber": "26264",
+        "recordist": "David Edwards",
+        "soundType": "song",
+        "quality": "A",
+        "originalFilename": "GreenPeafowlVNEdwards.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/2.5/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 5,
+        "sha256": "e5cdd4b14ba5e865f8a013ef04a95ad36481d374e7e7c3fbdf0d99b2fb89bf48",
+        "bytes": 71712,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Green_peafowl",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%9E%E3%82%AF%E3%82%B8%E3%83%A3%E3%82%AF",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E7%BB%BF%E5%AD%94%E9%9B%80"
+      }
+    },
+    {
+      "slug": "phasianus-versicolor",
+      "sciName": "Phasianus versicolor",
+      "comNameEn": "Green Pheasant",
+      "comNameJa": "ニホンキジ",
+      "comNameZhTw": "日本綠雉",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/phasianus-versicolor-9d779a80e518291e.mp3",
+        "sourceUrl": "https://xeno-canto.org/282185",
+        "catalogueNumber": "282185",
+        "recordist": "Jerome Chie-Jen Ko",
+        "soundType": "song",
+        "quality": "B",
+        "originalFilename": "XC282185-011-165_07.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 3,
+        "sha256": "9d779a80e518291eb8f003c13429e353f39170c0622b16c5fb8949d25cf27740",
+        "bytes": 61477,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Green_pheasant",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%AD%E3%82%B8",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E7%B6%A0%E9%9B%89"
+      }
+    },
+    {
+      "slug": "phoenicopterus-ruber",
+      "sciName": "Phoenicopterus ruber",
+      "comNameEn": "American Flamingo",
+      "comNameJa": "ベニイロフラミンゴ",
+      "comNameZhTw": "美洲紅鸛",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/phoenicopterus-ruber-d71cbba72075e120.mp3",
+        "sourceUrl": "https://xeno-canto.org/227745",
+        "catalogueNumber": "227745",
+        "recordist": "Peter Boesman",
+        "soundType": "call",
+        "quality": "B",
+        "originalFilename": "XC227745-Greater Flamingo  415.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 6,
+        "sha256": "d71cbba72075e120bf576c7cc93430c9209877d77064c82572a165e7eb2959e2",
+        "bytes": 78411,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/American_flamingo",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%99%E3%83%8B%E3%82%A4%E3%83%AD%E3%83%95%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B4",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E7%BE%8E%E6%B4%B2%E7%B4%85%E9%B8%9B"
+      }
+    },
+    {
+      "slug": "platalea-alba",
+      "sciName": "Platalea alba",
+      "comNameEn": "African Spoonbill",
+      "comNameJa": "アフリカヘラサギ",
+      "comNameZhTw": "非洲琵鷺",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/platalea-alba-a32074680dcefae9.wav",
+        "sourceUrl": "https://xeno-canto.org/1006919",
+        "catalogueNumber": "1006919",
+        "recordist": "Oliver Fowler",
+        "soundType": "alarm call",
+        "quality": "B",
+        "originalFilename": "XC1006919-20250530-130950_African-Spoonbill_Athi-Basin-Dam_edited.wav",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 1,
+        "sha256": "a32074680dcefae9bebfe5c536aa7ecc46c560462bd0e3294fc9f8b85c140ea6",
+        "bytes": 175664,
+        "contentType": "audio/wav"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/African_spoonbill",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%95%E3%83%AA%E3%82%AB%E3%83%98%E3%83%A9%E3%82%B5%E3%82%AE",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E9%9D%9E%E6%B4%B2%E7%90%B5%E9%B7%BA"
+      }
+    },
+    {
+      "slug": "polyplectron-napoleonis",
+      "sciName": "Polyplectron napoleonis",
+      "comNameEn": "Palawan Peacock-Pheasant",
+      "comNameJa": "パラワンコクジャク",
+      "comNameZhTw": "巴拉望孔雀雉",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/polyplectron-napoleonis-999e2e3c1708197a.mp3",
+        "sourceUrl": "https://xeno-canto.org/69240",
+        "catalogueNumber": "69240",
+        "recordist": "Frank Lambert",
+        "soundType": "call",
+        "quality": "A",
+        "originalFilename": "Polyplectron_emphanum_Palawan-22Apr10-FRL_PH_R09.0241_0-2_1_C.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 1,
+        "sha256": "999e2e3c1708197accf753763e2bcacf5b07e15e959be16cf313055634edd507",
+        "bytes": 33736,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Palawan_peacock-pheasant",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%91%E3%83%A9%E3%83%AF%E3%83%B3%E3%82%B3%E3%82%AF%E3%82%B8%E3%83%A3%E3%82%AF",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E5%B7%B4%E6%8B%89%E6%97%BA%E5%AD%94%E9%9B%80%E9%9B%89"
+      }
+    },
+    {
+      "slug": "sagittarius-serpentarius",
+      "sciName": "Sagittarius serpentarius",
+      "comNameEn": "Secretarybird",
+      "comNameJa": "ヘビクイワシ",
+      "comNameZhTw": "蛇鷲",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/sagittarius-serpentarius-d8d99a911ae39506.mp3",
+        "sourceUrl": "https://xeno-canto.org/948459",
+        "catalogueNumber": "948459",
+        "recordist": "Peter Boesman",
+        "soundType": "call",
+        "quality": "C",
+        "originalFilename": "XC948459-LS_58839-Secretary-bird-faint-calls-B.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 33,
+        "sha256": "d8d99a911ae395064a5c6cf67af26ecf59f56c940d0a19b82fa2d0a1bf18ab77",
+        "bytes": 544562,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Secretarybird",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%98%E3%83%93%E3%82%AF%E3%82%A4%E3%83%AF%E3%82%B7",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E8%9B%87%E9%B7%B2"
+      }
+    },
+    {
+      "slug": "sarcoramphus-papa",
+      "sciName": "Sarcoramphus papa",
+      "comNameEn": "King Vulture",
+      "comNameJa": "トキイロコンドル",
+      "comNameZhTw": "王鷲",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/sarcoramphus-papa-1c00e995da4b9c33.mp3",
+        "sourceUrl": "https://xeno-canto.org/488987",
+        "catalogueNumber": "488987",
+        "recordist": "Arthur Monteiro Gomes",
+        "soundType": "wing sounds",
+        "quality": "D",
+        "originalFilename": "XC488987-Sarcoramphus papa 2.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 7,
+        "sha256": "1c00e995da4b9c3329eba3272dc8393b3612233879e57e6ca6f755893fe238ac",
+        "bytes": 317700,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/King_vulture",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%88%E3%82%AD%E3%82%A4%E3%83%AD%E3%82%B3%E3%83%B3%E3%83%89%E3%83%AB",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E7%8E%8B%E9%B7%B2"
+      }
+    },
+    {
+      "slug": "spheniscus-demersus",
+      "sciName": "Spheniscus demersus",
+      "comNameEn": "African Penguin",
+      "comNameJa": "ケープペンギン",
+      "comNameZhTw": "黑腳企鵝",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/spheniscus-demersus-c48448d8e2da2e8f.mp3",
+        "sourceUrl": "https://xeno-canto.org/512636",
+        "catalogueNumber": "512636",
+        "recordist": "Frank Lambert",
+        "soundType": "song",
+        "quality": "B",
+        "originalFilename": "XC512636-Spheniscus_demersus-FL song Stony Point 19Oct19 2.50pm LS114601b.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 31,
+        "sha256": "c48448d8e2da2e8fd848781107ad73f40e1fd32b45107f4b3a34eca441adfb32",
+        "bytes": 1280499,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/African_penguin",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%B1%E3%83%BC%E3%83%97%E3%83%9A%E3%83%B3%E3%82%AE%E3%83%B3",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E5%8D%97%E9%9D%9E%E4%BC%81%E9%B9%85"
+      }
+    },
+    {
+      "slug": "streptopelia-decaocto",
+      "sciName": "Streptopelia decaocto",
+      "comNameEn": "Eurasian Collared-Dove",
+      "comNameJa": "シラコバト",
+      "comNameZhTw": "灰斑鳩",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/streptopelia-decaocto-1bd39956fac03608.mp3",
+        "sourceUrl": "https://xeno-canto.org/668321",
+        "catalogueNumber": "668321",
+        "recordist": "Grzegorz Lorek",
+        "soundType": "song",
+        "quality": "C",
+        "originalFilename": "XC668321-5.bez nazwy.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 2,
+        "sha256": "1bd39956fac036084c2c1d4dd81025609544e0513c91f6ee2c47410f72e62f36",
+        "bytes": 106233,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Eurasian_collared_dove",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%A9%E3%82%B3%E3%83%90%E3%83%88",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E7%81%B0%E6%96%91%E9%B8%A0"
+      }
+    },
+    {
+      "slug": "strix-uralensis",
+      "sciName": "Strix uralensis",
+      "comNameEn": "Ural Owl",
+      "comNameJa": "フクロウ",
+      "comNameZhTw": "長尾林鴞",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/strix-uralensis-21c7791fe425b128.mp3",
+        "sourceUrl": "https://xeno-canto.org/642549",
+        "catalogueNumber": "642549",
+        "recordist": "Adam Gruszczyński",
+        "soundType": "song",
+        "quality": "B",
+        "originalFilename": "XC642549-ural2.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 3,
+        "sha256": "21c7791fe425b128143574ca4a341d000d8db4ad058c79e967df83c3df0ee87b",
+        "bytes": 85174,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Ural_owl",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%95%E3%82%AF%E3%83%AD%E3%82%A6",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E9%95%B7%E5%B0%BE%E6%9E%97%E9%B4%9E"
+      }
+    },
+    {
+      "slug": "tarsiger-cyanurus",
+      "sciName": "Tarsiger cyanurus",
+      "comNameEn": "Red-flanked Bluetail",
+      "comNameJa": "ルリビタキ",
+      "comNameZhTw": "藍尾鴝",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/tarsiger-cyanurus-9af7370af00147d9.mp3",
+        "sourceUrl": "https://xeno-canto.org/809575",
+        "catalogueNumber": "809575",
+        "recordist": "Manceau Lionel",
+        "soundType": "song",
+        "quality": "B",
+        "originalFilename": "XC809575-230521_0891_Robin-à-flancs-roux_chant_Bogd-Khan.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 3,
+        "sha256": "9af7370af00147d9bb041cffbc7cf319b129517d27005a1f67ca4aa842514487",
+        "bytes": 90127,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Red-flanked_bluetail",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%AB%E3%83%AA%E3%83%93%E3%82%BF%E3%82%AD",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E7%BA%A2%E8%83%81%E8%93%9D%E5%B0%BE%E9%B8%B2"
+      }
+    },
+    {
+      "slug": "terathopius-ecaudatus",
+      "sciName": "Terathopius ecaudatus",
+      "comNameEn": "Bateleur",
+      "comNameJa": "ダルマワシ",
+      "comNameZhTw": "短尾鵰",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/terathopius-ecaudatus-06f633cc99c01b64.mp3",
+        "sourceUrl": "https://xeno-canto.org/132437",
+        "catalogueNumber": "132437",
+        "recordist": "Fernand DEROUSSEN",
+        "soundType": "begging call, cri d",
+        "quality": "B",
+        "originalFilename": "XC132437-1995022224_Terathopius acaudatus_jeune_Tanzanie_F DEROUSSEN.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/3.0/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 25,
+        "sha256": "06f633cc99c01b64c98d7a6dbb12274a2d6b58ee80f278480b9e08b143f6f0d0",
+        "bytes": 811477,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Bateleur",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%80%E3%83%AB%E3%83%9E%E3%83%AF%E3%82%B7",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E7%9F%AD%E5%B0%BE%E9%9B%95"
+      }
+    },
+    {
+      "slug": "threskiornis-aethiopicus",
+      "sciName": "Threskiornis aethiopicus",
+      "comNameEn": "African Sacred Ibis",
+      "comNameJa": "アフリカクロトキ",
+      "comNameZhTw": "埃及聖䴉",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/threskiornis-aethiopicus-2da08f19ba26d6b3.mp3",
+        "sourceUrl": "https://xeno-canto.org/505935",
+        "catalogueNumber": "505935",
+        "recordist": "Lynette Rudman",
+        "soundType": "song",
+        "quality": "B",
+        "originalFilename": "XC505935-african sacred ibis.mp3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 36,
+        "sha256": "2da08f19ba26d6b33f5239329022710cd91d344672613d4f008d6b4e407208a1",
+        "bytes": 599463,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/African_sacred_ibis",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%95%E3%83%AA%E3%82%AB%E3%82%AF%E3%83%AD%E3%83%88%E3%82%AD",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E5%9F%83%E5%8F%8A%E8%81%96%E4%B4%89"
+      }
+    },
+    {
+      "slug": "tragopan-temminckii",
+      "sciName": "Tragopan temminckii",
+      "comNameEn": "Temminck's Tragopan",
+      "comNameJa": "ベニジュケイ",
+      "comNameZhTw": "紅腹角雉",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/tragopan-temminckii-f3bb53b7bce394dc.wav",
+        "sourceUrl": "https://xeno-canto.org/1067597",
+        "catalogueNumber": "1067597",
+        "recordist": "Hans Matheve",
+        "soundType": "call",
+        "quality": "C",
+        "originalFilename": "XC1067597-Temminck-s-Tragopan-(LQ,-call,-IN,-Mandala-Phudung-Road,-250402_004).wav",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "license": "CC BY-NC-ND",
+        "nonCommercial": true,
+        "durationSeconds": 5,
+        "sha256": "f3bb53b7bce394dcf8fccec8a226d05cf20cc96a0bf9a3fb4cf9c22bc6c4b122",
+        "bytes": 2192390,
+        "contentType": "audio/wav"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Temminck's_tragopan",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%83%99%E3%83%8B%E3%82%B8%E3%83%A5%E3%82%B1%E3%82%A4",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E7%BA%A2%E8%85%B9%E8%A7%92%E9%9B%89"
+      }
+    },
+    {
+      "slug": "vultur-gryphus",
+      "sciName": "Vultur gryphus",
+      "comNameEn": "Andean Condor",
+      "comNameJa": "コンドル",
+      "comNameZhTw": "安地斯神鷹",
+      "audio": {
+        "status": "available",
+        "file": "data/audio/vultur-gryphus-e27088c05c489727.mp3",
+        "sourceUrl": "https://xeno-canto.org/473865",
+        "catalogueNumber": "473865",
+        "recordist": "Albert Lastukhin",
+        "soundType": "song, muttering",
+        "quality": "E",
+        "originalFilename": "XC473865-Vultur gryphus 0420_110157,E.MP3",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license": "CC BY-NC-SA",
+        "nonCommercial": true,
+        "durationSeconds": 10,
+        "sha256": "e27088c05c48972796bd525f165bc97cfed7ea2af10eb205eebdd8c030ef163f",
+        "bytes": 297332,
+        "contentType": "audio/mpeg"
+      },
+      "wikipedia": {
+        "en": "https://en.wikipedia.org/wiki/Andean_condor",
+        "ja": "https://ja.wikipedia.org/wiki/%E3%82%B3%E3%83%B3%E3%83%89%E3%83%AB",
+        "zhTw": "https://zh.wikipedia.org/zh-tw/%E5%AE%89%E7%AC%AC%E6%96%AF%E7%A5%9E%E9%B9%AB"
       }
     }
   ]

@@ -16,6 +16,8 @@ function makeSpecies(overrides: Partial<AdminSpecies> = {}): AdminSpecies {
     comNameEn: "Warbling White-eye",
     comNameJa: "メジロ",
     comNameZhTw: "綠繡眼",
+    habitat: "wild",
+    flightless: false,
     listed: true,
     curatedFields: [],
     illustrationStatus: "queued",
@@ -31,7 +33,7 @@ function makeSpecies(overrides: Partial<AdminSpecies> = {}): AdminSpecies {
 }
 
 describe("summarizeIllustrationPipeline", () => {
-  it("counts statuses and missing anatomy for listed species and collects all pendingReview", () => {
+  it("counts statuses and missing anatomy across listed and unlisted species, skipping flight anatomy for flightless birds", () => {
     const species: AdminSpecies[] = [
       makeSpecies({
         _id: "sp_1" as Id<"species">,
@@ -53,7 +55,10 @@ describe("summarizeIllustrationPipeline", () => {
         slug: "c",
         comNameEn: "C",
         listed: false,
+        habitat: "zoo",
+        flightless: true,
         illustrationStatus: "pendingReview",
+        anatomyRef: "s6" as Id<"_storage">,
       }),
       makeSpecies({
         _id: "sp_4" as Id<"species">,
@@ -69,7 +74,7 @@ describe("summarizeIllustrationPipeline", () => {
     expect(result.summary).toEqual({
       queued: 1,
       generating: 0,
-      pendingReview: 1,
+      pendingReview: 2,
       approved: 1,
       failed: 0,
       missingAnatomy: 0,
@@ -147,7 +152,7 @@ describe("filterAdminSpecies", () => {
     ).toEqual(["columba-livia"]);
   });
 
-  it("filters by status, anatomy readiness, and unlisted", () => {
+  it("filters by status, anatomy readiness (including unlisted), and unlisted", () => {
     expect(
       filterAdminSpecies(list, { query: "", filter: "pendingReview" }).map(
         (s) => s.slug,
@@ -157,7 +162,7 @@ describe("filterAdminSpecies", () => {
       filterAdminSpecies(list, { query: "", filter: "missingAnatomy" }).map(
         (s) => s.slug,
       ),
-    ).toEqual(["passer-montanus"]);
+    ).toEqual(["passer-montanus", "columba-livia"]);
     expect(
       filterAdminSpecies(list, { query: "", filter: "unlisted" }).map(
         (s) => s.slug,
@@ -188,6 +193,28 @@ describe("buildSpeciesUpdatePatch", () => {
         comNameEn: "Japanese White-eye",
         descriptionJa: "新しい説明",
         prevalence: { winter: 75 },
+      },
+      hasChanges: true,
+    });
+  });
+
+  it("emits habitat, zoo metadata, and flightless changes cleanly", () => {
+    const sp = makeSpecies({
+      habitat: "zoo",
+      zooGarden: "east",
+      zooAreaEn: "Bird House",
+      flightless: false,
+    });
+    const draft = createSpeciesDraft(sp);
+    draft.zooGarden = "";
+    draft.zooAreaJa = "バードハウス";
+    draft.flightless = true;
+
+    expect(buildSpeciesUpdatePatch(sp, draft)).toEqual({
+      patch: {
+        zooGarden: null,
+        zooAreaJa: "バードハウス",
+        flightless: true,
       },
       hasChanges: true,
     });
