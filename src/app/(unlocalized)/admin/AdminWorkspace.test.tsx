@@ -127,6 +127,8 @@ describe("IllustrationPipelinePanel", () => {
         illustrationStatus: "pendingReview",
         anatomyRef: "a1" as Id<"_storage">,
         anatomyRefFlight: "a2" as Id<"_storage">,
+        illustrationPerch: "p1" as Id<"_storage">,
+        illustrationFlight: "f1" as Id<"_storage">,
         perchUrl: "https://example.com/perch.png",
         flightUrl: "https://example.com/flight.png",
       }),
@@ -135,6 +137,8 @@ describe("IllustrationPipelinePanel", () => {
         slug: "suzume",
         comNameEn: "Eurasian Tree Sparrow",
         illustrationStatus: "queued",
+        anatomyRef: "a3" as Id<"_storage">,
+        anatomyRefFlight: "a4" as Id<"_storage">,
       }),
     ];
 
@@ -151,14 +155,14 @@ describe("IllustrationPipelinePanel", () => {
     );
 
     expect(container.textContent).toContain("Review queue (1)");
-    expect(container.textContent).toContain("Seed anatomy (1)");
-    expect(container.textContent).toContain("Seed flight anatomy (1)");
+    expect(container.textContent).toContain("Seed anatomy (0)");
+    expect(container.textContent).toContain("Seed flight anatomy (0)");
 
     const buttons = [...container.querySelectorAll("button")];
     const approveBtn = buttons.find((b) => b.textContent === "Approve");
     const regenFlightBtn = buttons.find((b) => b.textContent === "Regen flight");
     const generateBtn = buttons.find(
-      (b) => b.textContent === "Generate missing (20)",
+      (b) => b.textContent === "Generate missing (1)",
     );
 
     expect(approveBtn).toBeTruthy();
@@ -196,9 +200,106 @@ describe("IllustrationPipelinePanel", () => {
       "/api/illustrations/generate",
       expect.objectContaining({
         method: "POST",
-        body: JSON.stringify({ token: "test-jwt", limit: 20 }),
+        body: JSON.stringify({ token: "test-jwt", limit: 1 }),
       }),
     );
+  });
+
+  it.each([0, 1, 25])(
+    "shows an accurate generation batch for %i eligible species",
+    async (count) => {
+      const readySpecies = makeSpecies({
+        anatomyRef: "a1" as Id<"_storage">,
+        anatomyRefFlight: "a2" as Id<"_storage">,
+      });
+      const completedSpecies = makeSpecies({
+        ...readySpecies,
+        illustrationStatus: "approved",
+        illustrationPerch: "p1" as Id<"_storage">,
+        illustrationFlight: "f1" as Id<"_storage">,
+      });
+      const completedFlightless = makeSpecies({
+        slug: "completed-flightless",
+        flightless: true,
+        anatomyRef: "a1" as Id<"_storage">,
+        illustrationStatus: "approved",
+        illustrationPerch: "p1" as Id<"_storage">,
+      });
+      const species = [
+        completedSpecies,
+        completedFlightless,
+        makeSpecies({ ...completedSpecies, anatomyRefFlight: undefined }),
+        makeSpecies({ ...readySpecies, anatomyRef: undefined }),
+        makeSpecies({ ...readySpecies, anatomyRefFlight: undefined }),
+        makeSpecies({ ...completedSpecies, illustrationStatus: "pendingReview" }),
+        ...Array.from({ length: count }, (_, i) =>
+          makeSpecies({ ...readySpecies, slug: `ready-${i}` }),
+        ),
+      ];
+      const container = render(
+        <IllustrationPipelinePanel
+          species={species}
+          activeFilter="all"
+          onSelectFilter={vi.fn()}
+          onJumpToSpecies={vi.fn()}
+        />,
+      );
+      const batchCount = Math.min(count, 20);
+      const label = count > 20 ? `20 of ${count}` : `${count}`;
+      const generateBtn = [...container.querySelectorAll("button")].find(
+        (button) => button.textContent === `Generate missing (${label})`,
+      );
+
+      expect(generateBtn).toBeDefined();
+      expect(generateBtn?.disabled).toBe(count === 0);
+      await act(async () => generateBtn?.click());
+      if (count === 0) {
+        expect(fetch).not.toHaveBeenCalled();
+      } else {
+        expect(fetch).toHaveBeenCalledWith(
+          "/api/illustrations/generate",
+          expect.objectContaining({
+            body: JSON.stringify({ token: "test-jwt", limit: batchCount }),
+          }),
+        );
+      }
+    },
+  );
+
+  it("counts unlisted and perch-only flightless species as eligible", () => {
+    const species = [
+      makeSpecies({
+        slug: "unlisted-flying",
+        listed: false,
+        anatomyRef: "a1" as Id<"_storage">,
+        anatomyRefFlight: "a2" as Id<"_storage">,
+      }),
+      makeSpecies({
+        slug: "flightless-zoo",
+        flightless: true,
+        anatomyRef: "a3" as Id<"_storage">,
+      }),
+      makeSpecies({
+        slug: "flightless-done",
+        flightless: true,
+        anatomyRef: "a4" as Id<"_storage">,
+        illustrationStatus: "approved",
+        illustrationPerch: "p4" as Id<"_storage">,
+      }),
+    ];
+    const container = render(
+      <IllustrationPipelinePanel
+        species={species}
+        activeFilter="all"
+        onSelectFilter={vi.fn()}
+        onJumpToSpecies={vi.fn()}
+      />,
+    );
+    const generateBtn = [...container.querySelectorAll("button")].find(
+      (button) => button.textContent === "Generate missing (2)",
+    );
+    expect(generateBtn).toBeDefined();
+    expect(generateBtn?.disabled).toBe(false);
   });
 });
 
