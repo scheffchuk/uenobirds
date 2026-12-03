@@ -9,6 +9,7 @@ import type { Id } from "../../../../convex/_generated/dataModel";
 import { getFunctionName, type FunctionReference } from "convex/server";
 
 const mutationHandlers = new Map<string, ReturnType<typeof vi.fn>>();
+const actionHandlers = new Map<string, ReturnType<typeof vi.fn>>();
 
 vi.mock("convex/react", () => ({
   useMutation: (ref: FunctionReference<"mutation">) => {
@@ -17,6 +18,15 @@ vi.mock("convex/react", () => ({
     if (!fn) {
       fn = vi.fn().mockResolvedValue(null);
       mutationHandlers.set(key, fn);
+    }
+    return fn;
+  },
+  useAction: (ref: FunctionReference<"action">) => {
+    const key = getFunctionName(ref);
+    let fn = actionHandlers.get(key);
+    if (!fn) {
+      fn = vi.fn().mockResolvedValue(null);
+      actionHandlers.set(key, fn);
     }
     return fn;
   },
@@ -90,6 +100,7 @@ function setInputValue(
 
 beforeEach(() => {
   mutationHandlers.clear();
+  actionHandlers.clear();
   vi.stubGlobal(
     "fetch",
     vi.fn().mockResolvedValue(

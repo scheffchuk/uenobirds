@@ -1,6 +1,5 @@
 import type { Id } from "../../../../convex/_generated/dataModel";
 import type { IllustrationPose } from "../../../../convex/lib/illustrationCustomId";
-import { scaleDims } from "../../../../convex/lib/maskBits";
 
 async function postIllustrationJson<TResponse>(
   path: string,
@@ -99,22 +98,4 @@ export async function uploadFileToConvex(
   }
   const json = (await result.json()) as { storageId: Id<"_storage"> };
   return json.storageId;
-}
-
-/** Measure a browser image File and normalize to the collage 560px long-edge scale. */
-export function readScaledImageDims(file: File): Promise<number[]> {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new window.Image();
-    img.onload = () => {
-      const dims = scaleDims(img.naturalWidth, img.naturalHeight);
-      URL.revokeObjectURL(url);
-      resolve(dims);
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error("Could not read image dimensions"));
-    };
-    img.src = url;
-  });
 }

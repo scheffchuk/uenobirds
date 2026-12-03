@@ -8,7 +8,8 @@ import {
   resolveAnatomyImageUrl,
 } from "./lib/anatomyRef";
 import { resolveFlightAnatomyImageUrl } from "./lib/anatomyFlightRef";
-import { ANATOMY_MAX_BYTES, ANATOMY_MAX_EDGE } from "./lib/anatomyImageUrl";
+import { ANATOMY_MAX_BYTES } from "./lib/anatomyImageUrl";
+import { compressReferenceJpeg } from "./lib/imageProcessing";
 import type { IllustrationPose } from "./lib/illustrationCustomId";
 import type { Id } from "./_generated/dataModel";
 
@@ -32,23 +33,6 @@ const ensureAnatomyReturns = v.union(
 type EnsureAnatomyResult =
   | { storageId: Id<"_storage">; source: string }
   | { error: string };
-
-async function compressAnatomyJpeg(
-  bytes: ArrayBuffer,
-): Promise<{ bytes: Buffer; contentType: string }> {
-  const sharp = (await import("sharp")).default;
-  const out = await sharp(Buffer.from(bytes))
-    .rotate()
-    .resize({
-      width: ANATOMY_MAX_EDGE,
-      height: ANATOMY_MAX_EDGE,
-      fit: "inside",
-      withoutEnlargement: true,
-    })
-    .jpeg({ quality: 85, mozjpeg: true })
-    .toBuffer();
-  return { bytes: out, contentType: "image/jpeg" };
-}
 
 async function ensureAnatomyPose(
   ctx: ActionCtx,
@@ -97,7 +81,7 @@ async function ensureAnatomyPose(
     return { error: `Download failed: ${resolved.imageUrl}` };
   }
 
-  const compressed = await compressAnatomyJpeg(downloaded.bytes);
+  const compressed = await compressReferenceJpeg(downloaded.bytes);
   const blob = new Blob([new Uint8Array(compressed.bytes)], {
     type: compressed.contentType,
   });
@@ -178,7 +162,7 @@ export const shrinkOversizedAnatomyRefs = action({
       }
 
       try {
-        const compressed = await compressAnatomyJpeg(raw);
+        const compressed = await compressReferenceJpeg(raw);
         const next = new Blob([new Uint8Array(compressed.bytes)], {
           type: compressed.contentType,
         });

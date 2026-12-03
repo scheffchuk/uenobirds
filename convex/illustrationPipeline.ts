@@ -432,6 +432,21 @@ export const attachAnatomyRef = mutation({
   },
 });
 
+export const attachAnatomyRefByIdInternal = internalMutation({
+  args: {
+    speciesId: v.id("species"),
+    storageId: v.id("_storage"),
+    pose: v.optional(poseValidator),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const sp = await ctx.db.get(args.speciesId);
+    if (!sp) throw new Error("Species not found");
+    await patchAnatomyRef(ctx, sp, args.pose, args.storageId);
+    return null;
+  },
+});
+
 export const upsertStylePrint = mutation({
   args: {
     key: v.string(),

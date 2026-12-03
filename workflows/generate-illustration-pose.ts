@@ -186,67 +186,8 @@ async function cropAndMask(matted: ArrayBuffer): Promise<{
   dims: number[];
 }> {
   "use step";
-  const sharp = (await import("sharp")).default;
-  const { packMaskBits, scaleDims } = await import(
-    "../src/lib/admin/mask-bits"
-  );
-
-  const image = sharp(Buffer.from(matted)).ensureAlpha();
-  const { data, info } = await image
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-
-  const width = info.width;
-  const height = info.height;
-  let minX = width;
-  let minY = height;
-  let maxX = 0;
-  let maxY = 0;
-  const alpha = new Uint8Array(width * height);
-  for (let y = 0; y < height; y += 1) {
-    for (let x = 0; x < width; x += 1) {
-      const a = data[(y * width + x) * 4 + 3] ?? 0;
-      alpha[y * width + x] = a;
-      if (a > 127) {
-        if (x < minX) minX = x;
-        if (y < minY) minY = y;
-        if (x > maxX) maxX = x;
-        if (y > maxY) maxY = y;
-      }
-    }
-  }
-
-  if (maxX < minX || maxY < minY) {
-    throw new Error("Matting produced empty silhouette");
-  }
-
-  const boxW = maxX - minX + 1;
-  const boxH = maxY - minY + 1;
-  const pad = Math.round(0.02 * Math.max(boxW, boxH));
-  const left = Math.max(0, minX - pad);
-  const top = Math.max(0, minY - pad);
-  const right = Math.min(width, maxX + 1 + pad);
-  const bottom = Math.min(height, maxY + 1 + pad);
-  const cw = right - left;
-  const ch = bottom - top;
-
-  const croppedAlpha = new Uint8Array(cw * ch);
-  for (let y = 0; y < ch; y += 1) {
-    for (let x = 0; x < cw; x += 1) {
-      croppedAlpha[y * cw + x] = alpha[(top + y) * width + (left + x)] ?? 0;
-    }
-  }
-
-  const png = await sharp(Buffer.from(matted))
-    .extract({ left, top, width: cw, height: ch })
-    .png()
-    .toBuffer();
-
-  return {
-    png,
-    mask: packMaskBits(croppedAlpha, cw, ch),
-    dims: scaleDims(cw, ch),
-  };
+  const { processCutoutImage } = await import("../convex/lib/imageProcessing");
+  return processCutoutImage(matted);
 }
 
 async function verifyWithVision(input: {

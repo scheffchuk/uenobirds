@@ -1,5 +1,7 @@
 export {
+  maskDimensions,
   packMaskBits,
+  packMaskGrid,
   scaleDims,
   ALPHA_ON,
   DIM_MAX,

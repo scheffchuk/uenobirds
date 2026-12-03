@@ -1,10 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { packMaskBits, scaleDims } from "./mask-bits";
+import {
+  maskDimensions,
+  packMaskBits,
+  packMaskGrid,
+  scaleDims,
+} from "./mask-bits";
 
 describe("scaleDims", () => {
   it("scales the long side to 560", () => {
     expect(scaleDims(1120, 800)).toEqual([560, 400]);
     expect(scaleDims(400, 800)).toEqual([280, 560]);
+  });
+});
+
+describe("maskDimensions", () => {
+  it("caps the long side at 93 without enlarging small masks", () => {
+    expect(maskDimensions(186, 93)).toEqual({ w: 93, h: 47 });
+    expect(maskDimensions(40, 20)).toEqual({ w: 40, h: 20 });
+  });
+});
+
+describe("packMaskGrid", () => {
+  it("packs pre-sized alpha buffers directly into MSB-first base64", () => {
+    const alpha = new Uint8Array([255, 0, 255, 0, 0, 0, 0, 0]);
+    expect(packMaskGrid(alpha, 8, 1)).toEqual({ w: 8, h: 1, bits: "oA==" });
   });
 });
 

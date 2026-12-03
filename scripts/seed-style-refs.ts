@@ -9,6 +9,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api";
+import { compressReferenceJpeg } from "../convex/lib/imageProcessing";
 
 const root = resolve(import.meta.dirname, "..");
 
@@ -18,15 +19,16 @@ async function uploadStyle(
   pose: "perch" | "flight",
   filePath: string,
 ) {
-  const bytes = readFileSync(filePath);
+  const raw = readFileSync(filePath);
+  const normalized = await compressReferenceJpeg(raw);
   const uploadUrl = await client.mutation(
     api.illustrationPipeline.generatePipelineUploadUrl,
     { secret },
   );
   const res = await fetch(uploadUrl, {
     method: "POST",
-    headers: { "Content-Type": "image/jpeg" },
-    body: bytes,
+    headers: { "Content-Type": normalized.contentType },
+    body: new Uint8Array(normalized.bytes),
   });
   if (!res.ok) throw new Error(`Upload failed for ${pose}: ${res.status}`);
   const { storageId } = (await res.json()) as { storageId: string };
@@ -36,7 +38,9 @@ async function uploadStyle(
     pose,
     storageId: storageId as never,
   });
-  console.log(`style ${pose} → ${storageId}`);
+  console.log(
+    `style ${pose} → ${storageId} (${raw.byteLength}B → ${normalized.bytes.byteLength}B)`,
+  );
 }
 
 async function main() {
