@@ -30,6 +30,9 @@ import {
   callShrinkAnatomy,
 } from "./admin-api";
 
+/** Keep each seed HTTP call short so mobile/serverless timeouts never stall a pass. */
+const ANATOMY_SEED_CHUNK_SIZE = 5;
+
 function formatSeedFailures(failures: string[]): string {
   if (failures.length === 0) return "";
   return ` Failures: ${failures.slice(0, 5).join(" · ")}${
@@ -112,7 +115,7 @@ export function IllustrationPipelinePanel({
   }
 
   function seedAnatomySlice(pose: IllustrationPose) {
-    const slice = (
+    const allSpecies = (
       pose === "perch" ? missingAnatomy : missingFlightAnatomy
     ).map((sp) => ({
       slug: sp.slug,
@@ -122,10 +125,35 @@ export function IllustrationPipelinePanel({
 
     return runAction(
       async (authToken) => {
-        const json = await callSeedAnatomy(authToken, pose, slice);
         const label =
           pose === "perch" ? "Anatomy seeded" : "Flight anatomy seeded";
-        return `${label}: ${json.ok ?? 0} ok, ${json.failed ?? 0} failed.${formatSeedFailures(json.failures ?? [])}`;
+        const progressLabel =
+          pose === "perch" ? "Seeding anatomy" : "Seeding flight anatomy";
+        let totalOk = 0;
+        let totalFailed = 0;
+        const failures: string[] = [];
+
+        for (let i = 0; i < allSpecies.length; i += ANATOMY_SEED_CHUNK_SIZE) {
+          const chunk = allSpecies.slice(i, i + ANATOMY_SEED_CHUNK_SIZE);
+          setMessage(
+            `${progressLabel}: ${i}/${allSpecies.length} checked (${totalOk} ok, ${totalFailed} failed)…`,
+          );
+          try {
+            const json = await callSeedAnatomy(authToken, pose, chunk);
+            totalOk += json.ok ?? 0;
+            totalFailed += json.failed ?? 0;
+            if (json.failures?.length) {
+              failures.push(...json.failures);
+            }
+          } catch (err) {
+            const reason =
+              err instanceof Error ? err.message : "request failed";
+            totalFailed += chunk.length;
+            failures.push(...chunk.map((sp) => `${sp.slug}: ${reason}`));
+          }
+        }
+
+        return `${label}: ${totalOk} ok, ${totalFailed} failed.${formatSeedFailures(failures)}`;
       },
       pose === "perch" ? "Anatomy seed failed" : "Flight anatomy seed failed",
     );
@@ -191,6 +219,20 @@ export function IllustrationPipelinePanel({
     },
   ];
 
+  const waitingOnAnatomyHint =
+    eligibleCount === 0 &&
+    (summary.queued > 0 || summary.failed > 0) &&
+    (missingAnatomy.length > 0 || missingFlightAnatomy.length > 0)
+      ? `Generate is waiting on missing anatomy refs (${[
+          missingAnatomy.length > 0 ? `${missingAnatomy.length} perch` : null,
+          missingFlightAnatomy.length > 0
+            ? `${missingFlightAnatomy.length} flight`
+            : null,
+        ]
+          .filter(Boolean)
+          .join(", ")}). Seed above or upload manually in Species below.`
+      : null;
+
   return (
     <section className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -205,7 +247,7 @@ export function IllustrationPipelinePanel({
           <Button
             size="sm"
             variant="outline"
-            disabled={busy || missingAnatomy.length === 0}
+            disabled={busy || !token || missingAnatomy.length === 0}
             onClick={() => void seedAnatomySlice("perch")}
           >
             Seed anatomy ({missingAnatomy.length})
@@ -213,7 +255,7 @@ export function IllustrationPipelinePanel({
           <Button
             size="sm"
             variant="outline"
-            disabled={busy || missingFlightAnatomy.length === 0}
+            disabled={busy || !token || missingFlightAnatomy.length === 0}
             onClick={() => void seedAnatomySlice("flight")}
           >
             Seed flight anatomy ({missingFlightAnatomy.length})
@@ -272,6 +314,10 @@ export function IllustrationPipelinePanel({
           );
         })}
       </div>
+
+      {waitingOnAnatomyHint ? (
+        <p className="text-xs text-muted-foreground">{waitingOnAnatomyHint}</p>
+      ) : null}
 
       {pendingReview.length > 0 ? (
         <div className="flex flex-col gap-4 border-t border-border pt-4">

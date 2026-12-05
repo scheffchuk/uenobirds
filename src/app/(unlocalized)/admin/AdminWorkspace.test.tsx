@@ -312,6 +312,82 @@ describe("IllustrationPipelinePanel", () => {
     expect(generateBtn).toBeDefined();
     expect(generateBtn?.disabled).toBe(false);
   });
+
+  it("chunks flight anatomy seeding past earlier failures and reaches all missing species", async () => {
+    const species = Array.from({ length: 7 }, (_, i) =>
+      makeSpecies({
+        _id: `sp_${i}` as Id<"species">,
+        slug: `zoo-bird-${i}`,
+        comNameEn: `Zoo Bird ${i}`,
+        listed: false,
+        anatomyRef: `a_${i}` as Id<"_storage">,
+      }),
+    );
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            ok: 0,
+            failed: 5,
+            failures: [
+              "zoo-bird-0: no photo",
+              "zoo-bird-1: no photo",
+              "zoo-bird-2: no photo",
+              "zoo-bird-3: no photo",
+              "zoo-bird-4: no photo",
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ ok: 2, failed: 0, failures: [] }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const container = render(
+      <IllustrationPipelinePanel
+        species={species}
+        activeFilter="all"
+        onSelectFilter={vi.fn()}
+        onJumpToSpecies={vi.fn()}
+      />,
+    );
+
+    expect(container.textContent).toContain(
+      "Generate is waiting on missing anatomy refs (7 flight).",
+    );
+
+    const seedFlightBtn = [...container.querySelectorAll("button")].find(
+      (b) => b.textContent === "Seed flight anatomy (7)",
+    );
+    expect(seedFlightBtn).toBeDefined();
+
+    await act(async () => {
+      seedFlightBtn!.click();
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const firstBody = JSON.parse(
+      String(fetchMock.mock.calls[0]?.[1]?.body ?? "{}"),
+    );
+    const secondBody = JSON.parse(
+      String(fetchMock.mock.calls[1]?.[1]?.body ?? "{}"),
+    );
+    expect(firstBody.species).toHaveLength(5);
+    expect(secondBody.species.map((s: { slug: string }) => s.slug)).toEqual([
+      "zoo-bird-5",
+      "zoo-bird-6",
+    ]);
+    expect(container.textContent).toContain(
+      "Flight anatomy seeded: 2 ok, 5 failed.",
+    );
+  });
 });
 
 describe("SpeciesManager + SpeciesEditor", () => {

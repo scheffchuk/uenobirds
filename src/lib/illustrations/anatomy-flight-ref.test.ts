@@ -29,6 +29,10 @@ describe("scoreFlightText", () => {
   it("penalizes maps", () => {
     expect(scoreFlightText("File:Mallard range map.png")).toBeLessThan(0);
   });
+
+  it("scores soaring and gliding titles as flight candidates", () => {
+    expect(scoreFlightText("File:Mountain Hawk-Eagle soaring.jpg")).toBeGreaterThanOrEqual(20);
+  });
 });
 
 describe("scoreFlightHit", () => {
