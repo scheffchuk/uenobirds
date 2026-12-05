@@ -7,7 +7,10 @@
  * Commons alone rate-limits hard when seeding ~20 species in a tight loop.
  */
 
-import { boundAnatomyImageUrl } from "./anatomyImageUrl";
+import {
+  boundAnatomyImageUrl,
+  WIKIMEDIA_ANATOMY_WIDTH,
+} from "./anatomyImageUrl";
 import type { AnatomyResolveResult } from "./anatomyRef";
 
 const USER_AGENT =
@@ -71,23 +74,28 @@ async function inatFlightPhotos(input: {
   sciName: string;
   comNameEn: string;
 }): Promise<{ imageUrl: string; source: string } | null> {
-  const queries = ["flying", "in flight", "flight"];
-  for (const q of queries) {
-    const hit = await inatSearch({ taxonName: input.sciName }, q);
-    if (hit) return hit;
-    await sleep(200);
-  }
-  // Common-name pass (helps when sci name is obscure / recently split).
-  for (const q of queries) {
-    const hit = await inatSearch({ taxonName: input.comNameEn }, q);
-    if (hit) return hit;
-    await sleep(200);
-  }
-  // Active taxon-ID pass (catches genus renames / splits like Emberiza → Schoeniclus).
-  const taxonId = await resolveInatTaxonId(input.sciName);
+  // "flight" matches "in flight" in iNat full-text search; keep queries short to avoid 429s.
+  const queries = ["flying", "flight"];
+  // Resolve canonical taxon ID first (handles genus renames/splits like Emberiza → Schoeniclus
+  // and keeps misses to 3 requests instead of 10).
+  const taxonId =
+    (await resolveInatTaxonId(input.sciName)) ??
+    (await resolveInatTaxonId(input.comNameEn));
   if (taxonId !== null) {
     for (const q of queries) {
       const hit = await inatSearch({ taxonId }, q);
+      if (hit) return hit;
+      await sleep(200);
+    }
+    return null;
+  }
+
+  for (const target of [
+    { taxonName: input.sciName },
+    { taxonName: input.comNameEn },
+  ]) {
+    for (const q of queries) {
+      const hit = await inatSearch(target, q);
       if (hit) return hit;
       await sleep(200);
     }
@@ -160,7 +168,8 @@ export function scoreFlightText(text: string): number {
   if (/\bin[_ -]?flight\b/.test(t)) score += 50;
   if (/\bflying\b/.test(t)) score += 40;
   if (/\bflight\b/.test(t)) score += 25;
-  if (/\bwings?\s+(spread|open|extended)\b/.test(t)) score += 20;
+  if (/\b(soaring|gliding|hovering)\b/.test(t)) score += 25;
+  if (/\bwings?\s+(spread|open|extended|outstretched)\b/.test(t)) score += 20;
   if (/\bin[_ -]?volo\b/.test(t) || /\ben[_ -]?vol\b/.test(t)) score += 30;
   if (/\bfliegend\b/.test(t) || /\ben[_ -]?vuelo\b/.test(t)) score += 30;
   if (/birds? in flight/i.test(t)) score += 35;
@@ -243,7 +252,7 @@ async function commonsSearch(
     prop: "imageinfo",
     iiprop: "url|extmetadata",
     iiextmetadatafilter: "ImageDescription|Categories|ObjectName",
-    iiurlwidth: "1600",
+    iiurlwidth: String(WIKIMEDIA_ANATOMY_WIDTH),
     origin: "*",
   });
   const res = await wikiFetch(
@@ -269,7 +278,7 @@ async function commonsCategoryFiles(
     prop: "imageinfo",
     iiprop: "url|extmetadata",
     iiextmetadatafilter: "ImageDescription|Categories|ObjectName",
-    iiurlwidth: "1600",
+    iiurlwidth: String(WIKIMEDIA_ANATOMY_WIDTH),
     origin: "*",
   });
   const res = await wikiFetch(

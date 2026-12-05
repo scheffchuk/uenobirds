@@ -85,20 +85,43 @@ describe("summarizeIllustrationPipeline", () => {
     expect(result.missingFlightAnatomy.map((s) => s.slug)).toEqual(["b"]);
   });
 
-  it("caps anatomy seed slices at 20 while preserving exact total counts", () => {
-    const species = Array.from({ length: 25 }, (_, i) =>
+  it("keeps all species needing art in seed queues, excludes truly-approved species, and prioritizes listed first", () => {
+    const species = [
       makeSpecies({
-        _id: `sp_${i}` as Id<"species">,
-        slug: `bird-${i}`,
-        comNameEn: `Bird ${i}`,
+        _id: "sp_approved" as Id<"species">,
+        slug: "approved-without-flight-ref",
+        comNameEn: "A Approved Bird",
+        listed: true,
+        illustrationStatus: "approved",
+        anatomyRef: "s1" as Id<"_storage">,
+        illustrationPerch: "p1" as Id<"_storage">,
+        illustrationFlight: "f1" as Id<"_storage">,
       }),
-    );
+      ...Array.from({ length: 24 }, (_, i) =>
+        makeSpecies({
+          _id: `sp_unlisted_${i}` as Id<"species">,
+          slug: `unlisted-${i}`,
+          comNameEn: `B Bird ${i}`,
+          listed: false,
+        }),
+      ),
+      makeSpecies({
+        _id: "sp_listed" as Id<"species">,
+        slug: "listed-queued",
+        comNameEn: "Z Listed Bird",
+        listed: true,
+      }),
+    ];
 
     const result = summarizeIllustrationPipeline(species);
     expect(result.summary.missingAnatomy).toBe(25);
-    expect(result.summary.missingFlightAnatomy).toBe(25);
-    expect(result.missingAnatomy).toHaveLength(20);
-    expect(result.missingFlightAnatomy).toHaveLength(20);
+    expect(result.summary.missingFlightAnatomy).toBe(26);
+    expect(result.missingAnatomy).toHaveLength(25);
+    expect(result.missingFlightAnatomy).toHaveLength(25);
+    expect(result.missingFlightAnatomy[0]?.slug).toBe("listed-queued");
+    expect(
+      result.missingFlightAnatomy.map((s) => s.slug),
+    ).not.toContain("approved-without-flight-ref");
   });
 });
 

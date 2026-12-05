@@ -1,5 +1,6 @@
 import type { AdminSpecies } from "../../../convex/admin";
 import type { SpeciesHabitat, ZooGarden } from "../../../convex/lib/habitat";
+import { hasRequiredCutouts } from "../../../convex/lib/illustration";
 import { SEASONS, type Season } from "../../../convex/lib/seedPlan";
 
 export type AdminSpeciesFilter =
@@ -25,12 +26,25 @@ export type IllustrationPipelineSummary = {
   missingFlightAnatomy: number;
 };
 
-const SEED_SLICE_LIMIT = 20;
+function isTrulyApproved(sp: AdminSpecies): boolean {
+  return (
+    sp.illustrationStatus === "approved" &&
+    hasRequiredCutouts({
+      illustrationPerch: sp.illustrationPerch,
+      illustrationFlight: sp.illustrationFlight,
+      flightless: sp.flightless,
+    })
+  );
+}
 
 /**
- * Derive Illustration pipeline counts, review queue, and anatomy seed slices
+ * Derive Illustration pipeline counts, review queue, and anatomy seed queues
  * from the single `listSpecies` inventory so the admin page avoids duplicate
  * Convex subscriptions and storage URL fetches.
+ *
+ * Seed queues include all species that still need artwork (listed first, then
+ * unlisted) without truncating to a fixed prefix, so earlier misses cannot
+ * block later species from being seeded.
  */
 export function summarizeIllustrationPipeline(species: AdminSpecies[]): {
   summary: IllustrationPipelineSummary;
@@ -57,19 +71,26 @@ export function summarizeIllustrationPipeline(species: AdminSpecies[]): {
     }
 
     summary[sp.illustrationStatus] += 1;
+    const needsArt = !isTrulyApproved(sp);
     if (!sp.anatomyRef) {
       summary.missingAnatomy += 1;
-      if (missingAnatomy.length < SEED_SLICE_LIMIT) {
+      if (needsArt) {
         missingAnatomy.push(sp);
       }
     }
     if (!sp.flightless && !sp.anatomyRefFlight) {
       summary.missingFlightAnatomy += 1;
-      if (missingFlightAnatomy.length < SEED_SLICE_LIMIT) {
+      if (needsArt) {
         missingFlightAnatomy.push(sp);
       }
     }
   }
+
+  // Prioritize Listed species ahead of Unlisted ones while preserving order within each group.
+  const byListed = (a: AdminSpecies, b: AdminSpecies) =>
+    Number(b.listed) - Number(a.listed);
+  missingAnatomy.sort(byListed);
+  missingFlightAnatomy.sort(byListed);
 
   return { summary, pendingReview, missingAnatomy, missingFlightAnatomy };
 }
