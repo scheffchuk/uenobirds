@@ -7,11 +7,12 @@ type Props = Omit<ComponentProps<typeof FastLink>, "prefetch"> & {
   eager: boolean;
 };
 
-/** Prefetch on hover/focus, or immediately when `eager`. */
+/** Prefetch on hover/focus/touch, or immediately when `eager`. */
 export function HoverPrefetchLink({
   eager,
   onFocus,
   onMouseEnter,
+  onTouchStart,
   ...props
 }: Props) {
   const [intent, setIntent] = useState(false);
@@ -27,6 +28,10 @@ export function HoverPrefetchLink({
       onMouseEnter={(event) => {
         setIntent(true);
         onMouseEnter?.(event);
+      }}
+      onTouchStart={(event) => {
+        setIntent(true);
+        onTouchStart?.(event);
       }}
     />
   );

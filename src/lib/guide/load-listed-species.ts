@@ -9,7 +9,7 @@ import { findBrowserFixtureSpecies } from "@/lib/fixtures/browser-species";
  * Long-lived; invalidated by Convex public-content mutations.
  */
 export async function loadListedSpecies(slug: string) {
-  "use cache";
+  "use cache: remote";
   cacheLife("max");
   cacheTag(GUIDE_SPECIES_TAG, speciesCacheTag(slug));
   const fixture = findBrowserFixtureSpecies(slug);

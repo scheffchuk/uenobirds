@@ -5,10 +5,7 @@ import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeftIcon } from "lucide-react";
 import { AudioCredits } from "@/components/site/AudioCredits";
-import {
-  LocaleChromeBar,
-  LocaleChromeBarFallback,
-} from "@/components/site/LocaleChromeBar";
+import { LocaleChromeBar } from "@/components/site/LocaleChromeBar";
 import { LocaleSiteFooter } from "@/components/site/LocaleSiteFooter";
 import { SiteFooterFallback } from "@/components/site/SiteFooter";
 import { buttonVariants } from "@/components/ui/button";
@@ -121,16 +118,38 @@ async function AudioCreditsSection() {
   );
 }
 
+function AudioCreditsSkeleton() {
+  return (
+    <ol
+      data-testid="audio-credits-skeleton"
+      className="flex flex-col gap-5"
+      aria-hidden
+    >
+      {Array.from({ length: 5 }, (_, i) => (
+        <li
+          key={i}
+          className="flex flex-col gap-2 border-t border-hairline pt-4 first:border-t-0 first:pt-0"
+        >
+          <div className="h-5 w-44 rounded bg-paper-2" />
+          <div className="h-3.5 w-32 rounded bg-paper-2" />
+          <div className="mt-1 flex flex-col gap-1.5">
+            <div className="h-3.5 w-56 rounded bg-paper-2" />
+            <div className="h-3.5 w-40 rounded bg-paper-2" />
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export default function AudioPage() {
   return (
     <>
       <article className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-10 px-6 py-12 md:px-8">
-        <AnimatedSuspense fallback={<LocaleChromeBarFallback showTrailing={false} />}>
-          <AudioChrome />
-        </AnimatedSuspense>
+        <AudioChrome />
         <div className="flex flex-col gap-8">
           <AudioHeader />
-          <AnimatedSuspense fallback={<div className="min-h-[40vh]" aria-hidden />}>
+          <AnimatedSuspense fallback={<AudioCreditsSkeleton />}>
             <AudioCreditsSection />
           </AnimatedSuspense>
         </div>

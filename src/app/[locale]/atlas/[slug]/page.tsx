@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
+import { ArrowLeftIcon } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { loadListedSpecies } from "@/lib/guide/load-listed-species";
 import { longFormForLocale, nameStackForLocale } from "@/lib/locale/species";
 import { AtlasDetailView } from "./AtlasDetailView";
-import {
-  LocaleChromeBar,
-  LocaleChromeBarFallback,
-} from "@/components/site/LocaleChromeBar";
+import { LocaleChromeBar } from "@/components/site/LocaleChromeBar";
 import { LocaleSiteFooter } from "@/components/site/LocaleSiteFooter";
 import { SiteFooterFallback } from "@/components/site/SiteFooter";
 import { SeasonLink } from "@/components/season/SeasonLink";
 import { AnimatedSuspense } from "@/components/ui/animated-suspense";
+import { buttonVariants } from "@/components/ui/button";
+import { FastLink } from "@/components/ui/fast-link";
 import { loadMessages } from "@/i18n/load-messages";
 import type { AppLocale } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata({
   params,
@@ -63,6 +64,19 @@ async function AtlasSpeciesChrome() {
           className="self-start"
         />
       }
+      leadingFallback={
+        <FastLink
+          href="/"
+          prefetch={true}
+          aria-label={copy.backToAtlas}
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "icon" }),
+            "self-start text-ink-soft hover:text-ink",
+          )}
+        >
+          <ArrowLeftIcon />
+        </FastLink>
+      }
       trailing={null}
     />
   );
@@ -86,6 +100,7 @@ async function AtlasSpeciesBody({
 function AtlasDetailSkeleton() {
   return (
     <div
+      data-testid="atlas-detail-skeleton"
       className="postcard-sheet mx-auto grid w-full max-w-[820px] grid-cols-1 gap-1.5 p-1.5 sm:gap-2 sm:p-2 md:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]"
       aria-hidden
     >
@@ -121,11 +136,7 @@ export default function AtlasSpeciesPage({
   return (
     <>
       <article className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-6 pt-4 pb-4 md:px-8 md:pt-5">
-        <AnimatedSuspense
-          fallback={<LocaleChromeBarFallback showTrailing={false} />}
-        >
-          <AtlasSpeciesChrome />
-        </AnimatedSuspense>
+        <AtlasSpeciesChrome />
         <AnimatedSuspense fallback={<AtlasDetailSkeleton />}>
           <AtlasSpeciesBody params={params} />
         </AnimatedSuspense>

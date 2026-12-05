@@ -46,10 +46,13 @@ export function LocaleChromeBarFallback({
  */
 export function LocaleChromeBar({
   leading,
+  leadingFallback,
   trailing,
   className,
 }: {
   leading?: ReactNode;
+  /** Static fallback rendered while `leading` (e.g. SeasonLink) suspends during prerender. */
+  leadingFallback?: ReactNode;
   /** Defaults to LocaleSwitcher. Pass `null` to hide. */
   trailing?: ReactNode | null;
   className?: string;
@@ -65,7 +68,9 @@ export function LocaleChromeBar({
       )}
     >
       {leading ? (
-        <Suspense fallback={<LeadingFallback />}>{leading}</Suspense>
+        <Suspense fallback={leadingFallback ?? <LeadingFallback />}>
+          {leading}
+        </Suspense>
       ) : null}
       {end}
     </div>
