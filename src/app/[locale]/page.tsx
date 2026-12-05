@@ -1,21 +1,25 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AtlasListView } from "./atlas/AtlasListView";
 import { CompactScrollHeader } from "@/components/atlas/CompactScrollHeader";
+import { AtlasFilterBar } from "@/components/season/AtlasFilterBar";
+import { AtlasFilterBarSkeleton } from "@/components/season/AtlasFilterBarSkeleton";
 import { LocaleSiteFooter } from "@/components/site/LocaleSiteFooter";
 import { SiteFooterFallback } from "@/components/site/SiteFooter";
 import { AnimatedSuspense } from "@/components/ui/animated-suspense";
-import { SeasonPickerSkeleton } from "@/components/season/SeasonPickerSkeleton";
 import { loadMessages } from "@/i18n/load-messages";
 import type { AppLocale } from "@/i18n/routing";
+import { GUIDE_SPECIES_TAG } from "@/lib/guide/cache-tags";
 import { loadAtlasList } from "@/lib/guide/load-atlas-list";
 import {
   requireSeasonParam,
   resolvePlaceParam,
   type SeasonSearch,
 } from "@/lib/season/require-param";
+import type { SeasonFilter } from "@/lib/season/types";
+import type { PlaceFilter } from "@/lib/season/url";
 
 export async function generateMetadata({
   searchParams,
@@ -49,8 +53,29 @@ async function AtlasChrome() {
   return <CompactScrollHeader title={copy.title} />;
 }
 
-function AtlasChromeFallback() {
-  return <div className="h-20" aria-hidden />;
+async function CachedAtlasGrid({
+  locale,
+  season,
+  place,
+}: {
+  locale: AppLocale;
+  season: SeasonFilter;
+  place: PlaceFilter;
+}) {
+  "use cache";
+  cacheLife("max");
+  cacheTag(GUIDE_SPECIES_TAG);
+  const species = await loadAtlasList();
+  return (
+    <AtlasListView
+      species={species}
+      season={season}
+      place={place}
+      locale={locale}
+      pickerPath="/"
+      showControls={false}
+    />
+  );
 }
 
 async function AtlasListSection({
@@ -58,27 +83,25 @@ async function AtlasListSection({
 }: {
   searchParams: Promise<SeasonSearch>;
 }) {
-  const params = await searchParams;
+  const [params, localeRaw] = await Promise.all([searchParams, getLocale()]);
   const season = await requireSeasonParam(params, "/");
   const place = resolvePlaceParam(params);
-  const species = await loadAtlasList();
   return (
-    <AtlasListView
-      species={species}
+    <CachedAtlasGrid
+      locale={localeRaw as AppLocale}
       season={season}
       place={place}
-      pickerPath="/"
     />
   );
 }
 
-function AtlasListSkeleton() {
+function AtlasGridSkeleton() {
   return (
-    <div className="flex flex-col gap-4" aria-hidden>
-      <div className="mx-auto h-5 w-48" />
-      <div className="flex justify-center">
-        <SeasonPickerSkeleton />
-      </div>
+    <div
+      className="flex flex-col gap-4"
+      data-testid="atlas-grid-skeleton"
+      aria-hidden
+    >
       <div className="flex items-center justify-between gap-3">
         <div className="h-4 w-16 rounded bg-paper-2" />
         <div className="h-8.5 w-26 rounded-full bg-paper-2" />
@@ -109,14 +132,18 @@ export default function HomePage({
   return (
     <>
       <div className="flex w-full flex-1 flex-col">
-        <AnimatedSuspense fallback={<AtlasChromeFallback />}>
-          <AtlasChrome />
-        </AnimatedSuspense>
+        <AtlasChrome />
 
         <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-2 px-4 pt-2 pb-4 sm:px-6 md:px-8">
-          <AnimatedSuspense fallback={<AtlasListSkeleton />}>
-            <AtlasListSection searchParams={searchParams} />
-          </AnimatedSuspense>
+          <div className="group flex flex-col gap-4">
+            <Suspense fallback={<AtlasFilterBarSkeleton />}>
+              <AtlasFilterBar pathname="/" />
+            </Suspense>
+
+            <AnimatedSuspense fallback={<AtlasGridSkeleton />}>
+              <AtlasListSection searchParams={searchParams} />
+            </AnimatedSuspense>
+          </div>
         </div>
       </div>
       <Suspense fallback={<SiteFooterFallback />}>

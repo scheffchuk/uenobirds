@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
   experimental: {
     globalNotFound: true,
     useOffline: true,
+    exposeTestingApiInProductionBuild: process.env.EXPOSE_TESTING_API === "1",
   },
   images: {
     // Illustration replacements receive new Convex Storage URLs.

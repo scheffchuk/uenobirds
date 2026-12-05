@@ -1,5 +1,6 @@
-import { getTranslations } from "next-intl/server";
+import { cacheLife, cacheTag } from "next/cache";
 import type { SpeciesRecord } from "@/lib/guide/types";
+import { GUIDE_SPECIES_TAG, speciesCacheTag } from "@/lib/guide/cache-tags";
 import { longFormForLocale, nameStackForLocale } from "@/lib/locale/species";
 import {
   AtlasAudioControl,
@@ -10,6 +11,7 @@ import { SpeciesReferenceLinks } from "./SpeciesReferenceLinks";
 import { PrevalenceChart } from "./PrevalenceChart";
 import { ZooResidencyStrip } from "./ZooResidencyStrip";
 import { isZooSpecies } from "../../../../../convex/lib/habitat";
+import { loadMessages } from "@/i18n/load-messages";
 import type { AppLocale } from "@/i18n/routing";
 import { wikipediaUrlForLocale } from "@/lib/audio/links";
 import { safeExternalUrl } from "@/lib/audio/credits";
@@ -28,10 +30,13 @@ export async function AtlasDetailView({
   locale: AppLocale;
   inModal?: boolean;
 }) {
-  const [t, tAtlas] = await Promise.all([
-    getTranslations("AtlasDetail"),
-    getTranslations("Atlas"),
-  ]);
+  "use cache";
+  cacheLife("max");
+  cacheTag(GUIDE_SPECIES_TAG, speciesCacheTag(species.slug));
+
+  const messages = await loadMessages(locale);
+  const tDetail = messages.AtlasDetail;
+  const tAtlas = messages.Atlas;
   const stack = nameStackForLocale(species, locale);
   const description = longFormForLocale(species, "description", locale);
   const spottingTips = longFormForLocale(species, "spottingTips", locale);
@@ -44,20 +49,20 @@ export async function AtlasDetailView({
   const isZoo = isZooSpecies(species);
   const zooUrl = isZoo && species.zooUrl ? safeExternalUrl(species.zooUrl) : undefined;
   const refLabels = {
-    wikipedia: tAtlas("wikipedia"),
-    ebird: tAtlas("ebird"),
-    uenoZoo: tAtlas("uenoZoo"),
-    viewOnWikipedia: t("viewOnWikipedia"),
-    viewOnEbird: t("viewOnEbird"),
-    viewOnUenoZoo: t("viewOnUenoZoo"),
-    opensNewTab: tAtlas("opensNewTab"),
+    wikipedia: tAtlas.wikipedia,
+    ebird: tAtlas.ebird,
+    uenoZoo: tAtlas.uenoZoo,
+    viewOnWikipedia: tDetail.viewOnWikipedia,
+    viewOnEbird: tDetail.viewOnEbird,
+    viewOnUenoZoo: tDetail.viewOnUenoZoo,
+    opensNewTab: tAtlas.opensNewTab,
   };
   const audioLabels: AtlasAudioLabels = {
-    play: tAtlas("playAudio"),
-    pause: tAtlas("pauseAudio"),
-    loading: tAtlas("loadingAudio"),
-    retry: tAtlas("retryAudio"),
-    unavailable: tAtlas("audioUnavailable"),
+    play: tAtlas.playAudio,
+    pause: tAtlas.pauseAudio,
+    loading: tAtlas.loadingAudio,
+    retry: tAtlas.retryAudio,
+    unavailable: tAtlas.audioUnavailable,
   };
 
   return (
@@ -126,7 +131,7 @@ export async function AtlasDetailView({
             {hasCopy ? (
               <>
                 <h2 className="font-heading text-[19px] leading-snug font-normal tracking-tight text-ink sm:text-[21px]">
-                  {t("about")}
+                  {tDetail.about}
                 </h2>
                 <div className="flex flex-col gap-2.5 text-[13.5px] leading-[1.6] text-ink-2 sm:text-[14px]">
                   {hasText(description) ? (

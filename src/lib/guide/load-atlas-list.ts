@@ -9,7 +9,7 @@ import { GUIDE_SPECIES_TAG } from "./cache-tags";
  * Season is chosen on the server from `?season=` after proxy canonicalize.
  */
 export async function loadAtlasList() {
-  "use cache";
+  "use cache: remote";
   cacheLife("max");
   cacheTag(GUIDE_SPECIES_TAG);
   return await fetchQuery(api.species.listAtlas);

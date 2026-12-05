@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
+import { ArrowLeftIcon } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
-import { LocaleChromeBar, LocaleChromeBarFallback } from "@/components/site/LocaleChromeBar";
+import { LocaleChromeBar } from "@/components/site/LocaleChromeBar";
 import { LocaleSiteFooter } from "@/components/site/LocaleSiteFooter";
 import { SiteFooterFallback } from "@/components/site/SiteFooter";
 import { SeasonLink } from "@/components/season/SeasonLink";
-import { AnimatedSuspense } from "@/components/ui/animated-suspense";
+import { buttonVariants } from "@/components/ui/button";
+import { FastLink } from "@/components/ui/fast-link";
 import { loadMessages } from "@/i18n/load-messages";
 import type { AppLocale } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
 
 const SECTION_IDS = ["about", "data", "art"] as const;
 
@@ -39,6 +42,19 @@ async function AboutChrome() {
       leading={
         <SeasonLink pathname="/" backLabel={copy.backToAtlas} prefetch={true} />
       }
+      leadingFallback={
+        <FastLink
+          href="/"
+          prefetch={true}
+          aria-label={copy.backToAtlas}
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "icon" }),
+            "text-ink-soft hover:text-ink",
+          )}
+        >
+          <ArrowLeftIcon />
+        </FastLink>
+      }
       trailing={null}
     />
   );
@@ -67,12 +83,8 @@ export default function AboutPage() {
   return (
     <>
       <article className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-12 px-6 py-12 md:px-8">
-        <AnimatedSuspense fallback={<LocaleChromeBarFallback showTrailing={false} />}>
-          <AboutChrome />
-        </AnimatedSuspense>
-        <AnimatedSuspense fallback={<div className="min-h-[40vh]" aria-hidden />}>
-          <AboutBody />
-        </AnimatedSuspense>
+        <AboutChrome />
+        <AboutBody />
       </article>
       <Suspense fallback={<SiteFooterFallback />}>
         <LocaleSiteFooter />

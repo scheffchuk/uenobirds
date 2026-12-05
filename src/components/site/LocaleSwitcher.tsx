@@ -39,6 +39,21 @@ export function LocaleSwitcher({ className }: { className?: string }) {
     mountedAtRef.current = switcherMountedAt;
   }, []);
 
+  const localeHrefFor = (targetLocale: AppLocale) => {
+    // next-intl useRouter/usePathname suspend. Persist chrome builds the hop
+    // from window.location so the switcher stays mounted and Cache Components
+    // can prerender the layout.
+    const pathname = stripLocalePrefix(window.location.pathname);
+    const query = Object.fromEntries(
+      new URLSearchParams(window.location.search).entries(),
+    );
+    return getPathname({
+      href:
+        Object.keys(query).length > 0 ? { pathname, query } : pathname,
+      locale: targetLocale,
+    }) as Route;
+  };
+
   return (
     <DropdownMenu
       onOpenChange={(open, eventDetails) => {
@@ -48,6 +63,14 @@ export function LocaleSwitcher({ className }: { className?: string }) {
           performance.now() - mountedAtRef.current < 400
         ) {
           eventDetails.cancel();
+          return;
+        }
+        if (open) {
+          for (const code of routing.locales) {
+            if (code !== locale) {
+              router.prefetch(localeHrefFor(code));
+            }
+          }
         }
       }}
     >
@@ -73,22 +96,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
             value={locale}
             onValueChange={(next) => {
               if (isAppLocale(next) && next !== locale) {
-                // next-intl useRouter/usePathname suspend. Persist chrome
-                // builds the hop from window.location so the switcher stays
-                // mounted and Cache Components can prerender the layout.
-                const pathname = stripLocalePrefix(window.location.pathname);
-                const query = Object.fromEntries(
-                  new URLSearchParams(window.location.search).entries(),
-                );
-                router.replace(
-                  getPathname({
-                    href:
-                      Object.keys(query).length > 0
-                        ? { pathname, query }
-                        : pathname,
-                    locale: next,
-                  }) as Route,
-                );
+                router.replace(localeHrefFor(next));
               }
             }}
           >

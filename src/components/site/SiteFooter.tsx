@@ -1,3 +1,5 @@
+import type { Route } from "next";
+import Link from "next/link";
 import { loadMessages } from "@/i18n/load-messages";
 import type { AppLocale } from "@/i18n/routing";
 import { SITE_FOOTER } from "@/lib/site/attribution";
@@ -42,12 +44,12 @@ export async function SiteFooter({ locale }: { locale: AppLocale }) {
             {SITE_FOOTER.author}
           </a>
           {" · "}
-          <a
-            href={`/${locale}/audio`}
+          <Link
+            href={`/${locale}/audio` as Route}
             className="underline decoration-hairline underline-offset-4 transition-colors hover:text-ink"
           >
             {t.audioCredits}
-          </a>
+          </Link>
         </p>
       </div>
     </footer>

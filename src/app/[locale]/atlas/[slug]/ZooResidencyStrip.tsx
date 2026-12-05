@@ -1,3 +1,5 @@
+"use client";
+
 import { useTranslations } from "next-intl";
 import type { AppLocale } from "@/i18n/routing";
 import type { ZooGarden } from "@/lib/guide/types";

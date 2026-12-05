@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const port = 3100;
+const port = Number(process.env.PLAYWRIGHT_PORT ?? 3100);
+const externalBaseURL = process.env.BASE_URL;
+const useProductionServer = process.env.PLAYWRIGHT_PRODUCTION === "1";
 
 export default defineConfig({
   testDir: "./tests/browser",
@@ -9,7 +11,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "line" : "list",
   use: {
-    baseURL: `http://127.0.0.1:${port}`,
+    baseURL: externalBaseURL ?? `http://127.0.0.1:${port}`,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
   },
@@ -19,13 +21,20 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
   ],
-  webServer: {
-    command: `pnpm dev --hostname 127.0.0.1 --port ${port}`,
-    url: `http://127.0.0.1:${port}/en/test-fixture?season=all`,
-    reuseExistingServer: false,
-    timeout: 120_000,
-    env: {
-      BROWSER_TEST_FIXTURES: "1",
-    },
-  },
+  ...(externalBaseURL
+    ? {}
+    : {
+        webServer: {
+          command: useProductionServer
+            ? `pnpm start --hostname 127.0.0.1 --port ${port}`
+            : `pnpm dev --hostname 127.0.0.1 --port ${port}`,
+          url: `http://127.0.0.1:${port}/en/test-fixture?season=all`,
+          reuseExistingServer: false,
+          timeout: 120_000,
+          env: {
+            BROWSER_TEST_FIXTURES: "1",
+            ...(useProductionServer ? { EXPOSE_TESTING_API: "1" } : {}),
+          },
+        },
+      }),
 });

@@ -38,7 +38,8 @@ export function AtlasSpeciesCard({
   audio?: PublicAudio;
   labels: AtlasAudioLabels;
 }) {
-  const eager = index < 4;
+  const eagerPrefetch = index < 4;
+  const eagerImage = index < 8;
 
   return (
     <Card
@@ -46,7 +47,7 @@ export function AtlasSpeciesCard({
       className="edo-plate-card relative h-full flex-row items-center gap-0 overflow-hidden py-2 pr-12 ring-0 sm:flex-col sm:items-stretch sm:p-2"
     >
       <HoverPrefetchLink
-        eager={eager}
+        eager={eagerPrefetch}
         href={hrefWithSeason(`/atlas/${slug}`, season, place)}
         className="atlas-card-detail flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:flex sm:flex-col sm:items-stretch sm:gap-0"
       >
@@ -59,7 +60,7 @@ export function AtlasSpeciesCard({
                   alt=""
                   fill
                   sizes="(max-width: 639px) 96px, (max-width: 1023px) 45vw, 256px"
-                  loading={eager ? "eager" : "lazy"}
+                  loading={eagerImage ? "eager" : "lazy"}
                   fetchPriority={index === 0 ? "high" : "auto"}
                   className="atlas-card-specimen object-contain"
                 />
