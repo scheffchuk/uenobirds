@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   hrefWithSeason,
+  localizedHrefWithSeason,
   readPlaceSearchParam,
   readSeasonSearchParam,
   resolveSeasonFilter,
@@ -89,5 +90,22 @@ describe("readPlaceSearchParam", () => {
     expect(readPlaceSearchParam("all")).toBe("all");
     expect(readPlaceSearchParam(undefined)).toBe("all");
     expect(readPlaceSearchParam("park")).toBe("all");
+  });
+});
+
+describe("localizedHrefWithSeason", () => {
+  it("builds locale-prefixed home and fixture URLs omitting default place=all", () => {
+    expect(localizedHrefWithSeason("en", "/", "winter", "all")).toBe(
+      "/en?season=winter",
+    );
+    expect(localizedHrefWithSeason("ja", "/", "winter", "wild")).toBe(
+      "/ja?season=winter&place=wild",
+    );
+    expect(localizedHrefWithSeason("zh-tw", "/", "all", "zoo")).toBe(
+      "/zh-tw?season=all&place=zoo",
+    );
+    expect(
+      localizedHrefWithSeason("en", "/test-fixture", "summer", "all"),
+    ).toBe("/en/test-fixture?season=summer");
   });
 });

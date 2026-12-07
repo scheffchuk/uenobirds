@@ -14,6 +14,19 @@ export type SortableAtlasItem = {
   peakPrevalence: number;
 };
 
+const COLLATORS = new Map<string, Intl.Collator>();
+
+function collatorFor(locale: AppLocale): Intl.Collator {
+  const tag =
+    locale === "ja" ? "ja-JP" : locale === "zh-tw" ? "zh-Hant-TW" : "en-US";
+  let collator = COLLATORS.get(tag);
+  if (!collator) {
+    collator = new Intl.Collator(tag, { sensitivity: "base" });
+    COLLATORS.set(tag, collator);
+  }
+  return collator;
+}
+
 function gardenRank(garden?: ZooGarden): number {
   if (garden === "east") return 0;
   if (garden === "west") return 1;
@@ -31,12 +44,10 @@ export function sortAtlasItems<T extends SortableAtlasItem>(
   sortBy: AtlasSortKey,
   locale: AppLocale,
 ): T[] {
-  const collatorLocale =
-    locale === "ja" ? "ja-JP" : locale === "zh-tw" ? "zh-Hant-TW" : "en-US";
+  const collator = collatorFor(locale);
   const compareNames = (a: T, b: T) =>
-    a.displayName.localeCompare(b.displayName, collatorLocale, {
-      sensitivity: "base",
-    }) || a.slug.localeCompare(b.slug);
+    collator.compare(a.displayName, b.displayName) ||
+    a.slug.localeCompare(b.slug);
 
   const copy = [...items];
 
@@ -53,9 +64,7 @@ export function sortAtlasItems<T extends SortableAtlasItem>(
       if (Boolean(aArea) !== Boolean(bArea)) {
         return aArea ? -1 : 1;
       }
-      const areaDiff = aArea.localeCompare(bArea, collatorLocale, {
-        sensitivity: "base",
-      });
+      const areaDiff = collator.compare(aArea, bArea);
       if (areaDiff !== 0) return areaDiff;
       return compareNames(a, b);
     }

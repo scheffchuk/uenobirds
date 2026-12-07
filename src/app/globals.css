@@ -274,6 +274,18 @@
 }
 
 /* Edo collector-plate Atlas card styling */
+.atlas-grid-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 104px;
+  overflow-clip-margin: 24px;
+}
+
+@media (min-width: 640px) {
+  .atlas-grid-item {
+    contain-intrinsic-size: auto 320px;
+  }
+}
+
 .edo-plate-card {
   border-radius: 6px;
   background-color: var(--card-stock);

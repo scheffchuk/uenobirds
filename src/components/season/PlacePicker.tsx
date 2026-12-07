@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useTranslations } from "next-intl";
-import { FastLink } from "@/components/ui/fast-link";
+import { useRef } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { FilterLink } from "@/components/season/FilterLink";
+import type { AppLocale } from "@/i18n/routing";
 import type { SeasonFilter } from "@/lib/season/types";
 import {
-  hrefWithSeason,
+  localizedHrefWithSeason,
   PLACE_FILTERS,
   type PlaceFilter,
   type SeasonPickerPath,
@@ -14,7 +15,7 @@ import { useSlidingPill } from "@/lib/ui/use-sliding-pill";
 import { cn } from "@/lib/utils";
 import { seasonPickerItem, seasonPickerTrack } from "./season-picker-layout";
 
-/** Place filter pills (`All` / `Wild` / `Ueno Zoo`) bound to `?place=`. */
+/** Place filter pills (`All` / `Wild` / `Ueno Zoo`) synced to `?place=` via `replaceState`. */
 export function PlacePicker({
   value,
   season,
@@ -27,13 +28,9 @@ export function PlacePicker({
   className?: string;
 }) {
   const t = useTranslations("Place");
+  const locale = useLocale() as AppLocale;
   const trackRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
-  const [pendingFor, setPendingFor] = useState<PlaceFilter | null>(null);
-  if (pendingFor === value) {
-    setPendingFor(null);
-  }
-  const pending = pendingFor !== null && pendingFor !== value;
 
   useSlidingPill(trackRef, pillRef, "[data-pressed]", value, "a");
 
@@ -41,7 +38,6 @@ export function PlacePicker({
     <nav
       ref={trackRef}
       aria-label={t("ariaLabel")}
-      data-filtering={pending || undefined}
       className={cn(seasonPickerTrack, className)}
     >
       <span
@@ -56,15 +52,12 @@ export function PlacePicker({
       {PLACE_FILTERS.map((id) => {
         const active = id === value;
         return (
-          <FastLink
+          <FilterLink
             key={id}
-            href={hrefWithSeason(pathname, season, id)}
-            replace
-            prefetch={true}
+            href={localizedHrefWithSeason(locale, pathname, season, id)}
             aria-label={t(id)}
             aria-current={active ? "page" : undefined}
             data-pressed={active ? "" : undefined}
-            onPressNavigate={() => setPendingFor(id)}
             className={cn(
               seasonPickerItem,
               "hover:text-ink",
@@ -72,7 +65,7 @@ export function PlacePicker({
             )}
           >
             {t(id)}
-          </FastLink>
+          </FilterLink>
         );
       })}
     </nav>

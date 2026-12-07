@@ -181,4 +181,51 @@ describe("AtlasGrid with sort pill", () => {
       "Shoebill",
     ]);
   });
+
+  it("updates sort defaults across place changes without remounting the grid", () => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    const root = createRoot(container);
+    roots.push({ root, container });
+
+    const renderWithPlace = (place: "all" | "wild" | "zoo") => {
+      act(() => {
+        root.render(
+          <NextIntlClientProvider locale="en" messages={en}>
+            <AtlasGrid
+              items={SAMPLE_ITEMS}
+              place={place}
+              renderItem={(item, index) => (
+                <span data-index={index}>{item.displayName}</span>
+              )}
+            />
+          </NextIntlClientProvider>,
+        );
+      });
+    };
+
+    renderWithPlace("all");
+    const listEl = container.querySelector("ul");
+    expect(
+      container
+        .querySelector('button[aria-label="Most common"]')
+        ?.getAttribute("aria-pressed"),
+    ).toBe("true");
+
+    renderWithPlace("zoo");
+    expect(container.querySelector("ul")).toBe(listEl);
+    expect(
+      container
+        .querySelector('button[aria-label="A to Z"]')
+        ?.getAttribute("aria-pressed"),
+    ).toBe("true");
+
+    renderWithPlace("wild");
+    expect(container.querySelector("ul")).toBe(listEl);
+    expect(
+      container
+        .querySelector('button[aria-label="Most common"]')
+        ?.getAttribute("aria-pressed"),
+    ).toBe("true");
+  });
 });

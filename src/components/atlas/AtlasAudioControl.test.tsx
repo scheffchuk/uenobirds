@@ -6,6 +6,7 @@ import {
   AtlasAudioControl,
   type AtlasAudioLabels,
 } from "./AtlasAudioControl";
+import { AtlasPlaybackProvider } from "./AtlasPlaybackProvider";
 
 const labels: AtlasAudioLabels = {
   play: "Play audio",
@@ -142,5 +143,68 @@ describe("AtlasAudioControl", () => {
     expect(document.activeElement).toBe(button);
     expect(button.type).toBe("button");
     expect(button.getAttribute("aria-label")).toBe("Play audio");
+  });
+
+  it("shares a single audio element inside AtlasPlaybackProvider and skips load() on idle unmounts", async () => {
+    const loadSpy = vi.fn();
+    Object.defineProperty(HTMLMediaElement.prototype, "load", {
+      configurable: true,
+      value: loadSpy,
+    });
+
+    const container = document.createElement("div");
+    document.body.append(container);
+    const root = createRoot(container);
+    roots.push({ root, container });
+
+    const renderList = (slugs: string[]) => {
+      act(() => {
+        root.render(
+          <AtlasPlaybackProvider>
+            {slugs.map((slug) => (
+              <AtlasAudioControl
+                key={slug}
+                slug={slug}
+                audioUrl={`https://audio.example/${slug}.mp3`}
+                available
+                labels={labels}
+                showTooltip={false}
+              />
+            ))}
+          </AtlasPlaybackProvider>,
+        );
+      });
+    };
+
+    renderList(["bird-a", "bird-b", "bird-c"]);
+    expect(container.querySelectorAll("audio")).toHaveLength(1);
+    expect(loadSpy).not.toHaveBeenCalled();
+
+    // Unmounting idle cards triggers zero audio.load() calls.
+    renderList(["bird-a"]);
+    expect(loadSpy).not.toHaveBeenCalled();
+
+    renderList(["bird-a", "bird-b"]);
+    const buttons = () =>
+      Array.from(container.querySelectorAll<HTMLButtonElement>("button"));
+
+    await act(async () => {
+      buttons()[0]!.click();
+    });
+    expect(buttons()[0]!.getAttribute("aria-label")).toBe("Pause audio");
+
+    // Switching to bird-b stops bird-a and reuses the single <audio> element.
+    await act(async () => {
+      buttons()[1]!.click();
+    });
+    expect(buttons()[0]!.getAttribute("aria-label")).toBe("Play audio");
+    expect(buttons()[1]!.getAttribute("aria-label")).toBe("Pause audio");
+    expect(container.querySelector("audio")?.getAttribute("src")).toBe(
+      "https://audio.example/bird-b.mp3",
+    );
+
+    // Filtering out the active bird stops playback and clears src.
+    renderList(["bird-a"]);
+    expect(container.querySelector("audio")?.getAttribute("src")).toBeNull();
   });
 });
