@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useTranslations } from "next-intl";
-import { FastLink } from "@/components/ui/fast-link";
+import { useRef } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { FilterLink } from "@/components/season/FilterLink";
+import type { AppLocale } from "@/i18n/routing";
 import type { SeasonFilter } from "@/lib/season/types";
 import {
-  hrefWithSeason,
+  localizedHrefWithSeason,
   SEASON_FILTERS,
   type PlaceFilter,
   type SeasonPickerPath,
@@ -18,7 +19,7 @@ import {
   seasonPickerTrack,
 } from "./season-picker-layout";
 
-/** Season pills as FastLink navigations — prefetch all five. */
+/** Season pills synced to shareable `?season=` via `replaceState` (no RSC round-trip). */
 export function SeasonPicker({
   value,
   place,
@@ -31,13 +32,9 @@ export function SeasonPicker({
   className?: string;
 }) {
   const t = useTranslations("Season");
+  const locale = useLocale() as AppLocale;
   const trackRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
-  const [pendingFor, setPendingFor] = useState<SeasonFilter | null>(null);
-  if (pendingFor === value) {
-    setPendingFor(null);
-  }
-  const pending = pendingFor !== null && pendingFor !== value;
 
   useSlidingPill(trackRef, pillRef, "[data-pressed]", value, "a");
 
@@ -45,11 +42,7 @@ export function SeasonPicker({
     <nav
       ref={trackRef}
       aria-label={t("ariaLabel")}
-      data-filtering={pending || undefined}
-      className={cn(
-        seasonPickerTrack,
-        className,
-      )}
+      className={cn(seasonPickerTrack, className)}
     >
       <span
         aria-hidden
@@ -63,15 +56,12 @@ export function SeasonPicker({
       {SEASON_FILTERS.map((id) => {
         const active = id === value;
         return (
-          <FastLink
+          <FilterLink
             key={id}
-            href={hrefWithSeason(pathname, id, place)}
-            replace
-            prefetch={true}
+            href={localizedHrefWithSeason(locale, pathname, id, place)}
             aria-label={t(id)}
             aria-current={active ? "page" : undefined}
             data-pressed={active ? "" : undefined}
-            onPressNavigate={() => setPendingFor(id)}
             className={cn(
               seasonPickerItem,
               "hover:text-ink",
@@ -79,7 +69,7 @@ export function SeasonPicker({
             )}
           >
             <SeasonPickerLabel full={t(id)} short={t(`short.${id}`)} />
-          </FastLink>
+          </FilterLink>
         );
       })}
     </nav>

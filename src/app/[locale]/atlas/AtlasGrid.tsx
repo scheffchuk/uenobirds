@@ -24,7 +24,7 @@ import type { AppLocale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
 export type AtlasGridItem = SortableAtlasItem & {
-  content: ReactNode;
+  content?: ReactNode;
 };
 
 const DEFAULT_SORT_OPTIONS: { key: AtlasSortKey; labelKey: string }[] = [
@@ -51,20 +51,31 @@ function SortIcon({ sortKey }: { sortKey: AtlasSortKey }) {
   }
 }
 
-export function AtlasGrid({
+export function AtlasGrid<T extends AtlasGridItem = AtlasGridItem>({
   items,
   place = "all",
+  renderItem,
 }: {
-  items: AtlasGridItem[];
+  items: readonly T[];
   place?: PlaceFilter;
+  renderItem?: (item: T, index: number) => ReactNode;
 }) {
   const t = useTranslations("Atlas");
   const locale = useLocale() as AppLocale;
   const sortOptions =
     place === "zoo" ? ZOO_SORT_OPTIONS : DEFAULT_SORT_OPTIONS;
+  const [prevPlace, setPrevPlace] = useState<PlaceFilter>(place);
   const [sortBy, setSortBy] = useState<AtlasSortKey>(
     place === "zoo" ? "alpha" : "prevalence",
   );
+  if (prevPlace !== place) {
+    setPrevPlace(place);
+    if (place === "zoo") {
+      setSortBy("alpha");
+    } else if (prevPlace === "zoo") {
+      setSortBy("prevalence");
+    }
+  }
   const effectiveSort = sortOptions.some((option) => option.key === sortBy)
     ? sortBy
     : sortOptions[0]!.key;
@@ -129,9 +140,11 @@ export function AtlasGrid({
           </div>
         </div>
 
-        <ul className="grid grid-cols-1 gap-3 group-has-[[data-filtering]]:opacity-60 group-has-[[data-filtering]]:transition-opacity sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-          {sorted.map((item) => (
-            <li key={item.slug}>{item.content}</li>
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+          {sorted.map((item, index) => (
+            <li key={item.slug} className="atlas-grid-item">
+              {renderItem ? renderItem(item, index) : item.content}
+            </li>
           ))}
         </ul>
       </div>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
-import { AtlasListView } from "./atlas/AtlasListView";
+import { AtlasCatalog } from "./atlas/AtlasCatalog";
 import { CompactScrollHeader } from "@/components/atlas/CompactScrollHeader";
 import { AtlasFilterBar } from "@/components/season/AtlasFilterBar";
 import { AtlasFilterBarSkeleton } from "@/components/season/AtlasFilterBarSkeleton";
@@ -11,6 +11,7 @@ import { SiteFooterFallback } from "@/components/site/SiteFooter";
 import { AnimatedSuspense } from "@/components/ui/animated-suspense";
 import { loadMessages } from "@/i18n/load-messages";
 import type { AppLocale } from "@/i18n/routing";
+import { projectAtlasCatalog } from "@/lib/atlas/catalog";
 import { GUIDE_SPECIES_TAG } from "@/lib/guide/cache-tags";
 import { loadAtlasList } from "@/lib/guide/load-atlas-list";
 import {
@@ -18,8 +19,6 @@ import {
   resolvePlaceParam,
   type SeasonSearch,
 } from "@/lib/season/require-param";
-import type { SeasonFilter } from "@/lib/season/types";
-import type { PlaceFilter } from "@/lib/season/url";
 
 export async function generateMetadata({
   searchParams,
@@ -53,29 +52,12 @@ async function AtlasChrome() {
   return <CompactScrollHeader title={copy.title} />;
 }
 
-async function CachedAtlasGrid({
-  locale,
-  season,
-  place,
-}: {
-  locale: AppLocale;
-  season: SeasonFilter;
-  place: PlaceFilter;
-}) {
+async function loadLocalizedAtlasCatalog(locale: AppLocale) {
   "use cache";
   cacheLife("max");
   cacheTag(GUIDE_SPECIES_TAG);
   const species = await loadAtlasList();
-  return (
-    <AtlasListView
-      species={species}
-      season={season}
-      place={place}
-      locale={locale}
-      pickerPath="/"
-      showControls={false}
-    />
-  );
+  return projectAtlasCatalog(species, locale);
 }
 
 async function AtlasListSection({
@@ -86,11 +68,12 @@ async function AtlasListSection({
   const [params, localeRaw] = await Promise.all([searchParams, getLocale()]);
   const season = await requireSeasonParam(params, "/");
   const place = resolvePlaceParam(params);
+  const catalog = await loadLocalizedAtlasCatalog(localeRaw as AppLocale);
   return (
-    <CachedAtlasGrid
-      locale={localeRaw as AppLocale}
-      season={season}
-      place={place}
+    <AtlasCatalog
+      catalog={catalog}
+      initialSeason={season}
+      initialPlace={place}
     />
   );
 }

@@ -1,3 +1,4 @@
+import type { AppLocale } from "@/i18n/routing";
 import { seasonAt } from "./calendar";
 import { SEASONS, type SeasonFilter } from "./types";
 
@@ -75,4 +76,19 @@ export function hrefWithSeason(
   if (season) query.season = season;
   if (place && place !== "all") query.place = place;
   return Object.keys(query).length > 0 ? { pathname, query } : pathname;
+}
+
+/** Concrete locale-prefixed URL string for `history.replaceState` filter pills. */
+export function localizedHrefWithSeason(
+  locale: AppLocale,
+  pathname: SeasonPickerPath,
+  season: SeasonFilter | undefined,
+  place?: PlaceFilter,
+): string {
+  const base = pathname === "/" ? `/${locale}` : `/${locale}${pathname}`;
+  const params = new URLSearchParams();
+  if (season) params.set("season", season);
+  if (place && place !== "all") params.set("place", place);
+  const query = params.toString();
+  return query ? `${base}?${query}` : base;
 }

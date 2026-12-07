@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import {
   Card,
@@ -93,6 +95,7 @@ export function AtlasSpeciesCard({
           audioUrl={audio?.url}
           available={audio?.status === "available" && Boolean(audio.url)}
           labels={labels}
+          showTooltip={false}
         />
       </div>
     </Card>

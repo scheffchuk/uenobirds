@@ -2,7 +2,7 @@ import { SeasonPicker } from "@/components/season/SeasonPicker";
 import type { SeasonFilter } from "@/lib/season/types";
 import type { PlaceFilter, SeasonPickerPath } from "@/lib/season/url";
 
-/** Season pills bound to shareable `?season=` — navigates, does not client-filter. */
+/** Season pills bound to shareable `?season=` — updates URL in-place for client filtering. */
 export function SeasonFilterControl({
   season,
   place,

@@ -91,14 +91,19 @@ test("plays, pauses, resumes, completes, and keeps playback exclusive", async ({
   const summer = card(page, "Summer Demo Bird");
   const winterButton = winter.locator("button").first();
   const summerButton = summer.locator("button").first();
+  const sharedAudio = page.locator("audio");
 
-  await expect(page.locator("audio")).toHaveCount(3);
-  await expect(winter.locator("audio")).toHaveAttribute("preload", "none");
-  await expect(winter.locator("audio")).not.toHaveAttribute("src");
+  await expect(sharedAudio).toHaveCount(1);
+  await expect(sharedAudio).toHaveAttribute("preload", "none");
+  await expect(sharedAudio).not.toHaveAttribute("src");
   expect(await getAudioTestState(page)).toMatchObject({ playCalls: 0 });
 
   await winterButton.click();
   await expect(winterButton).toHaveAccessibleName("Pause audio");
+  await expect(sharedAudio).toHaveAttribute(
+    "src",
+    "https://audio.test/winter-demo-bird.mp3",
+  );
 
   await winterButton.click();
   await expect(winterButton).toHaveAccessibleName("Play audio");
@@ -108,12 +113,15 @@ test("plays, pauses, resumes, completes, and keeps playback exclusive", async ({
 
   await summerButton.click();
   await expect(winterButton).toHaveAccessibleName("Play audio");
-  await expect(winter.locator("audio")).not.toHaveAttribute("src");
   await expect(summerButton).toHaveAccessibleName("Pause audio");
+  await expect(sharedAudio).toHaveAttribute(
+    "src",
+    "https://audio.test/summer-demo-bird.mp3",
+  );
 
-  await summer.locator("audio").dispatchEvent("ended");
+  await sharedAudio.dispatchEvent("ended");
   await expect(summerButton).toHaveAccessibleName("Play audio");
-  await expect(summer.locator("audio")).not.toHaveAttribute("src");
+  await expect(sharedAudio).not.toHaveAttribute("src");
 
   expect(await getAudioTestState(page)).toMatchObject({ playCalls: 3 });
 });
@@ -146,12 +154,13 @@ test("recovers from failure, exposes unavailable state, and supports keyboard us
     name: "Audio unavailable",
   });
   await expect(unavailableButton).toBeDisabled();
-  await expect(unavailable.locator("audio")).not.toHaveAttribute("src");
+  await expect(unavailable.locator("audio")).toHaveCount(0);
 });
 
 test("filters by Season and resets audio when a card leaves the list", async ({
   page,
 }) => {
+  const sharedAudio = page.locator("audio");
   const winter = card(page, "Winter Demo Bird");
   await winter.getByRole("button", { name: "Play audio" }).click();
   await expect(
@@ -163,6 +172,7 @@ test("filters by Season and resets audio when a card leaves the list", async ({
   await expect(card(page, "Winter Demo Bird")).toHaveCount(0);
   await expect(card(page, "Unavailable Demo Bird")).toHaveCount(0);
   await expect(card(page, "Summer Demo Bird")).toBeVisible();
+  await expect(sharedAudio).not.toHaveAttribute("src");
 
   await page.getByRole("link", { name: "All year", exact: true }).click();
   await expect(page).toHaveURL(/season=all/);
@@ -170,5 +180,5 @@ test("filters by Season and resets audio when a card leaves the list", async ({
   await expect(
     restoredWinter.getByRole("button", { name: "Play audio" }),
   ).toBeVisible();
-  await expect(restoredWinter.locator("audio")).not.toHaveAttribute("src");
+  await expect(sharedAudio).not.toHaveAttribute("src");
 });
