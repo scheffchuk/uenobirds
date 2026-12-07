@@ -35,6 +35,10 @@ function FlightBirdIcon() {
   );
 }
 
+function PoseIcon({ pose }: { pose: "perched" | "flight" }) {
+  return pose === "perched" ? <PerchedBirdIcon /> : <FlightBirdIcon />;
+}
+
 export function SpeciesIllustrations({
   species,
   name,
@@ -138,18 +142,19 @@ export function SpeciesIllustrations({
                       : "text-ink-soft hover:text-ink hover:[&_svg]:opacity-72 focus-visible:[&_svg]:opacity-72",
                   )}
                 >
-                  {item.pose === "perched" ? (
-                    <PerchedBirdIcon />
-                  ) : (
-                    <FlightBirdIcon />
-                  )}
+                  <PoseIcon pose={item.pose} />
                 </button>
               );
             })}
           </div>
         ) : (
-          <span className="inline-flex h-7 items-center rounded-full bg-paper-2/90 px-2.5 font-mono text-[9px] tracking-[0.12em] text-ink-soft uppercase shadow-(--recess)">
-            {active.label}
+          <span
+            role="img"
+            aria-label={active.label}
+            title={active.label}
+            className="inline-flex h-7 w-8 items-center justify-center rounded-full bg-paper-2/90 text-ink-soft shadow-(--recess)"
+          >
+            <PoseIcon pose={active.pose} />
           </span>
         )}
       </div>

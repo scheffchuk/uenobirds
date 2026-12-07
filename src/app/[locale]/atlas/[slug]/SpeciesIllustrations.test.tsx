@@ -33,7 +33,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function renderPlate() {
+function renderPlate(
+  overrides?: Partial<{
+    slug: string;
+    perchUrl?: string;
+    flightUrl?: string;
+    name: string;
+  }>,
+) {
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRoot(container);
@@ -44,11 +51,17 @@ function renderPlate() {
       <NextIntlClientProvider locale="en" messages={en}>
         <SpeciesIllustrations
           species={{
-            slug: "anas-acuta",
-            perchUrl: "https://images.example/pintail-perch.png",
-            flightUrl: "https://images.example/pintail-flight.png",
+            slug: overrides?.slug ?? "anas-acuta",
+            perchUrl:
+              overrides && "perchUrl" in overrides
+                ? overrides.perchUrl
+                : "https://images.example/pintail-perch.png",
+            flightUrl:
+              overrides && "flightUrl" in overrides
+                ? overrides.flightUrl
+                : "https://images.example/pintail-flight.png",
           }}
-          name="Northern Pintail"
+          name={overrides?.name ?? "Northern Pintail"}
           footerEnd={
             <SpeciesReferenceLinks
               wikipediaUrl="https://en.wikipedia.org/wiki/Northern_pintail"
@@ -97,6 +110,23 @@ describe("SpeciesIllustrations postcard plate", () => {
     expect(container.querySelector("img")?.getAttribute("alt")).toBe(
       "Northern Pintail, in flight",
     );
+  });
+
+  it("renders a single-pose icon pill instead of text when only one pose is available", () => {
+    const container = renderPlate({
+      slug: "dromaius-novaehollandiae",
+      name: "Emu",
+      perchUrl: "https://images.example/emu-perch.png",
+      flightUrl: undefined,
+    });
+
+    const pill = container.querySelector<HTMLSpanElement>(
+      'span[role="img"][aria-label="Perched"]',
+    );
+    expect(pill).not.toBeNull();
+    expect(pill?.textContent).toBe("");
+    expect(pill?.querySelector("svg")).not.toBeNull();
+    expect(container.querySelector('button[aria-label="Perched"]')).toBeNull();
   });
 
   it("pins Wikipedia and eBird reference pills inside the specimen frame", () => {
