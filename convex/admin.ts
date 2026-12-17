@@ -231,14 +231,16 @@ export const createSpecies = mutation({
     }
 
     const speciesId = await ctx.db.insert("species", plan.species);
-    for (const row of plan.prevalence) {
-      await ctx.db.insert("prevalence", {
-        speciesId,
-        season: row.season,
-        value: row.value,
-        curated: true,
-      });
-    }
+    await Promise.all(
+      plan.prevalence.map((row) =>
+        ctx.db.insert("prevalence", {
+          speciesId,
+          season: row.season,
+          value: row.value,
+          curated: true,
+        }),
+      ),
+    );
     return speciesId;
   },
 });
@@ -659,7 +661,11 @@ async function deferIncompleteIllustrationsInternal(
 ): Promise<{ deferred: number; slugs: string[] }> {
   // This is a bounded Guide list (~65), so the inventory is intentionally complete.
   const all = await ctx.db.query("species").collect();
-  const slugs: string[] = [];
+  const toDefer: Array<{
+    id: Id<"species">;
+    slug: string;
+    patch: NonNullable<ReturnType<typeof planDeferIncompleteIllustrations>>;
+  }> = [];
   for (const sp of all) {
     const patch = planDeferIncompleteIllustrations({
       illustrationStatus: sp.illustrationStatus,
@@ -667,10 +673,10 @@ async function deferIncompleteIllustrationsInternal(
       illustrationFlight: sp.illustrationFlight,
       flightless: sp.flightless,
     });
-    if (!patch) continue;
-    await ctx.db.patch(sp._id, patch);
-    slugs.push(sp.slug);
+    if (patch) toDefer.push({ id: sp._id, slug: sp.slug, patch });
   }
+  await Promise.all(toDefer.map(({ id, patch }) => ctx.db.patch(id, patch)));
+  const slugs = toDefer.map(({ slug }) => slug);
   return { deferred: slugs.length, slugs };
 }
 
@@ -684,15 +690,20 @@ async function loadSpeciesPrevalence(
     summer: 0,
     autumn: 0,
   };
-  for (const season of SEASONS) {
-    const row = await ctx.db
-      .query("prevalence")
-      .withIndex("by_species_and_season", (q) =>
-        q.eq("speciesId", speciesId).eq("season", season),
-      )
-      .unique();
+  const rows = await Promise.all(
+    SEASONS.map((season) =>
+      ctx.db
+        .query("prevalence")
+        .withIndex("by_species_and_season", (q) =>
+          q.eq("speciesId", speciesId).eq("season", season),
+        )
+        .unique(),
+    ),
+  );
+  SEASONS.forEach((season, index) => {
+    const row = rows[index];
     if (row) existingPrevalence[season] = row.value;
-  }
+  });
   return existingPrevalence;
 }
 

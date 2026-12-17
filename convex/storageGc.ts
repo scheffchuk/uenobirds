@@ -63,20 +63,27 @@ export const listOrphanStorage = internalQuery({
   returns: orphanReportValidator,
   handler: async (ctx, args): Promise<OrphanReport> => {
     // Storage is intentionally inventoried in full for garbage collection.
-    const files = await ctx.db.system.query("_storage").collect();
-    const referenced = await collectReferencedStorageIds(ctx);
+    const [files, referenced] = await Promise.all([
+      ctx.db.system.query("_storage").collect(),
+      collectReferencedStorageIds(ctx),
+    ]);
+    const retiredRows = await Promise.all(
+      files.map((file) =>
+        ctx.db
+          .query("retiredStorage")
+          .withIndex("by_storageId", (q) => q.eq("storageId", file._id))
+          .unique(),
+      ),
+    );
 
     const orphanIds: Id<"_storage">[] = [];
     let orphanBytes = 0;
     let referencedBytes = 0;
     let totalBytes = 0;
 
-    for (const file of files) {
+    files.forEach((file, index) => {
       totalBytes += file.size;
-      const retired = await ctx.db
-        .query("retiredStorage")
-        .withIndex("by_storageId", (q) => q.eq("storageId", file._id))
-        .unique();
+      const retired = retiredRows[index];
       const retained =
         retired !== null &&
         args.now < retired.retiredAt + PUBLIC_STORAGE_RETENTION_MS;
@@ -86,7 +93,7 @@ export const listOrphanStorage = internalQuery({
         orphanIds.push(file._id);
         orphanBytes += file.size;
       }
-    }
+    });
 
     return {
       storageCount: files.length,
@@ -106,24 +113,30 @@ export const deleteOrphanStorageBatch = internalMutation({
   },
   returns: v.number(),
   handler: async (ctx, args) => {
-    let deleted = 0;
     const referenced = await collectReferencedStorageIds(ctx);
-    for (const id of args.ids) {
-      if (referenced.has(id)) continue;
-      const retired = await ctx.db
-        .query("retiredStorage")
-        .withIndex("by_storageId", (q) => q.eq("storageId", id))
-        .unique();
-      if (
-        retired &&
-        Date.now() < retired.retiredAt + PUBLIC_STORAGE_RETENTION_MS
-      )
-        continue;
-      await ctx.storage.delete(id);
-      if (retired) await ctx.db.delete(retired._id);
-      deleted += 1;
-    }
-    return deleted;
+    const unreferenced = args.ids.filter((id) => !referenced.has(id));
+    const retiredRows = await Promise.all(
+      unreferenced.map((id) =>
+        ctx.db
+          .query("retiredStorage")
+          .withIndex("by_storageId", (q) => q.eq("storageId", id))
+          .unique(),
+      ),
+    );
+    const now = Date.now();
+    const toDelete = unreferenced
+      .map((id, index) => ({ id, retired: retiredRows[index] }))
+      .filter(
+        ({ retired }) =>
+          !(retired && now < retired.retiredAt + PUBLIC_STORAGE_RETENTION_MS),
+      );
+    await Promise.all(
+      toDelete.map(async ({ id, retired }) => {
+        await ctx.storage.delete(id);
+        if (retired) await ctx.db.delete(retired._id);
+      }),
+    );
+    return toDelete.length;
   },
 });
 
@@ -169,9 +182,12 @@ async function runGc(
     );
   }
 
-  const after = await ctx.runQuery(internal.storageGc.listOrphanStorage, {
-    now: Date.now(),
-  });
+  const after =
+    deleted === 0
+      ? report
+      : await ctx.runQuery(internal.storageGc.listOrphanStorage, {
+          now: Date.now(),
+        });
 
   return {
     dryRun: false,

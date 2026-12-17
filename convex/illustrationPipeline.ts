@@ -213,20 +213,23 @@ export const prepareIllustrationGenerate = mutation({
     const styleUrl = (pose: IllustrationPose) =>
       `${convexSite}/refs/style/${pose}`;
 
-    const stylePerch = await ctx.db
-      .query("stylePrints")
-      .withIndex("by_key", (q) => q.eq("key", "perch"))
-      .unique();
-    const styleFlight = await ctx.db
-      .query("stylePrints")
-      .withIndex("by_key", (q) => q.eq("key", "flight"))
-      .unique();
+    const [stylePerch, styleFlight] = await Promise.all([
+      ctx.db
+        .query("stylePrints")
+        .withIndex("by_key", (q) => q.eq("key", "perch"))
+        .unique(),
+      ctx.db
+        .query("stylePrints")
+        .withIndex("by_key", (q) => q.eq("key", "flight"))
+        .unique(),
+    ]);
     if (!stylePerch || !styleFlight) {
       throw new Error(
         "Style prints missing. Run: pnpm seed:style-refs (uploads public/refs/style to Convex).",
       );
     }
 
+    const candidatesBySlug = new Map(candidates.map((x) => [x.slug, x]));
     const requests: Array<{
       customId: string;
       prompt: string;
@@ -237,9 +240,13 @@ export const prepareIllustrationGenerate = mutation({
       comNameEn: string;
     }> = [];
     const skipped: string[] = [];
+    const clearPatches: Array<{
+      id: (typeof candidates)[number]["_id"];
+      patch: ReturnType<typeof planClearForGeneration>;
+    }> = [];
 
     for (const c of selected) {
-      const sp = candidates.find((x) => x.slug === c.slug);
+      const sp = candidatesBySlug.get(c.slug);
       // Flightless species only need perch anatomy; flying species require both.
       const hasAnat = sp?.flightless
         ? Boolean(sp.anatomyRef)
@@ -261,7 +268,7 @@ export const prepareIllustrationGenerate = mutation({
       );
       const clearPose =
         posesToGenerate.length === 2 ? undefined : posesToGenerate[0];
-      await ctx.db.patch(sp._id, planClearForGeneration(clearPose));
+      clearPatches.push({ id: sp._id, patch: planClearForGeneration(clearPose) });
 
       for (const pose of posesToGenerate) {
         requests.push({
@@ -283,6 +290,10 @@ export const prepareIllustrationGenerate = mutation({
         });
       }
     }
+
+    await Promise.all(
+      clearPatches.map(({ id, patch }) => ctx.db.patch(id, patch)),
+    );
 
     return { requests, skipped };
   },
@@ -557,24 +568,22 @@ async function resetApprovedWithoutCutoutsInternal(
 ): Promise<{ reset: number }> {
   // This Guide set is bounded, so the inventory is intentional.
   const all = await ctx.db.query("species").collect();
-  let reset = 0;
-  for (const sp of all) {
+  const toReset = all.filter((sp) => {
     const hasCutouts = hasRequiredCutouts({
       illustrationPerch: sp.illustrationPerch,
       illustrationFlight: sp.illustrationFlight,
       flightless: sp.flightless,
     });
-    if (hasCutouts) continue;
-    if (
-      sp.illustrationStatus !== "approved" &&
-      sp.illustrationStatus !== "pendingReview"
-    ) {
-      continue;
-    }
-    await ctx.db.patch(sp._id, { illustrationStatus: "queued" });
-    reset += 1;
-  }
-  return { reset };
+    if (hasCutouts) return false;
+    return (
+      sp.illustrationStatus === "approved" ||
+      sp.illustrationStatus === "pendingReview"
+    );
+  });
+  await Promise.all(
+    toReset.map((sp) => ctx.db.patch(sp._id, { illustrationStatus: "queued" })),
+  );
+  return { reset: toReset.length };
 }
 
 export const resolveAnatomyStorage = internalQuery({

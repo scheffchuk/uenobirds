@@ -51,7 +51,8 @@ describe("PostcardModal", () => {
     trigger.focus();
 
     const container = renderModal();
-    const dialog = container.querySelector('[role="dialog"]');
+    const dialog = container.querySelector("dialog");
+    expect(dialog?.hasAttribute("open")).toBe(true);
     expect(dialog?.getAttribute("aria-modal")).toBe("true");
     expect(document.body.style.overflow).toBe("hidden");
 

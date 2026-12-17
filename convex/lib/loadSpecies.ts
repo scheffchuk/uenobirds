@@ -93,8 +93,11 @@ export async function loadAtlasListSpecies(ctx: QueryCtx) {
 
   return await Promise.all(
     listed.map(async (sp) => {
-      const imageUrl = await resolveCardIllustrationUrl(ctx, sp);
-      const audio = await resolveAudio(ctx, sp);
+      const [imageUrl, audio, prevalence] = await Promise.all([
+        resolveCardIllustrationUrl(ctx, sp),
+        resolveAudio(ctx, sp),
+        loadPrevalenceForSpecies(ctx, sp._id),
+      ]);
       return {
         slug: sp.slug,
         sciName: sp.sciName,
@@ -103,7 +106,7 @@ export async function loadAtlasListSpecies(ctx: QueryCtx) {
         comNameZhTw: sp.comNameZhTw,
         ...projectPublicHabitatFields(sp),
         listed: true,
-        prevalence: await loadPrevalenceForSpecies(ctx, sp._id),
+        prevalence,
         ...(imageUrl ? { imageUrl } : {}),
         ...(audio ? { audio } : {}),
         ...(sp.ebird ? { ebird: sp.ebird } : {}),

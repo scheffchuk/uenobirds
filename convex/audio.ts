@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import type { Id } from "./_generated/dataModel";
 import { query } from "./_generated/server";
 import { mutation } from "./functions";
 import {
@@ -55,16 +56,28 @@ export const listSyncState = query({
   ),
   handler: async (ctx, args) => {
     requireAudioSyncSecret(args.secret);
-    const rows = [];
+    const speciesList = await Promise.all(
+      args.slugs.map((slug) =>
+        ctx.db
+          .query("species")
+          .withIndex("by_slug", (q) => q.eq("slug", slug))
+          .unique(),
+      ),
+    );
+    const rows: Array<{
+      slug: string;
+      audio?: {
+        status: "available" | "unavailable";
+        sha256?: string;
+        storageId?: Id<"_storage">;
+      };
+    }> = [];
     const missing: string[] = [];
-    for (const slug of args.slugs) {
-      const species = await ctx.db
-        .query("species")
-        .withIndex("by_slug", (q) => q.eq("slug", slug))
-        .unique();
+    args.slugs.forEach((slug, index) => {
+      const species = speciesList[index];
       if (!species) {
         missing.push(slug);
-        continue;
+        return;
       }
       const audio = species.audio;
       rows.push({
@@ -79,7 +92,7 @@ export const listSyncState = query({
             }
           : {}),
       });
-    }
+    });
     if (missing.length > 0) {
       throw new Error(`Species not found: ${missing.join(", ")}`);
     }

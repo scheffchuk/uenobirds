@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useRef,
   type PointerEvent,
   type ReactNode,
@@ -56,6 +57,8 @@ export function PostcardModal({
     }
   }, [onClose, router]);
 
+  const onDismiss = useEffectEvent(dismiss);
+
   useEffect(() => {
     if (!isSpeciesDetailPath) return;
     const previouslyFocused =
@@ -69,7 +72,7 @@ export function PostcardModal({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        dismiss();
+        onDismiss();
         return;
       }
       if (event.key === "Tab" && dialogRef.current) {
@@ -104,7 +107,7 @@ export function PostcardModal({
       window.removeEventListener("keydown", onKeyDown);
       previouslyFocused?.focus?.();
     };
-  }, [dismiss, isSpeciesDetailPath]);
+  }, [isSpeciesDetailPath]);
 
   const handleDragStart = (event: PointerEvent<HTMLButtonElement>) => {
     // Ignore secondary touch points while a drag is already active.
@@ -179,14 +182,17 @@ export function PostcardModal({
   if (!isSpeciesDetailPath) return null;
 
   return (
-    <div
-      className="postcard-modal-root fixed inset-0 z-50 grid place-items-end justify-items-center p-0 pt-3 md:place-items-center md:p-8"
-      role="dialog"
+    <dialog
+      open
+      className="postcard-modal-root fixed inset-0 z-50 m-0 grid h-full max-h-none w-full max-w-none place-items-end justify-items-center border-0 bg-transparent p-0 pt-3 md:place-items-center md:p-8"
       aria-modal="true"
       aria-label={t("quickViewLabel")}
     >
-      <div
-        className="postcard-modal-backdrop fixed inset-0"
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden="true"
+        className="postcard-modal-backdrop fixed inset-0 border-0 p-0"
         data-testid="postcard-backdrop"
         onClick={dismiss}
       />
@@ -223,6 +229,6 @@ export function PostcardModal({
           {children}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

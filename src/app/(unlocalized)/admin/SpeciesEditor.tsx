@@ -3,7 +3,7 @@
 import { useAuthToken } from "@convex-dev/auth/react";
 import { useAction, useMutation } from "convex/react";
 import Image from "next/image";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { api } from "../../../../convex/_generated/api";
 import type { AdminSpecies } from "../../../../convex/admin";
 import type { IllustrationPose } from "../../../../convex/lib/illustrationCustomId";
@@ -422,12 +422,14 @@ function IllustrationControls({ species }: { species: AdminSpecies }) {
   const approveIllustrations = useMutation(api.admin.approveIllustrations);
   const token = useAuthToken();
 
-  const [perchFile, setPerchFile] = useState<File | null>(null);
-  const [flightFile, setFlightFile] = useState<File | null>(null);
+  const perchFileRef = useRef<File | null>(null);
+  const flightFileRef = useRef<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function attach() {
+    const perchFile = perchFileRef.current;
+    const flightFile = flightFileRef.current;
     if (!perchFile || (!species.flightless && !flightFile)) {
       setError(
         species.flightless
@@ -450,8 +452,8 @@ function IllustrationControls({ species }: { species: AdminSpecies }) {
         rawPerchStorageId,
         ...(rawFlightStorageId ? { rawFlightStorageId } : {}),
       });
-      setPerchFile(null);
-      setFlightFile(null);
+      perchFileRef.current = null;
+      flightFileRef.current = null;
     } catch (e) {
       setError(e instanceof Error ? e.message : "Attach failed");
     } finally {
@@ -510,7 +512,9 @@ function IllustrationControls({ species }: { species: AdminSpecies }) {
           <Input
             type="file"
             accept="image/png,image/webp"
-            onChange={(e) => setPerchFile(e.target.files?.[0] ?? null)}
+            onChange={(e) => {
+              perchFileRef.current = e.target.files?.[0] ?? null;
+            }}
           />
         </div>
 
@@ -532,7 +536,9 @@ function IllustrationControls({ species }: { species: AdminSpecies }) {
             <Input
               type="file"
               accept="image/png,image/webp"
-              onChange={(e) => setFlightFile(e.target.files?.[0] ?? null)}
+              onChange={(e) => {
+                flightFileRef.current = e.target.files?.[0] ?? null;
+              }}
             />
           </div>
         ) : null}
