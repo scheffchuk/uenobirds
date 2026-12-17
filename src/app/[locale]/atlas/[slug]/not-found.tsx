@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { FastLink } from "@/components/ui/fast-link";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
 
 export default async function AtlasSpeciesNotFound() {

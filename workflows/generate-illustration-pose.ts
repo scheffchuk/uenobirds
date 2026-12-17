@@ -86,10 +86,11 @@ async function repairMatteHoles(
   rawBytes: ArrayBuffer,
   mattedBytes: ArrayBuffer,
 ): Promise<ArrayBuffer> {
-  const sharp = (await import("sharp")).default;
-  const { restoreEnclosedMatteHolesRgba } = await import(
-    "../src/lib/illustrations/cream-matte"
-  );
+  const [{ default: sharp }, { restoreEnclosedMatteHolesRgba }] =
+    await Promise.all([
+      import("sharp"),
+      import("../src/lib/illustrations/cream-matte"),
+    ]);
 
   const { data: mattedData, info } = await sharp(Buffer.from(mattedBytes))
     .ensureAlpha()
@@ -197,12 +198,17 @@ async function verifyWithVision(input: {
   pose: "perch" | "flight";
 }): Promise<{ ok: boolean; reason?: string }> {
   "use step";
-  const { generateObject } = await import("ai");
-  const { createXai } = await import("@ai-sdk/xai");
-  const sharp = (await import("sharp")).default;
-  const { verifyResultSchema, passesIllustrationVerify } = await import(
-    "../src/lib/admin/illustration-verify"
-  );
+  const [
+    { generateObject },
+    { createXai },
+    { default: sharp },
+    { verifyResultSchema, passesIllustrationVerify },
+  ] = await Promise.all([
+    import("ai"),
+    import("@ai-sdk/xai"),
+    import("sharp"),
+    import("../src/lib/admin/illustration-verify"),
+  ]);
 
   const apiKey = process.env.XAI_API_KEY;
   if (!apiKey) {
@@ -261,12 +267,11 @@ If there are no anatomy problems, set anatomyIssues to an empty string (not the 
 }
 
 async function pipelineStorage() {
-  const { pipelineClient, pipelineSecret } = await import(
-    "../src/lib/illustrations/pipeline-client"
-  );
-  const { createPipelineStorage } = await import(
-    "../src/lib/illustrations/pipeline-storage"
-  );
+  const [{ pipelineClient, pipelineSecret }, { createPipelineStorage }] =
+    await Promise.all([
+      import("../src/lib/illustrations/pipeline-client"),
+      import("../src/lib/illustrations/pipeline-storage"),
+    ]);
   return createPipelineStorage({
     client: pipelineClient(),
     secret: pipelineSecret(),

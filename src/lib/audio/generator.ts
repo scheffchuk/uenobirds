@@ -196,12 +196,12 @@ export function assertManifestCoverage(
   manifest: AudioManifest,
   guideSpecies: readonly GuideSpeciesForAudio[],
 ): void {
-  const guideSlugs = new Set<string>();
+  const guideBySlug = new Map<string, GuideSpeciesForAudio>();
   for (const species of guideSpecies) {
-    if (guideSlugs.has(species.slug)) {
+    if (guideBySlug.has(species.slug)) {
       throw new Error(`Guide species has duplicate slug: ${species.slug}`);
     }
-    guideSlugs.add(species.slug);
+    guideBySlug.set(species.slug, species);
   }
 
   const manifestSlugs = new Set<string>();
@@ -210,7 +210,7 @@ export function assertManifestCoverage(
       throw new Error(`Audio manifest has duplicate slug: ${entry.slug}`);
     }
     manifestSlugs.add(entry.slug);
-    const guide = guideSpecies.find((species) => species.slug === entry.slug);
+    const guide = guideBySlug.get(entry.slug);
     if (!guide) throw new Error(`Audio manifest has unknown species: ${entry.slug}`);
     if (guide.sciName !== entry.sciName) {
       throw new Error(`Scientific name changed for ${entry.slug}`);

@@ -177,19 +177,27 @@ export const seedSpeciesCopy = internalMutation({
     missing: v.number(),
   }),
   handler: async (ctx, args) => {
-    let patched = 0;
+    const existingList = await Promise.all(
+      args.copies.map((incoming) =>
+        ctx.db
+          .query("species")
+          .withIndex("by_slug", (q) => q.eq("slug", incoming.slug))
+          .unique(),
+      ),
+    );
+
     let skipped = 0;
     let missing = 0;
+    const patches: Array<{
+      id: Id<"species">;
+      patch: ReturnType<typeof planCopyUpsert>["speciesPatch"];
+    }> = [];
 
-    for (const incoming of args.copies) {
-      const existing = await ctx.db
-        .query("species")
-        .withIndex("by_slug", (q) => q.eq("slug", incoming.slug))
-        .unique();
-
+    args.copies.forEach((incoming, index) => {
+      const existing = existingList[index];
       if (!existing) {
         missing += 1;
-        continue;
+        return;
       }
 
       const plan = planCopyUpsert({
@@ -214,14 +222,17 @@ export const seedSpeciesCopy = internalMutation({
 
       if (Object.keys(plan.speciesPatch).length === 0) {
         skipped += 1;
-        continue;
+        return;
       }
 
-      await ctx.db.patch(existing._id, plan.speciesPatch);
-      patched += 1;
-    }
+      patches.push({ id: existing._id, patch: plan.speciesPatch });
+    });
 
-    return { patched, skipped, missing };
+    await Promise.all(
+      patches.map(({ id, patch }) => ctx.db.patch(id, patch)),
+    );
+
+    return { patched: patches.length, skipped, missing };
   },
 });
 
@@ -239,81 +250,100 @@ export const seedGuideSpecies = internalMutation({
     prevalenceWritten: v.number(),
   }),
   handler: async (ctx, args) => {
-    let inserted = 0;
-    let patched = 0;
-    let prevalenceWritten = 0;
+    const results = await Promise.all(
+      args.species.map(async (incoming) => {
+        const existing = await ctx.db
+          .query("species")
+          .withIndex("by_slug", (q) => q.eq("slug", incoming.slug))
+          .unique();
 
-    for (const incoming of args.species) {
-      const existing = await ctx.db
-        .query("species")
-        .withIndex("by_slug", (q) => q.eq("slug", incoming.slug))
-        .unique();
-
-      const existingPrevalence: ExistingPrevalence = {};
-      if (existing) {
-        for (const season of SEASONS) {
-          const row = await ctx.db
-            .query("prevalence")
-            .withIndex("by_species_and_season", (q) =>
-              q.eq("speciesId", existing._id).eq("season", season),
-            )
-            .unique();
-          if (row) {
-            existingPrevalence[season] = {
-              value: row.value,
-              curated: row.curated,
-            };
-          }
-        }
-      }
-
-      const plan = planSpeciesUpsert({
-        incoming,
-        existing: existing
-          ? {
-              slug: existing.slug,
-              listed: existing.listed,
-              curatedFields: existing.curatedFields,
-              sciName: existing.sciName,
-              comNameEn: existing.comNameEn,
-              comNameJa: existing.comNameJa,
-              comNameZhTw: existing.comNameZhTw,
+        const existingPrevalence: ExistingPrevalence = {};
+        if (existing) {
+          const rows = await Promise.all(
+            SEASONS.map((season) =>
+              ctx.db
+                .query("prevalence")
+                .withIndex("by_species_and_season", (q) =>
+                  q.eq("speciesId", existing._id).eq("season", season),
+                )
+                .unique(),
+            ),
+          );
+          SEASONS.forEach((season, index) => {
+            const row = rows[index];
+            if (row) {
+              existingPrevalence[season] = {
+                value: row.value,
+                curated: row.curated,
+              };
             }
-          : null,
-        existingPrevalence,
-      });
-
-      let speciesId: Id<"species">;
-
-      if (plan.insert) {
-        speciesId = await ctx.db.insert("species", {
-          sciName: plan.insert.sciName,
-          comNameEn: plan.insert.comNameEn,
-          comNameJa: plan.insert.comNameJa,
-          comNameZhTw: plan.insert.comNameZhTw,
-          slug: plan.insert.slug,
-          listed: plan.insert.listed,
-          curatedFields: [...plan.insert.curatedFields],
-          illustrationStatus: plan.insert.illustrationStatus,
-        });
-        inserted += 1;
-      } else if (existing) {
-        speciesId = existing._id;
-        if (Object.keys(plan.speciesPatch).length > 0) {
-          await ctx.db.patch(speciesId, plan.speciesPatch);
-          patched += 1;
+          });
         }
-      } else {
-        throw new Error(`Seed plan missing insert for ${incoming.slug}`);
-      }
 
-      for (const { season, value } of plan.prevalenceUpserts) {
-        await writePrevalence(ctx, speciesId, season, value);
-        prevalenceWritten += 1;
-      }
-    }
+        const plan = planSpeciesUpsert({
+          incoming,
+          existing: existing
+            ? {
+                slug: existing.slug,
+                listed: existing.listed,
+                curatedFields: existing.curatedFields,
+                sciName: existing.sciName,
+                comNameEn: existing.comNameEn,
+                comNameJa: existing.comNameJa,
+                comNameZhTw: existing.comNameZhTw,
+              }
+            : null,
+          existingPrevalence,
+        });
 
-    return { inserted, patched, prevalenceWritten };
+        let speciesId: Id<"species">;
+        let inserted = 0;
+        let patched = 0;
+
+        if (plan.insert) {
+          speciesId = await ctx.db.insert("species", {
+            sciName: plan.insert.sciName,
+            comNameEn: plan.insert.comNameEn,
+            comNameJa: plan.insert.comNameJa,
+            comNameZhTw: plan.insert.comNameZhTw,
+            slug: plan.insert.slug,
+            listed: plan.insert.listed,
+            curatedFields: [...plan.insert.curatedFields],
+            illustrationStatus: plan.insert.illustrationStatus,
+          });
+          inserted = 1;
+        } else if (existing) {
+          speciesId = existing._id;
+          if (Object.keys(plan.speciesPatch).length > 0) {
+            await ctx.db.patch(speciesId, plan.speciesPatch);
+            patched = 1;
+          }
+        } else {
+          throw new Error(`Seed plan missing insert for ${incoming.slug}`);
+        }
+
+        await Promise.all(
+          plan.prevalenceUpserts.map(({ season, value }) =>
+            writePrevalence(ctx, speciesId, season, value),
+          ),
+        );
+
+        return {
+          inserted,
+          patched,
+          prevalenceWritten: plan.prevalenceUpserts.length,
+        };
+      }),
+    );
+
+    return results.reduce(
+      (acc, r) => ({
+        inserted: acc.inserted + r.inserted,
+        patched: acc.patched + r.patched,
+        prevalenceWritten: acc.prevalenceWritten + r.prevalenceWritten,
+      }),
+      { inserted: 0, patched: 0, prevalenceWritten: 0 },
+    );
   },
 });
 
@@ -334,74 +364,86 @@ export const seedZooSpecies = internalMutation({
     unchanged: v.number(),
   }),
   handler: async (ctx, args) => {
+    const outcomes = await Promise.all(
+      args.species.map(async (incoming) => {
+        const existing = await ctx.db
+          .query("species")
+          .withIndex("by_slug", (q) => q.eq("slug", incoming.slug))
+          .unique();
+
+        const plan = planZooSpeciesUpsert({
+          incoming,
+          existing: existing
+            ? {
+                slug: existing.slug,
+                habitat: existing.habitat,
+                listed: existing.listed,
+                curatedFields: existing.curatedFields,
+                sciName: existing.sciName,
+                comNameEn: existing.comNameEn,
+                comNameJa: existing.comNameJa,
+                comNameZhTw: existing.comNameZhTw,
+                zooGarden: existing.zooGarden,
+                zooAreaEn: existing.zooAreaEn,
+                zooAreaJa: existing.zooAreaJa,
+                zooAreaZhTw: existing.zooAreaZhTw,
+                zooUrl: existing.zooUrl,
+                flightless: existing.flightless,
+              }
+            : null,
+        });
+
+        if (plan.skipReason === "wild-precedence") {
+          return "skippedWild" as const;
+        }
+
+        if (plan.insert) {
+          await ctx.db.insert("species", {
+            sciName: plan.insert.sciName,
+            comNameEn: plan.insert.comNameEn,
+            comNameJa: plan.insert.comNameJa,
+            comNameZhTw: plan.insert.comNameZhTw,
+            habitat: plan.insert.habitat,
+            ...(plan.insert.zooGarden
+              ? { zooGarden: plan.insert.zooGarden }
+              : {}),
+            ...(plan.insert.zooAreaEn
+              ? { zooAreaEn: plan.insert.zooAreaEn }
+              : {}),
+            ...(plan.insert.zooAreaJa
+              ? { zooAreaJa: plan.insert.zooAreaJa }
+              : {}),
+            ...(plan.insert.zooAreaZhTw
+              ? { zooAreaZhTw: plan.insert.zooAreaZhTw }
+              : {}),
+            ...(plan.insert.zooUrl ? { zooUrl: plan.insert.zooUrl } : {}),
+            flightless: plan.insert.flightless,
+            slug: plan.insert.slug,
+            listed: plan.insert.listed,
+            curatedFields: [...plan.insert.curatedFields],
+            illustrationStatus: plan.insert.illustrationStatus,
+          });
+          return "inserted" as const;
+        }
+
+        if (existing && Object.keys(plan.speciesPatch).length > 0) {
+          await ctx.db.patch("species", existing._id, plan.speciesPatch);
+          return "patched" as const;
+        }
+
+        return "unchanged" as const;
+      }),
+    );
+
     let inserted = 0;
     let patched = 0;
     let skippedWild = 0;
     let unchanged = 0;
-
-    for (const incoming of args.species) {
-      const existing = await ctx.db
-        .query("species")
-        .withIndex("by_slug", (q) => q.eq("slug", incoming.slug))
-        .unique();
-
-      const plan = planZooSpeciesUpsert({
-        incoming,
-        existing: existing
-          ? {
-              slug: existing.slug,
-              habitat: existing.habitat,
-              listed: existing.listed,
-              curatedFields: existing.curatedFields,
-              sciName: existing.sciName,
-              comNameEn: existing.comNameEn,
-              comNameJa: existing.comNameJa,
-              comNameZhTw: existing.comNameZhTw,
-              zooGarden: existing.zooGarden,
-              zooAreaEn: existing.zooAreaEn,
-              zooAreaJa: existing.zooAreaJa,
-              zooAreaZhTw: existing.zooAreaZhTw,
-              zooUrl: existing.zooUrl,
-              flightless: existing.flightless,
-            }
-          : null,
-      });
-
-      if (plan.skipReason === "wild-precedence") {
-        skippedWild += 1;
-        continue;
-      }
-
-      if (plan.insert) {
-        await ctx.db.insert("species", {
-          sciName: plan.insert.sciName,
-          comNameEn: plan.insert.comNameEn,
-          comNameJa: plan.insert.comNameJa,
-          comNameZhTw: plan.insert.comNameZhTw,
-          habitat: plan.insert.habitat,
-          ...(plan.insert.zooGarden ? { zooGarden: plan.insert.zooGarden } : {}),
-          ...(plan.insert.zooAreaEn ? { zooAreaEn: plan.insert.zooAreaEn } : {}),
-          ...(plan.insert.zooAreaJa ? { zooAreaJa: plan.insert.zooAreaJa } : {}),
-          ...(plan.insert.zooAreaZhTw
-            ? { zooAreaZhTw: plan.insert.zooAreaZhTw }
-            : {}),
-          ...(plan.insert.zooUrl ? { zooUrl: plan.insert.zooUrl } : {}),
-          flightless: plan.insert.flightless,
-          slug: plan.insert.slug,
-          listed: plan.insert.listed,
-          curatedFields: [...plan.insert.curatedFields],
-          illustrationStatus: plan.insert.illustrationStatus,
-        });
-        inserted += 1;
-        continue;
-      }
-
-      if (existing && Object.keys(plan.speciesPatch).length > 0) {
-        await ctx.db.patch("species", existing._id, plan.speciesPatch);
-        patched += 1;
-      } else {
-        unchanged += 1;
-      }
+    for (const outcome of outcomes) {
+      if (outcome === "inserted") inserted += 1;
+      else if (outcome === "patched") patched += 1;
+      else if (outcome === "skippedWild") skippedWild += 1;
+      else unchanged += 1;
     }
 
     return { inserted, patched, skippedWild, unchanged };

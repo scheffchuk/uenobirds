@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/tooltip";
 import {
   useAtlasPlayback,
+  type AtlasPlayback,
   type AudioControlState,
 } from "@/components/atlas/AtlasPlaybackProvider";
 import { cn } from "@/lib/utils";
@@ -33,22 +34,7 @@ export type AtlasAudioLabels = {
   unavailable: string;
 };
 
-const noopSubscribe = () => () => {};
-const getIdleState = (): AudioControlState => "idle";
-
-export function AtlasAudioControl({
-  slug,
-  audioUrl,
-  available,
-  labels,
-  showTooltip = true,
-  className,
-  onPlayRequest,
-  onPause,
-  onEnded,
-  onError,
-  onAudioElement,
-}: {
+type AtlasAudioControlProps = {
   slug?: string;
   audioUrl?: string;
   available: boolean;
@@ -60,154 +46,59 @@ export function AtlasAudioControl({
   onEnded?: () => void;
   onError?: () => void;
   onAudioElement?: (audio: HTMLAudioElement | null) => void;
+};
+
+const getIdleState = (): AudioControlState => "idle";
+
+const STATE_ICONS = {
+  idle: AudioLinesIcon,
+  paused: AudioLinesIcon,
+  loading: LoaderCircleIcon,
+  error: RotateCcwIcon,
+  playing: SquareIcon,
+} as const;
+
+function resolveAudioPresentation(
+  unavailable: boolean,
+  state: AudioControlState,
+  labels: AtlasAudioLabels,
+) {
+  if (unavailable) {
+    return { label: labels.unavailable, Icon: AudioLinesIcon };
+  }
+  const labelByState: Record<AudioControlState, string> = {
+    idle: labels.play,
+    paused: labels.play,
+    loading: labels.loading,
+    error: labels.retry,
+    playing: labels.pause,
+  };
+  return { label: labelByState[state], Icon: STATE_ICONS[state] };
+}
+
+function resetAudioElement(audio: HTMLAudioElement): void {
+  audio.pause();
+  audio.currentTime = 0;
+  audio.removeAttribute("src");
+  audio.load();
+}
+
+function AudioTriggerButton({
+  state,
+  unavailable,
+  labels,
+  showTooltip,
+  className,
+  onClick,
+}: {
+  state: AudioControlState;
+  unavailable: boolean;
+  labels: AtlasAudioLabels;
+  showTooltip: boolean;
+  className?: string;
+  onClick: () => void;
 }) {
-  const playback = useAtlasPlayback();
-  const useSharedPlayer = Boolean(
-    playback &&
-      slug &&
-      !onPlayRequest &&
-      !onPause &&
-      !onEnded &&
-      !onError &&
-      !onAudioElement,
-  );
-
-  const sharedState = useSyncExternalStore(
-    useCallback(
-      (listener) =>
-        useSharedPlayer && playback && slug
-          ? playback.subscribe(slug, listener)
-          : noopSubscribe(),
-      [playback, slug, useSharedPlayer],
-    ),
-    useCallback(
-      () =>
-        useSharedPlayer && playback && slug
-          ? playback.getState(slug)
-          : getIdleState(),
-      [playback, slug, useSharedPlayer],
-    ),
-    getIdleState,
-  );
-
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const onAudioElementRef = useRef(onAudioElement);
-  const playAttempt = useRef(0);
-  const [localState, setLocalState] = useState<AudioControlState>("idle");
-
-  useEffect(() => {
-    onAudioElementRef.current = onAudioElement;
-  }, [onAudioElement]);
-
-  const registerAudio = useCallback((audio: HTMLAudioElement | null) => {
-    audioRef.current = audio;
-    onAudioElementRef.current?.(audio);
-  }, []);
-
-  useEffect(() => {
-    if (useSharedPlayer && playback && slug) {
-      return () => {
-        playback.stopIfActive(slug);
-      };
-    }
-    return () => {
-      const audio = audioRef.current;
-      if (audio && (audio.getAttribute("src") || !audio.paused)) {
-        playAttempt.current += 1;
-        audio.pause();
-        audio.currentTime = 0;
-        audio.removeAttribute("src");
-        audio.load();
-      }
-      onAudioElementRef.current?.(null);
-    };
-  }, [playback, slug, useSharedPlayer]);
-
-  const resetSource = useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.pause();
-    audio.currentTime = 0;
-    audio.removeAttribute("src");
-    audio.load();
-  }, []);
-
-  const state = useSharedPlayer ? sharedState : localState;
-
-  const handleClick = useCallback(async () => {
-    if (!available || !audioUrl || state === "loading") return;
-
-    if (useSharedPlayer && playback && slug) {
-      await playback.toggle(slug, audioUrl);
-      return;
-    }
-
-    const audio = audioRef.current;
-    if (!audio) return;
-
-    if (state === "playing") {
-      playAttempt.current += 1;
-      audio.pause();
-      setLocalState("paused");
-      onPause?.();
-      return;
-    }
-
-    if (state === "error") {
-      resetSource();
-      setLocalState("idle");
-    }
-
-    onPlayRequest?.(audio);
-    if (!audio.getAttribute("src")) {
-      audio.src = audioUrl;
-      audio.load();
-    }
-    const attempt = ++playAttempt.current;
-    setLocalState("loading");
-    try {
-      await audio.play();
-      if (playAttempt.current === attempt) setLocalState("playing");
-    } catch {
-      if (playAttempt.current === attempt) {
-        setLocalState("error");
-        onError?.();
-      }
-    }
-  }, [
-    audioUrl,
-    available,
-    onError,
-    onPause,
-    onPlayRequest,
-    playback,
-    resetSource,
-    slug,
-    state,
-    useSharedPlayer,
-  ]);
-
-  const unavailable = !available || !audioUrl;
-  const label = unavailable
-    ? labels.unavailable
-    : state === "loading"
-      ? labels.loading
-      : state === "error"
-        ? labels.retry
-        : state === "playing"
-          ? labels.pause
-          : labels.play;
-  const Icon =
-    unavailable
-      ? AudioLinesIcon
-      : state === "loading"
-        ? LoaderCircleIcon
-        : state === "error"
-          ? RotateCcwIcon
-          : state === "playing"
-            ? SquareIcon
-            : AudioLinesIcon;
-
+  const { label, Icon } = resolveAudioPresentation(unavailable, state, labels);
   const button = (
     <Button
       type="button"
@@ -217,7 +108,7 @@ export function AtlasAudioControl({
       aria-label={label}
       aria-busy={state === "loading"}
       title={showTooltip ? undefined : label}
-      onClick={() => void handleClick()}
+      onClick={onClick}
       className={cn("size-10 text-ink-soft hover:text-ink", className)}
     >
       <Icon
@@ -231,53 +122,237 @@ export function AtlasAudioControl({
     </Button>
   );
 
-  const audio = useSharedPlayer ? null : (
-    <audio
-      ref={registerAudio}
-      preload="none"
-      aria-hidden="true"
-      onPlaying={() => setLocalState("playing")}
-      onPause={() => {
-        playAttempt.current += 1;
-        setLocalState("paused");
-      }}
-      onEnded={() => {
-        playAttempt.current += 1;
-        const el = audioRef.current;
-        if (el) {
-          el.currentTime = 0;
-          el.removeAttribute("src");
-          el.load();
-        }
-        setLocalState("idle");
-        onEnded?.();
-      }}
-      onError={() => {
-        playAttempt.current += 1;
-        setLocalState("error");
-        onError?.();
-      }}
-    />
+  if (!showTooltip) return button;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger render={<span className="inline-flex" />}>
+        {button}
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+function SharedAtlasAudioControl({
+  playback,
+  slug,
+  audioUrl,
+  available,
+  labels,
+  showTooltip,
+  className,
+}: {
+  playback: AtlasPlayback;
+  slug: string;
+  audioUrl?: string;
+  available: boolean;
+  labels: AtlasAudioLabels;
+  showTooltip: boolean;
+  className?: string;
+}) {
+  const state = useSyncExternalStore(
+    useCallback(
+      (listener) => playback.subscribe(slug, listener),
+      [playback, slug],
+    ),
+    useCallback(() => playback.getState(slug), [playback, slug]),
+    getIdleState,
   );
 
-  if (!showTooltip) {
+  useEffect(() => {
+    return () => {
+      playback.stopIfActive(slug);
+    };
+  }, [playback, slug]);
+
+  const unavailable = !available || !audioUrl;
+  const handleClick = useCallback(() => {
+    if (unavailable || state === "loading") return;
+    void playback.toggle(slug, audioUrl);
+  }, [audioUrl, playback, slug, state, unavailable]);
+
+  return (
+    <AudioTriggerButton
+      state={state}
+      unavailable={unavailable}
+      labels={labels}
+      showTooltip={showTooltip}
+      className={className}
+      onClick={handleClick}
+    />
+  );
+}
+
+function LocalAtlasAudioControl({
+  audioUrl,
+  available,
+  labels,
+  showTooltip,
+  className,
+  onPlayRequest,
+  onPause,
+  onEnded,
+  onError,
+  onAudioElement,
+}: {
+  audioUrl?: string;
+  available: boolean;
+  labels: AtlasAudioLabels;
+  showTooltip: boolean;
+  className?: string;
+  onPlayRequest?: (audio: HTMLAudioElement) => void;
+  onPause?: () => void;
+  onEnded?: () => void;
+  onError?: () => void;
+  onAudioElement?: (audio: HTMLAudioElement | null) => void;
+}) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const onAudioElementRef = useRef(onAudioElement);
+  const playAttempt = useRef(0);
+  const [state, setState] = useState<AudioControlState>("idle");
+
+  useEffect(() => {
+    onAudioElementRef.current = onAudioElement;
+  }, [onAudioElement]);
+
+  const registerAudio = useCallback((audio: HTMLAudioElement | null) => {
+    audioRef.current = audio;
+    onAudioElementRef.current?.(audio);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      const audio = audioRef.current;
+      if (audio && (audio.getAttribute("src") || !audio.paused)) {
+        playAttempt.current += 1;
+        resetAudioElement(audio);
+      }
+      onAudioElementRef.current?.(null);
+    };
+  }, []);
+
+  const unavailable = !available || !audioUrl;
+
+  const handleClick = useCallback(async () => {
+    const audio = audioRef.current;
+    if (unavailable || state === "loading" || !audio) return;
+
+    if (state === "playing") {
+      playAttempt.current += 1;
+      audio.pause();
+      setState("paused");
+      onPause?.();
+      return;
+    }
+
+    if (state === "error") {
+      resetAudioElement(audio);
+      setState("idle");
+    }
+
+    onPlayRequest?.(audio);
+    if (!audio.getAttribute("src")) {
+      audio.src = audioUrl;
+      audio.load();
+    }
+    const attempt = ++playAttempt.current;
+    setState("loading");
+    try {
+      await audio.play();
+      if (playAttempt.current === attempt) setState("playing");
+    } catch {
+      if (playAttempt.current === attempt) {
+        setState("error");
+        onError?.();
+      }
+    }
+  }, [audioUrl, onError, onPause, onPlayRequest, state, unavailable]);
+
+  return (
+    <>
+      <AudioTriggerButton
+        state={state}
+        unavailable={unavailable}
+        labels={labels}
+        showTooltip={showTooltip}
+        className={className}
+        onClick={() => void handleClick()}
+      />
+      <audio
+        ref={registerAudio}
+        preload="none"
+        aria-hidden="true"
+        onPlaying={() => setState("playing")}
+        onPause={() => {
+          playAttempt.current += 1;
+          setState("paused");
+        }}
+        onEnded={() => {
+          playAttempt.current += 1;
+          const el = audioRef.current;
+          if (el) {
+            el.currentTime = 0;
+            el.removeAttribute("src");
+            el.load();
+          }
+          setState("idle");
+          onEnded?.();
+        }}
+        onError={() => {
+          playAttempt.current += 1;
+          setState("error");
+          onError?.();
+        }}
+      />
+    </>
+  );
+}
+
+export function AtlasAudioControl({
+  slug,
+  audioUrl,
+  available,
+  labels,
+  showTooltip = true,
+  className,
+  onPlayRequest,
+  onPause,
+  onEnded,
+  onError,
+  onAudioElement,
+}: AtlasAudioControlProps) {
+  const playback = useAtlasPlayback();
+  const hasLocalCallbacks = Boolean(
+    onPlayRequest || onPause || onEnded || onError || onAudioElement,
+  );
+
+  if (playback && slug && !hasLocalCallbacks) {
     return (
-      <>
-        {button}
-        {audio}
-      </>
+      <SharedAtlasAudioControl
+        playback={playback}
+        slug={slug}
+        audioUrl={audioUrl}
+        available={available}
+        labels={labels}
+        showTooltip={showTooltip}
+        className={className}
+      />
     );
   }
 
   return (
-    <>
-      <Tooltip>
-        <TooltipTrigger render={<span className="inline-flex" />}>
-          {button}
-        </TooltipTrigger>
-        <TooltipContent>{label}</TooltipContent>
-      </Tooltip>
-      {audio}
-    </>
+    <LocalAtlasAudioControl
+      audioUrl={audioUrl}
+      available={available}
+      labels={labels}
+      showTooltip={showTooltip}
+      className={className}
+      onPlayRequest={onPlayRequest}
+      onPause={onPause}
+      onEnded={onEnded}
+      onError={onError}
+      onAudioElement={onAudioElement}
+    />
   );
 }

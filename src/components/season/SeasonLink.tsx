@@ -2,7 +2,7 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { ArrowLeftIcon } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { FastLink } from "@/components/ui/fast-link";
 import { hrefWithSeason, type SeasonHrefPath } from "@/lib/season/url";
 import {

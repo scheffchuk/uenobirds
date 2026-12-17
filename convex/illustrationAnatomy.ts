@@ -136,29 +136,33 @@ export const shrinkOversizedAnatomyRefs = action({
 
     const maxBytes = args.maxBytes ?? ANATOMY_MAX_BYTES;
     const limit = args.limit ?? 80;
-    const rows = await ctx.runQuery(
+    const rows: Array<{
+      slug: string;
+      sciName: string;
+      comNameEn: string;
+      pose: "perch" | "flight";
+      storageId: Id<"_storage">;
+    }> = await ctx.runQuery(
       internal.illustrationPipeline.listAnatomyRefsInternal,
       {},
     );
 
-    let checked = 0;
+    const targetRows = rows.slice(0, limit);
+    const checked = targetRows.length;
     let shrunk = 0;
     let skipped = 0;
     const errors: string[] = [];
 
-    for (const row of rows) {
-      if (checked >= limit) break;
-      checked += 1;
-
+    const processRow = async (row: (typeof targetRows)[number]) => {
       const blob = await ctx.storage.get(row.storageId);
       if (!blob) {
         errors.push(`${row.slug}/${row.pose}: missing blob`);
-        continue;
+        return;
       }
       const raw = await blob.arrayBuffer();
       if (raw.byteLength <= maxBytes) {
         skipped += 1;
-        continue;
+        return;
       }
 
       try {
@@ -183,7 +187,17 @@ export const shrinkOversizedAnatomyRefs = action({
           `${row.slug}/${row.pose}: ${e instanceof Error ? e.message : "compress failed"}`,
         );
       }
-    }
+    };
+
+    const concurrency = Math.min(4, targetRows.length);
+    let nextIndex = 0;
+    const runWorker = async (): Promise<void> => {
+      const index = nextIndex++;
+      if (index >= targetRows.length) return;
+      await processRow(targetRows[index]);
+      return runWorker();
+    };
+    await Promise.all(Array.from({ length: concurrency }, runWorker));
 
     return { checked, shrunk, skipped, errors };
   },
