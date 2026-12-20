@@ -118,6 +118,13 @@ async function AudioCreditsSection() {
   );
 }
 
+const AUDIO_CREDIT_SKELETON_ROWS = [
+  ["w-16", "w-24"],
+  ["w-20", "w-16"],
+  ["w-28", "w-36"],
+  ["w-14", "w-20"],
+] as const;
+
 function AudioCreditsSkeleton() {
   return (
     <ol
@@ -125,16 +132,28 @@ function AudioCreditsSkeleton() {
       className="flex flex-col gap-5"
       aria-hidden
     >
-      {Array.from({ length: 5 }, (_, i) => (
+      {Array.from({ length: 6 }, (_, i) => (
         <li
           key={i}
-          className="flex flex-col gap-2 border-t border-hairline pt-4 first:border-t-0 first:pt-0"
+          className="border-t border-hairline pt-4 first:border-t-0 first:pt-0"
         >
-          <div className="h-5 w-44 rounded bg-paper-2" />
-          <div className="h-3.5 w-32 rounded bg-paper-2" />
-          <div className="mt-1 flex flex-col gap-1.5">
-            <div className="h-3.5 w-56 rounded bg-paper-2" />
-            <div className="h-3.5 w-40 rounded bg-paper-2" />
+          <div className="flex h-7 items-center">
+            <div className="h-4.5 w-44 rounded bg-paper-2" />
+          </div>
+          <div className="flex h-5 items-center">
+            <div className="h-3.5 w-32 rounded bg-paper-2" />
+          </div>
+          <div className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+            {AUDIO_CREDIT_SKELETON_ROWS.map(([dtWidth, ddWidth], row) => (
+              <div key={row} className="contents">
+                <div className="flex h-5 items-center">
+                  <div className={cn("h-3.5 rounded bg-paper-2", dtWidth)} />
+                </div>
+                <div className="flex h-5 items-center">
+                  <div className={cn("h-3.5 rounded bg-paper-2", ddWidth)} />
+                </div>
+              </div>
+            ))}
           </div>
         </li>
       ))}
