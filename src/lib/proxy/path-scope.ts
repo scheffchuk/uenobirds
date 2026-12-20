@@ -1,8 +1,11 @@
-export type ProxyPathScope = "public" | "admin" | "api";
+export type ProxyPathScope = "public" | "admin" | "api" | "auth";
 
 export function classifyProxyPath(pathname: string): ProxyPathScope {
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     return "admin";
+  }
+  if (pathname === "/auth" || pathname.startsWith("/auth/")) {
+    return "auth";
   }
   if (pathname === "/api" || pathname.startsWith("/api/")) {
     return "api";

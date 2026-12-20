@@ -1,6 +1,5 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
-import { authTables } from "@convex-dev/auth/server";
 import {
   speciesAudioValidator,
   speciesEbirdValidator,
@@ -10,7 +9,19 @@ import { storedHabitatFieldsValidator } from "./lib/habitat";
 import { maskValidator } from "./lib/maskValidator";
 
 export default defineSchema({
-  ...authTables,
+  users: defineTable({
+    githubId: v.optional(v.string()),
+    login: v.optional(v.string()),
+    name: v.optional(v.string()),
+    email: v.optional(v.string()),
+    avatarUrl: v.optional(v.string()),
+    // Legacy Convex Auth v1 fields retained as optional for existing rows.
+    image: v.optional(v.string()),
+    emailVerificationTime: v.optional(v.number()),
+    phone: v.optional(v.string()),
+    phoneVerificationTime: v.optional(v.number()),
+    isAnonymous: v.optional(v.boolean()),
+  }).index("by_githubId", ["githubId"]),
 
   /** Public media still referenced by cached guide pages. */
   retiredStorage: defineTable({

@@ -13,19 +13,13 @@ export async function requireAdmin(
     throw new Error("Not authenticated");
   }
 
-  const account = await ctx.db
-    .query("authAccounts")
-    .withIndex("userIdAndProvider", (q) =>
-      q.eq("userId", userId).eq("provider", "github"),
-    )
-    .unique();
-
-  if (!account) {
+  const user = await ctx.db.get("users", userId);
+  if (!user?.githubId) {
     throw new Error("Not authenticated");
   }
 
   const allowlist = process.env.ADMIN_GITHUB_IDS ?? "";
-  if (!isGitHubIdAllowlisted(account.providerAccountId, allowlist)) {
+  if (!isGitHubIdAllowlisted(user.githubId, allowlist)) {
     throw new Error("Unauthorized");
   }
 }

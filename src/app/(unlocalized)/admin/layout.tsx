@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
-import { ConvexAuthClientProvider } from "./ConvexAuthClientProvider";
+import { getConvexAuthNextjs } from "@/lib/auth/server";
 import { RootShell } from "@/components/site/RootShell";
 
 export const metadata: Metadata = {
@@ -18,10 +17,11 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   await connection();
+  const { ConvexAuthNextjsServerProvider } = getConvexAuthNextjs();
   return (
     <RootShell lang="en">
       <ConvexAuthNextjsServerProvider>
-        <ConvexAuthClientProvider>{children}</ConvexAuthClientProvider>
+        {children}
       </ConvexAuthNextjsServerProvider>
     </RootShell>
   );
