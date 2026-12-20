@@ -120,7 +120,11 @@ export function PostcardModal({
     if (dialogRef.current) {
       dialogRef.current.style.transition = "none";
     }
-    event.currentTarget.setPointerCapture?.(pointerId);
+    try {
+      event.currentTarget.setPointerCapture?.(pointerId);
+    } catch {
+      // Ignore synthetic/inactive pointer ids that cannot be captured.
+    }
   };
 
   const handleDragMove = (event: PointerEvent<HTMLButtonElement>) => {
