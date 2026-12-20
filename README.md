@@ -60,7 +60,7 @@ On the Convex deployment:
 
 1. `SITE_URL` — e.g. `http://localhost:3000` (also used for public style-ref URLs)
 2. `JWT_PRIVATE_KEY` + `JWKS` — from Convex Auth setup (`npx @convex-dev/auth` or manual)
-3. `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` — [GitHub OAuth App](https://github.com/settings/developers); callback `https://<deployment>.convex.site/api/auth/callback/github`
+3. `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` — [GitHub OAuth App](https://github.com/settings/developers); callback `https://<deployment>.convex.site/oauth/github/callback`
 4. `ADMIN_GITHUB_IDS` — your numeric GitHub user id(s)
 5. `ILLUSTRATION_PIPELINE_SECRET` — shared secret for Workflow → Convex staging
 6. `CONVEX_SITE_URL` — e.g. `https://<deployment>.convex.site` (anatomy refs at `/refs/anatomy/:slug`)

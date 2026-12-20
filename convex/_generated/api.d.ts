@@ -45,6 +45,10 @@ import type * as lib_zooSeedPlan from "../lib/zooSeedPlan.js";
 import type * as species from "../species.js";
 import type * as speciesCopy from "../speciesCopy.js";
 import type * as storageGc from "../storageGc.js";
+import type * as users from "../users.js";
+
+import type { ComponentApi as AuthComponentApi } from "@convex-dev/auth/_generated/component";
+import type { ComponentApi as AuthGithubComponentApi } from "@convex-dev/auth/components/github/_generated/component";
 
 import type {
   ApiFromModules,
@@ -90,6 +94,7 @@ declare const fullApi: ApiFromModules<{
   species: typeof species;
   speciesCopy: typeof speciesCopy;
   storageGc: typeof storageGc;
+  users: typeof users;
 }>;
 
 /**
@@ -118,4 +123,7 @@ export declare const internal: FilterApi<
   FunctionReference<any, "internal">
 >;
 
-export declare const components: {};
+export declare const components: {
+  auth: AuthComponentApi<"auth">;
+  authGithub: AuthGithubComponentApi<"authGithub">;
+};

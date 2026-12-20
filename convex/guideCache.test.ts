@@ -1,8 +1,9 @@
 // @vitest-environment edge-runtime
 /// <reference types="vite/client" />
 import { convexTest } from "convex-test";
+import { registerCore, sessionIdentity } from "@convex-dev/auth/test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { api, internal } from "./_generated/api";
+import { api, components, internal } from "./_generated/api";
 import schema from "./schema";
 import { PUBLIC_STORAGE_RETENTION_MS } from "./lib/retireReplacedStorage";
 import { mutation } from "./functions";
@@ -18,7 +19,11 @@ const bird = {
   comNameZhTw: "綠頭鴨",
   prevalence: { winter: 80, spring: 60, summer: 40, autumn: 70 },
 };
-const newBackend = () => convexTest(schema, modules);
+const newBackend = () => {
+  const t = convexTest(schema, modules);
+  registerCore(t);
+  return t;
+};
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -49,16 +54,21 @@ async function seed(t: ReturnType<typeof newBackend>) {
   const speciesId = await t.run(
     async (ctx) => (await ctx.db.query("species").first())!._id,
   );
-  const userId = await t.run(async (ctx) => {
-    const userId = await ctx.db.insert("users", {});
-    await ctx.db.insert("authAccounts", {
+  const userId = await t.run(async (ctx) =>
+    ctx.db.insert("users", { githubId: "1234", login: "admin" }),
+  );
+  const tokens = await t.mutation(
+    components.auth.public._internal_dangerous_signIn,
+    {
       userId,
-      provider: "github",
-      providerAccountId: "1234",
-    });
-    return userId;
-  });
-  return { speciesId, admin: t.withIdentity({ subject: userId }) };
+      componentPath: "authGithub",
+      claims: { method: "github", profile: { id: "1234", login: "admin" } },
+      accessTokenTtlSeconds: 60,
+      refreshInactivityTimeoutSeconds: 3600,
+      sessionMaxLifetimeSeconds: 86400,
+    },
+  );
+  return { speciesId, admin: t.withIdentity(sessionIdentity(tokens)) };
 }
 
 describe("public guide cache invalidation", () => {

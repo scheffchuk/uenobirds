@@ -2,11 +2,8 @@ import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import { auth } from "./auth";
 
 const http = httpRouter();
-
-auth.addHttpRoutes(http);
 
 async function serveStorageBlob(
   ctx: { storage: { get: (id: Id<"_storage">) => Promise<Blob | null> } },

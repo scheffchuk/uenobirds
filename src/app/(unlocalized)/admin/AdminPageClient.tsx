@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuthActions } from "@convex-dev/auth/react";
+import { useSignInWithGithub } from "@convex-dev/auth/methods/github/react";
 import { useConvexAuth, useQuery } from "convex/react";
 import type { Route } from "next";
 import Link from "next/link";
@@ -14,7 +15,8 @@ import { SpeciesManager } from "./SpeciesManager";
 
 export function AdminPageClient() {
   const { isAuthenticated, isLoading } = useConvexAuth();
-  const { signIn, signOut } = useAuthActions();
+  const { signOut } = useAuthActions();
+  const { signIn } = useSignInWithGithub(api.auth);
   const isAdmin = useQuery(api.admin.viewerIsAdmin);
 
   return (
@@ -48,9 +50,7 @@ export function AdminPageClient() {
           <p className="text-sm text-muted-foreground">
             Sign in with GitHub. Only allowlisted accounts can mutate.
           </p>
-          <Button
-            onClick={() => void signIn("github", { redirectTo: "/admin" })}
-          >
+          <Button onClick={() => void signIn()}>
             Sign in with GitHub
           </Button>
         </section>

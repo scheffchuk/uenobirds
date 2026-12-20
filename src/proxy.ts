@@ -1,10 +1,6 @@
-import { convexAuthNextjsMiddleware } from "@convex-dev/auth/nextjs/server";
 import createMiddleware from "next-intl/middleware";
-import {
-  NextResponse,
-  type NextFetchEvent,
-  type NextRequest,
-} from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { getConvexAuthNextjs } from "./lib/auth/server";
 import { routing } from "./i18n/routing";
 import { seasonCanonicalLocation } from "./lib/season/canonicalize";
 import {
@@ -14,7 +10,14 @@ import {
 
 const handleI18nRouting = createMiddleware(routing);
 
-const handleAuthRoutes = convexAuthNextjsMiddleware();
+let cachedAuthProxy: ((request: NextRequest) => Promise<NextResponse>) | null =
+  null;
+function handleAuthRoutes(request: NextRequest): Promise<NextResponse> {
+  if (!cachedAuthProxy) {
+    cachedAuthProxy = getConvexAuthNextjs().convexAuthNextjsProxy();
+  }
+  return cachedAuthProxy(request);
+}
 
 function copyCookies(from: Response, to: NextResponse) {
   const cookies =
@@ -50,12 +53,9 @@ function applySeasonCanonical(
   return redirect;
 }
 
-export default async function proxy(
-  request: NextRequest,
-  event: NextFetchEvent,
-) {
+export default async function proxy(request: NextRequest) {
   if (requiresConvexAuthMiddleware(request.nextUrl.pathname)) {
-    return handleAuthRoutes(request, event);
+    return handleAuthRoutes(request);
   }
   if (!requiresI18nMiddleware(request.nextUrl.pathname)) {
     return NextResponse.next();

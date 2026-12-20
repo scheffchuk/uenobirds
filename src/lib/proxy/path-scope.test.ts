@@ -12,6 +12,13 @@ describe("classifyProxyPath", () => {
     expect(classifyProxyPath("/admin/login")).toBe("admin");
   });
 
+  it("classifies auth routes", () => {
+    expect(classifyProxyPath("/auth")).toBe("auth");
+    expect(classifyProxyPath("/auth/signin")).toBe("auth");
+    expect(classifyProxyPath("/auth/refresh")).toBe("auth");
+    expect(classifyProxyPath("/auth/signout")).toBe("auth");
+  });
+
   it("classifies api routes", () => {
     expect(classifyProxyPath("/api")).toBe("api");
     expect(classifyProxyPath("/api/auth")).toBe("api");
@@ -26,8 +33,9 @@ describe("classifyProxyPath", () => {
     expect(classifyProxyPath("/zh-tw/about")).toBe("public");
   });
 
-  it("does not treat prefix lookalikes as admin or api", () => {
+  it("does not treat prefix lookalikes as admin, auth, or api", () => {
     expect(classifyProxyPath("/adminish")).toBe("public");
+    expect(classifyProxyPath("/author")).toBe("public");
     expect(classifyProxyPath("/apiary")).toBe("public");
     expect(classifyProxyPath("/ja/admin")).toBe("public");
   });
@@ -44,6 +52,7 @@ describe("requiresConvexAuthMiddleware", () => {
     expect(requiresConvexAuthMiddleware("/api/illustrations/generate")).toBe(
       true,
     );
+    expect(requiresConvexAuthMiddleware("/auth/signin")).toBe(false);
     expect(requiresConvexAuthMiddleware("/ja")).toBe(false);
     expect(requiresConvexAuthMiddleware("/en/atlas")).toBe(false);
   });
@@ -53,6 +62,7 @@ describe("requiresI18nMiddleware", () => {
   it("runs next-intl only on public Locale routes", () => {
     expect(requiresI18nMiddleware("/ja")).toBe(true);
     expect(requiresI18nMiddleware("/admin")).toBe(false);
+    expect(requiresI18nMiddleware("/auth/signin")).toBe(false);
     expect(requiresI18nMiddleware("/api/auth")).toBe(false);
   });
 });

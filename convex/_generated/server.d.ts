@@ -28,6 +28,8 @@ import type { DataModel } from "./dataModel.js";
  * `convex.config.ts`.
  */
 type Env = {
+  readonly AUTH_GITHUB_ID: string;
+  readonly AUTH_GITHUB_SECRET: string;
   readonly CONVEX_CLOUD_URL: string;
   readonly CONVEX_SITE_URL: string;
 };
