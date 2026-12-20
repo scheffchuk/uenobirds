@@ -7,6 +7,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { loadListedSpecies } from "@/lib/guide/load-listed-species";
 import { longFormForLocale, nameStackForLocale } from "@/lib/locale/species";
 import { AtlasDetailView } from "./AtlasDetailView";
+import { PostcardSkeleton } from "@/components/atlas/PostcardSkeleton";
 import { LocaleChromeBar } from "@/components/site/LocaleChromeBar";
 import { LocaleSiteFooter } from "@/components/site/LocaleSiteFooter";
 import { SiteFooterFallback } from "@/components/site/SiteFooter";
@@ -98,34 +99,7 @@ async function AtlasSpeciesBody({
 }
 
 function AtlasDetailSkeleton() {
-  return (
-    <div
-      data-testid="atlas-detail-skeleton"
-      className="postcard-sheet mx-auto grid w-full max-w-[820px] grid-cols-1 gap-1.5 p-1.5 sm:gap-2 sm:p-2 md:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]"
-      aria-hidden
-    >
-      <div className="postcard-visual-panel min-h-64 sm:min-h-72 md:min-h-[440px]" />
-      <div className="flex flex-col gap-1.5 sm:gap-2">
-        <div className="postcard-panel postcard-identity-panel flex h-24 flex-col justify-between p-5">
-          <div className="h-7 w-2/3 rounded-md bg-paper-2" />
-          <div className="h-4 w-1/2 rounded-md bg-paper-2" />
-        </div>
-        <div className="postcard-panel postcard-tail-panel flex min-h-64 flex-1 flex-col gap-3 p-5">
-          <div className="h-6 w-24 rounded-md bg-paper-2" />
-          <div className="flex flex-col gap-2">
-            <div className="h-3.5 w-full rounded bg-paper-2" />
-            <div className="h-3.5 w-11/12 rounded bg-paper-2" />
-            <div className="h-3.5 w-4/5 rounded bg-paper-2" />
-          </div>
-          <div className="mt-auto grid grid-cols-4 gap-3 border-t border-hairline/70 pt-3">
-            {[0, 1, 2, 3].map((col) => (
-              <div key={col} className="h-5 rounded bg-paper-2" />
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  return <PostcardSkeleton testId="atlas-detail-skeleton" />;
 }
 
 export default function AtlasSpeciesPage({

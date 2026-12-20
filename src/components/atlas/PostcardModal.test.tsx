@@ -68,7 +68,7 @@ describe("PostcardModal", () => {
     trigger.remove();
   });
 
-  it("closes when clicking the backdrop and omits a floating close button", () => {
+  it("closes when clicking the backdrop or the mobile header close button", () => {
     const onClose = vi.fn();
     const container = renderModal(onClose);
 
@@ -83,7 +83,13 @@ describe("PostcardModal", () => {
     const closeBtn = container.querySelector<HTMLButtonElement>(
       'button[aria-label="Close species postcard"]',
     );
-    expect(closeBtn).toBeNull();
+    expect(closeBtn).not.toBeNull();
+    // Hidden on desktop (md+) via its mobile-only sheet header container
+    expect(closeBtn?.parentElement?.className).toContain("md:hidden");
+    act(() => {
+      closeBtn?.click();
+    });
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 
   it("dismisses when dragged past threshold and ignores click after a cancelled short drag", () => {
@@ -93,7 +99,7 @@ describe("PostcardModal", () => {
       'button[aria-label="Drag down or press to close postcard"]',
     )!;
 
-    // Short drag < 110px followed by synthetic click should NOT dismiss
+    // Short drag < 80px followed by synthetic click should NOT dismiss
     act(() => {
       handle.dispatchEvent(
         new MouseEvent("pointerdown", { clientY: 100, bubbles: true }),
@@ -108,19 +114,76 @@ describe("PostcardModal", () => {
     });
     expect(onClose).not.toHaveBeenCalled();
 
-    // Long drag >= 110px dismisses cleanly
+    // Drag >= 80px dismisses cleanly
     act(() => {
       handle.dispatchEvent(
         new MouseEvent("pointerdown", { clientY: 100, bubbles: true }),
       );
       handle.dispatchEvent(
-        new MouseEvent("pointermove", { clientY: 240, bubbles: true }),
+        new MouseEvent("pointermove", { clientY: 200, bubbles: true }),
       );
       handle.dispatchEvent(
-        new MouseEvent("pointerup", { clientY: 240, bubbles: true }),
+        new MouseEvent("pointerup", { clientY: 200, bubbles: true }),
       );
     });
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("dismisses when swiping down on the sheet body at scrollTop 0 on mobile, but not when scrolled", () => {
+    const matchMediaSpy = vi
+      .spyOn(window, "matchMedia")
+      .mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }));
+    const onClose = vi.fn();
+    const container = renderModal(onClose);
+    const body = container.querySelector<HTMLElement>(
+      ".postcard-modal-frame > div:last-child",
+    )!;
+    const frame = container.querySelector<HTMLElement>(".postcard-modal-frame")!;
+
+    const touchEvent = (type: string, clientY: number, identifier = 1) => {
+      const touch = { identifier, clientX: 180, clientY };
+      const list = Object.assign([touch], {
+        item: (i: number) => (i === 0 ? touch : null),
+      });
+      const evt = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(evt, "touches", {
+        value: type === "touchend" ? { length: 0, item: () => null } : list,
+      });
+      Object.defineProperty(evt, "changedTouches", { value: list });
+      return evt;
+    };
+
+    // When scrolled down, pulling down must yield to scrolling instead of dismissing
+    Object.defineProperty(body, "scrollTop", { value: 120, configurable: true });
+    act(() => {
+      body.dispatchEvent(touchEvent("touchstart", 200));
+      body.dispatchEvent(touchEvent("touchmove", 340));
+      body.dispatchEvent(touchEvent("touchend", 340));
+    });
+    expect(onClose).not.toHaveBeenCalled();
+
+    // At scrollTop 0, pulling down tracks 1:1 and dismisses past threshold
+    Object.defineProperty(body, "scrollTop", { value: 0, configurable: true });
+    act(() => {
+      body.dispatchEvent(touchEvent("touchstart", 200));
+      body.dispatchEvent(touchEvent("touchmove", 212));
+      body.dispatchEvent(touchEvent("touchmove", 312));
+    });
+    expect(frame.style.transform).toBe("translateY(100px)");
+    act(() => {
+      body.dispatchEvent(touchEvent("touchend", 312));
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    matchMediaSpy.mockRestore();
   });
 
   it("dismisses on a fast downward flick and ignores secondary touch pointers", () => {

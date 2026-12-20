@@ -56,3 +56,35 @@ test("opens species postcard modal from Atlas list, closes cleanly, and renders 
     "true",
   );
 });
+
+test("mobile detail modal closes via close button or visible top backdrop", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/en/test-fixture?season=all");
+  await expect(page.getByText("Winter Demo Bird")).toBeVisible();
+
+  // Open modal and close via mobile close button
+  await page.getByRole("link", { name: /Winter Demo Bird/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Species postcard" });
+  await expect(dialog).toBeVisible();
+
+  const closeBtn = dialog.getByRole("button", {
+    name: "Close species postcard",
+  });
+  await expect(closeBtn).toBeVisible();
+  const frameBox = await page.locator(".postcard-modal-frame").boundingBox();
+  expect(frameBox).not.toBeNull();
+  expect(frameBox!.y).toBeGreaterThanOrEqual(56);
+
+  await closeBtn.click();
+  await expect(page).toHaveURL(/\/en\/test-fixture\?season=all$/);
+  await expect(dialog).toHaveCount(0);
+
+  // Reopen and close by tapping the exposed top backdrop strip
+  await page.getByRole("link", { name: /Winter Demo Bird/ }).click();
+  await expect(dialog).toBeVisible();
+  await page.mouse.click(195, 24);
+  await expect(page).toHaveURL(/\/en\/test-fixture\?season=all$/);
+  await expect(dialog).toHaveCount(0);
+});

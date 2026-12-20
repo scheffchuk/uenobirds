@@ -86,19 +86,31 @@ function AtlasGridSkeleton() {
       aria-hidden
     >
       <div className="flex items-center justify-between gap-3">
-        <div className="h-4 w-16 rounded bg-paper-2" />
-        <div className="h-8.5 w-26 rounded-full bg-paper-2" />
+        <div className="flex h-[16.5px] items-center">
+          <div className="h-3 w-14 rounded bg-paper-2" />
+        </div>
+        <div className="h-[34px] w-[102px] rounded-full bg-paper-2 shadow-(--recess)" />
       </div>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-        {Array.from({ length: 8 }, (_, i) => (
-          <li
-            key={i}
-            className="flex h-26 items-center gap-3 rounded-xl p-3 shadow-(--raised) sm:h-80 sm:flex-col"
-          >
-            <div className="size-20 shrink-0 rounded-lg bg-paper-2 sm:size-48" />
-            <div className="flex flex-1 flex-col gap-2">
-              <div className="h-4 w-32 rounded-md bg-paper-2" />
-              <div className="h-3 w-24 rounded-md bg-paper-2" />
+        {Array.from({ length: 12 }, (_, i) => (
+          <li key={i} className="atlas-grid-item">
+            <div className="relative flex h-full flex-row items-center gap-0 overflow-hidden rounded-[6px] border border-(--card-rule) bg-(--card-stock) bg-(image:--paper-grain) py-2 pr-12 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.7),0_2px_6px_rgba(26,22,18,0.05)] sm:flex-col sm:items-stretch sm:p-2">
+              <div className="flex min-w-0 flex-1 items-center gap-3 sm:flex-col sm:items-stretch sm:gap-0">
+                <div className="w-24 shrink-0 pl-2 sm:w-auto sm:p-0">
+                  <div className="edo-plate-well aspect-square w-full" />
+                </div>
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5 py-1.5 sm:justify-center sm:py-2 sm:pr-11 sm:pl-2.5">
+                  <div className="flex h-[19.25px] items-center">
+                    <div className="h-3.5 w-28 max-w-full rounded bg-ink/[0.08]" />
+                  </div>
+                  <div className="flex h-[15px] items-center">
+                    <div className="h-2.5 w-24 max-w-full rounded bg-ink/[0.06]" />
+                  </div>
+                </div>
+              </div>
+              <div className="absolute top-1/2 right-2 flex size-10 -translate-y-1/2 items-center justify-center sm:top-auto sm:right-2 sm:bottom-2.5 sm:translate-y-0">
+                <div className="size-4 rounded-full bg-ink/[0.07]" />
+              </div>
             </div>
           </li>
         ))}

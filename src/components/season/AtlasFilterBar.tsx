@@ -23,7 +23,7 @@ export function AtlasFilterBar({ pathname }: { pathname: SeasonPickerPath }) {
     return (
       <div className="flex flex-col gap-4" aria-hidden>
         <div className="mx-auto h-5 w-48" />
-        <div className="h-8" />
+        <div className="h-[74px] sm:h-8" />
       </div>
     );
   }

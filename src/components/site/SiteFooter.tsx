@@ -57,5 +57,15 @@ export async function SiteFooter({ locale }: { locale: AppLocale }) {
 }
 
 export function SiteFooterFallback() {
-  return <footer className={FOOTER_CLASS} aria-hidden />;
+  return (
+    <footer className={FOOTER_CLASS} aria-hidden>
+      <div className="mx-auto max-w-3xl text-center">
+        <p className="invisible font-mono text-[10px] tracking-[0.18em] uppercase">
+          {"\u00A0"}
+          <br className="sm:hidden" />
+          <span className="sm:hidden">{"\u00A0"}</span>
+        </p>
+      </div>
+    </footer>
+  );
 }
